@@ -508,5 +508,50 @@
                 </plugins>
             </build>
         </profile>
+        <profile>
+            <id>security-tests</id>
+            <properties>
+                <security.output>${project.build.directory}/custom-tests/security-test</security.output>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-clean-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>prepare-security-tests</id>
+                                <phase>initialize</phase>
+                                <goals><goal>clean</goal></goals>
+                                <configuration>
+                                    <excludeDefaultDirectories>true</excludeDefaultDirectories>
+                                    <filesets>
+                                        <fileset><directory>${security.output}/results</directory></fileset>
+                                        <fileset><directory>${security.output}/logs/surefire</directory></fileset>
+                                    </filesets>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <includes><include>**/SecurityAccessTest.java</include></includes>
+                            <failIfNoTests>true</failIfNoTests>
+                            <reportsDirectory>${security.output}/logs/surefire</reportsDirectory>
+                            <systemPropertyVariables>
+                                <allure.results.directory>${security.output}/results</allure.results.directory>
+                                <junit.jupiter.execution.parallel.enabled>false</junit.jupiter.execution.parallel.enabled>
+                                <aims.test.report-name>Безопасность и права доступа AIMS</aims.test.report-name>
+                                <aims.test.version>${project.version}</aims.test.version>
+                                <aims.test.junit>${junit-jupiter.version}</aims.test.junit>
+                                <aims.test.allure>${allure.version}</aims.test.allure>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 </project>

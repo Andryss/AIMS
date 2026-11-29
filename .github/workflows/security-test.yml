@@ -1,0 +1,74 @@
+name: Security Access Tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+      - '.github/workflows/security-test.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/security-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-security-tests-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  security-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Setup Allure CLI
+        run: npm install --global allure-commandline@2.46.1
+
+      - name: Restore Allure history
+        id: allure-history
+        uses: actions/cache/restore@v5
+        with:
+          path: backend/target/custom-tests/security-test/history
+          key: backend-security-allure-history-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            backend-security-allure-history-${{ github.ref_name }}-
+
+      - name: Check security test infrastructure
+        run: ./backend/mvnw -f backend/pom.xml -B -Dtest=SecurityRegistryTest,SecurityFixturesTest test
+
+      - name: Run HTTP security matrix and generate Allure report
+        run: ./backend/src/test/security/run.sh
+
+      - name: Save Allure history
+        if: (success() || failure()) && steps.allure-history.outcome == 'success'
+        uses: actions/cache/save@v5
+        with:
+          path: backend/target/custom-tests/security-test/history
+          key: ${{ steps.allure-history.outputs.cache-primary-key }}
+
+      - name: Upload Allure report
+        if: success() || failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-security-allure-report-${{ github.run_attempt }}
+          path: |
+            backend/target/custom-tests/security-test/report/
+            backend/target/custom-tests/security-test/results/
+            backend/target/custom-tests/security-test/logs/
+          if-no-files-found: error
