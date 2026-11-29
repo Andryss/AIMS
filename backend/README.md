@@ -1,5 +1,73 @@
 # AIMS Backend
 
+## Сборка и запуск
+
+### 1. Собрать приложение
+
+```sh
+cd frontend
+npm ci
+npm run build:backend
+cd ../backend
+./mvnw clean package -DskipTests
+cd ..
+```
+
+### 2. Перенести исполняемый файл
+
+```sh
+export AIMS_SSH_USER=YOUR_SSH_USER
+export AIMS_HOST=TARGET_HOST
+export AIMS_SSH_PORT=22
+export AIMS_PORT=18080
+
+ssh -p "$AIMS_SSH_PORT" "$AIMS_SSH_USER@$AIMS_HOST" 'mkdir -p "$HOME/aims"'
+scp -P "$AIMS_SSH_PORT" backend/target/backend-*.jar \
+  "$AIMS_SSH_USER@$AIMS_HOST:aims/aims.jar"
+```
+
+### 3. Заполнить переменные окруженя
+
+До первого развёртывания заполнить файл с переменными окружения:
+
+```sh
+cd "$HOME/aims"
+cp .env.example .env
+chmod 600 .env
+vi .env
+```
+
+### 4. Создать скрипт запуска
+
+На сервере создать `run.sh` со следующим содержимым:
+
+```sh
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+set -a
+. ./.env
+set +a
+exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" -jar "${AIMS_JAR:-./aims.jar}" "$@"
+```
+
+Затем запустить его:
+
+```sh
+cd "$HOME/aims"
+chmod u+x run.sh
+./run.sh
+```
+
+### 5. Пробросить порт и проверить запуск
+
+```sh
+ssh -N -p "$AIMS_SSH_PORT" \
+  -L "127.0.0.1:$AIMS_PORT:127.0.0.1:$AIMS_PORT" "$AIMS_SSH_USER@$AIMS_HOST"
+```
+
+## Локальная разработка и тестирование
+
 JDK 17, Allure CLI 2 (`allure` в `PATH`). Для тестов БД — Docker Compose или Podman с Compose-провайдером.
 
 Все команды выполняются из `backend`.
@@ -37,8 +105,6 @@ JDK 17, Allure CLI 2 (`allure` в `PATH`). Для тестов БД — Docker C
 
 ## Тестирование бизнес-цикла
 
-Установите JDK 17, Node.js 20+ с npm и Allure CLI 2.46.1. Добавьте `allure` в `PATH`.
-
 ```bash
 # Запуск всех E2E-тестов и формирование отчёта
 ./src/test/e2e/run.sh
@@ -54,27 +120,6 @@ bash src/test/scripts/report.sh target/custom-tests/e2e-test
 allure open target/custom-tests/e2e-test/report
 ```
 
-Чтобы добавить сценарий:
-
-1. Создайте класс `*E2ETest`, наследующий `BaseE2ETest`.
-2. Добавьте `@ParameterizedTest` и `@MethodSource("browsers")`. Перед действиями в браузере вызовите `startBrowser(browser)`.
-3. Укажите действия участников в `@Description`, а требования — через `Allure.parameter("Связанные требования", ...)`.
-4. Получайте общие данные через `fixtures.account(...)` и `fixtures.alien(...)`. Для предусловий используйте `fixtures.storeFile(...)` и `fixtures.createIncident(...)`, задавая нужный статус, данные и вложения.
-5. Оформляйте действия самого прецедента через `uiStep("Название действия", ...)`, чтобы прикладывать скриншот результата к шагу Allure. Выполняйте авторизацию при подготовке через `LoginPage.signIn(account)`, если она не является предметом прецедента.
-6. Используйте существующие Page Objects или добавьте новый класс в `src/test/java/gov/mib/aims/e2e/pages`.
-
-Чтобы добавить браузер, реализуйте его создание в `E2EBrowser` и добавьте его в список `BROWSERS` в `BaseE2ETest`.
-
-## Формирование и просмотр функционального отчёта
-
-```bash
-# Формирование отчёта по последнему запуску
-bash src/test/scripts/report.sh target/custom-tests/functional-test
-
-# Просмотр отчёта
-allure open target/custom-tests/functional-test/report
-```
-
 ## Тесты БД
 
 ```bash
@@ -86,4 +131,14 @@ CONTAINER_ENGINE=podman ./src/test/pg/run.sh
 
 # Просмотр отчёта
 allure open target/custom-tests/db-test/report
+```
+
+## Формирование и просмотр отчёта
+
+```bash
+# Формирование отчёта по последнему запуску
+bash src/test/scripts/report.sh target/custom-tests/<TEST_DIR>
+
+# Просмотр отчёта
+allure open target/custom-tests/<TEST_DIR>/report
 ```

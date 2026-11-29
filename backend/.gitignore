@@ -1,5 +1,9 @@
 src/main/resources/static/
 
+.env
+.env.*
+!.env.example
+
 HELP.md
 target/
 /.allure/
