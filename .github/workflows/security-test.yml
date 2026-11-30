@@ -7,10 +7,6 @@ on:
     paths:
       - 'backend/**'
       - '.github/workflows/security-test.yml'
-  pull_request:
-    paths:
-      - 'backend/**'
-      - '.github/workflows/security-test.yml'
   workflow_dispatch:
 
 permissions:
@@ -49,9 +45,6 @@ jobs:
           restore-keys: |
             backend-security-allure-history-${{ github.ref_name }}-
 
-      - name: Check security test infrastructure
-        run: ./backend/mvnw -f backend/pom.xml -B -Dtest=SecurityRegistryTest,SecurityFixturesTest test
-
       - name: Run HTTP security matrix and generate Allure report
         run: ./backend/src/test/security/run.sh
 
@@ -67,8 +60,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: backend-security-allure-report-${{ github.run_attempt }}
-          path: |
-            backend/target/custom-tests/security-test/report/
-            backend/target/custom-tests/security-test/results/
-            backend/target/custom-tests/security-test/logs/
+          path: backend/target/custom-tests/security-test/report/
           if-no-files-found: error

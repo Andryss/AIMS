@@ -543,7 +543,7 @@
                             <systemPropertyVariables>
                                 <allure.results.directory>${security.output}/results</allure.results.directory>
                                 <junit.jupiter.execution.parallel.enabled>false</junit.jupiter.execution.parallel.enabled>
-                                <aims.test.report-name>Безопасность и права доступа AIMS</aims.test.report-name>
+                                <aims.test.report-name>Тестирование безопасности AIMS</aims.test.report-name>
                                 <aims.test.version>${project.version}</aims.test.version>
                                 <aims.test.junit>${junit-jupiter.version}</aims.test.junit>
                                 <aims.test.allure>${allure.version}</aims.test.allure>
