@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.ResolvableType;
 import org.springframework.core.annotation.AnnotationUtils;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -32,8 +33,6 @@ import ru.yoomoney.tech.dbqueue.settings.QueueSettings;
 import ru.yoomoney.tech.dbqueue.settings.ReenqueueSettings;
 import ru.yoomoney.tech.dbqueue.spring.dao.SpringDatabaseAccessLayer;
 
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -194,12 +193,11 @@ public class DbQueueConfig {
         );
     }
 
-    @SuppressWarnings("unchecked")
     private <P extends QueuePayload> TaskPayloadTransformer<P> createPayloadTransformer(
             ObjectMapperWrapper objectMapper,
             DbQueueProcessor<P> processor
     ) {
-        Class<P> payloadClass = getPayloadClass((Class<? extends DbQueueProcessor<P>>) processor.getClass());
+        Class<P> payloadClass = getPayloadClass(processor);
         return new TaskPayloadTransformer<>() {
             @Override
             public P toObject(String payload) {
@@ -214,21 +212,17 @@ public class DbQueueConfig {
     }
 
     @SuppressWarnings("unchecked")
-    private <P extends QueuePayload> Class<P> getPayloadClass(Class<? extends DbQueueProcessor<P>> processorClass) {
-        Type[] genericInterfaces = ClassUtils.getUserClass(processorClass).getGenericInterfaces();
-        try {
-            return (Class<P>) Class.forName(
-                    Arrays.stream(genericInterfaces)
-                            .map(ParameterizedType.class::cast)
-                            .filter(i -> i.getRawType().equals(DbQueueProcessor.class))
-                            .findFirst()
-                            .orElseThrow()
-                            .getActualTypeArguments()[0]
-                            .getTypeName()
-            );
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
+    private <P extends QueuePayload> Class<P> getPayloadClass(DbQueueProcessor<P> processor) {
+        Class<?> processorClass = ClassUtils.getUserClass(processor);
+        Class<?> payloadClass = ResolvableType.forClass(processorClass)
+                .as(DbQueueProcessor.class)
+                .resolveGeneric(0);
+
+        if (payloadClass == null || !QueuePayload.class.isAssignableFrom(payloadClass)) {
+            throw new IllegalStateException("Не удалось определить тип payload: " + processorClass.getName());
         }
+
+        return (Class<P>) payloadClass;
     }
 
     private <P extends QueuePayload> DbQueueSettings extractSettings(DbQueueProcessor<P> processor) {

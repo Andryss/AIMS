@@ -136,6 +136,18 @@ bash src/test/scripts/report.sh target/custom-tests/security-test
 allure open target/custom-tests/security-test/report
 ```
 
+## Статический анализ Semgrep
+
+```bash
+# Установка Semgrep в отдельное окружение
+python3 -m venv target/semgrep-venv
+source target/semgrep-venv/bin/activate
+python -m pip install -r src/test/semgrep/requirements.txt
+
+# Запуск анализа и формирование JSON/SARIF-отчётов
+./src/test/semgrep/run.sh
+```
+
 ## Тесты БД
 
 ```bash
