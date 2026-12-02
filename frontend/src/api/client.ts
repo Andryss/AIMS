@@ -5,6 +5,7 @@ export * from './files';
 export * from './analytics';
 export * from './incidents';
 export * from './monitoring';
+export * from './integration';
 export * from './aliens';
 export * from './tenders';
 export * from './detentions';

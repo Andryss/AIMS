@@ -37,6 +37,24 @@ describe('App', () => {
       totalElements: 0, totalPages: 0 });
   });
 
+  it('opens Debug for an administrator at its direct URL', async () => {
+    localStorage.setItem(TOKEN_STORAGE_KEY, 'saved-token');
+    getAuthMe.mockResolvedValue(mockProfile({ roles: ['ADMIN'], permissions: [] }));
+    render(<MemoryRouter initialEntries={['/debug']}><App /></MemoryRouter>);
+    expect(await screen.findByRole('heading', { name: 'Debug' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Debug' })).toHaveAttribute('href', '/debug');
+    expect(screen.getByLabelText(/^Ключ доступа/)).toBeInTheDocument();
+  });
+
+  it.each(['OPERATOR', 'ANALYST', 'AGENT'])('guards the Debug route for %s', async (role) => {
+    localStorage.setItem(TOKEN_STORAGE_KEY, 'saved-token');
+    getAuthMe.mockResolvedValue(mockProfile({ roles: [role] }));
+    render(<MemoryRouter initialEntries={['/debug']}><App /></MemoryRouter>);
+    await screen.findByRole('heading', { name: 'Инциденты' });
+    expect(screen.queryByRole('link', { name: 'Debug' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Ключ доступа/)).not.toBeInTheDocument();
+  });
+
   it.each(['/', '/detention-requests/7'])('opens detention pages for the guard from %s', async (path) => {
     localStorage.setItem(TOKEN_STORAGE_KEY, 'saved-token');
     getAuthMe.mockResolvedValue(mockProfile({ login: 'prison_guard', roles: ['PRISON_GUARD'],

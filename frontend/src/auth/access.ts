@@ -20,6 +20,7 @@ export function deriveAccess(profile: AuthMeResponse | null) {
 
   return {
     showIncidentsTab, canReadAnalytics, canReadDetentions, canReadTenders, canReadEquipment, canReadAliens, defaultPath,
+    canUseDebug: roles.includes('ADMIN'),
     canReadIncidents: showIncidentsTab && hasPermission('INCIDENT_READ'),
     showKnowledgeBaseTab: canReadAliens && hasAnyRole(KNOWLEDGE_BASE_TAB_ROLES),
     canReadMonitoringAlerts: hasPermission('MONITORING_ALERT_READ') && hasAnyRole(MONITORING_ALERTS_TAB_ROLES),

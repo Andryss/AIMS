@@ -11,6 +11,7 @@ const NAVIGATION: Array<NavigationItem & { access: keyof Access }> = [
   { to: '/detention-requests', label: 'Заключение', access: 'canReadDetentions' },
   { to: '/analytics', label: 'Аналитика', access: 'canReadAnalytics' },
   { to: '/aliens', label: 'База знаний', access: 'showKnowledgeBaseTab' },
+  { to: '/debug', label: 'Debug', access: 'canUseDebug' },
 ];
 
 export function getNavigationItems(access: Access): NavigationItem[] {

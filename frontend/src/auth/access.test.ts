@@ -35,3 +35,14 @@ it('does not expose any navigation for an absent session', () => {
   expect(access.defaultPath).toBe('/profile');
   expect(getNavigationItems(access)).toEqual([]);
 });
+
+it.each([
+  [['ADMIN'], true],
+  [['ADMIN', 'OPERATOR'], true],
+  [['OPERATOR'], false],
+  [['ANALYST'], false],
+  [[], false],
+] as const)('exposes Debug only to administrators with roles %j', (roles, visible) => {
+  const access = deriveAccess(profile([...roles], ['MONITORING_ALERT_READ']));
+  expect(getNavigationItems(access).some((item) => item.to === '/debug')).toBe(visible);
+});

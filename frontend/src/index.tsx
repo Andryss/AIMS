@@ -9,6 +9,7 @@ import './styles/layout.css';
 import './styles/overlays.css';
 import './styles/data-display.css';
 import './styles/analytics.css';
+import './styles/debug.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 

@@ -9,6 +9,7 @@ import { AlienKnowledgeBaseTab } from './components/AlienKnowledgeBaseTab';
 import { AlienDetailPage } from './components/AlienDetailPage';
 import { DetentionRequestsTab } from './components/DetentionRequestsTab';
 import { DetentionRequestDetailPage } from './components/DetentionRequestDetailPage';
+import { DebugTab } from './components/DebugTab';
 import { TendersTab } from './components/TendersTab';
 import { TenderDetailPage } from './components/TenderDetailPage';
 import { EquipmentTab } from './components/EquipmentTab';
@@ -32,7 +33,7 @@ function App() {
   const { showIncidentsTab, canReadAnalytics, canReadDetentions,
     canReadTenders, canCreateTenders, canReadEquipment, canWriteEquipment, canReadMovements,
     canCreateMovements, canProcessMovements, canCreateIncident, canReadMonitoringAlerts,
-    canChangeIncidentStatus, canReadAliens, canWriteAliens, showKnowledgeBaseTab, defaultPath } = access;
+    canChangeIncidentStatus, canReadAliens, canWriteAliens, showKnowledgeBaseTab, canUseDebug, defaultPath } = access;
   const roles = profile?.roles ?? [];
   const currentUserId = profile?.userId;
 
@@ -177,6 +178,7 @@ function App() {
           {process.env.NODE_ENV === 'development' && (
             <Route path="/dev/ui" element={<DevStyleguidePage />} />
           )}
+          {canUseDebug && <Route path="/debug" element={<DebugTab key={accessToken} />} />}
           <Route
             path="*"
             element={
