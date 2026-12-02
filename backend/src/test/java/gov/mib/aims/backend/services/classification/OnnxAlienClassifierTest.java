@@ -1,5 +1,8 @@
 package gov.mib.aims.backend.services.classification;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import gov.mib.aims.backend.config.AlienClassifierProperties;
@@ -10,6 +13,7 @@ import org.springframework.core.io.UrlResource;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.slf4j.LoggerFactory;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -119,9 +123,47 @@ class OnnxAlienClassifierTest {
     }
 
     @Test
+    void logsInitializationFailureAgainWhenPredictionIsRequested() throws Exception {
+        var properties = bundle();
+        Files.delete(directory.resolve("model.onnx"));
+        var logger = (Logger) LoggerFactory.getLogger(OnnxAlienClassifier.class);
+        var appender = new ListAppender<ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
+        try (var classifier = new OnnxAlienClassifier(properties, mapper)) {
+            classifier.start();
+            var initializationLog = appender.list.get(0);
+            assertThat(initializationLog.getThrowableProxy()).isNotNull();
+            assertThat(initializationLog.getThrowableProxy().getMessage()).contains("model.onnx");
+            assertThat(initializationLog.getThrowableProxy().getStackTraceElementProxyArray()).isNotEmpty();
+            assertThat(initializationLog.getFormattedMessage()).contains(
+                    properties.getModelPath().getDescription(), System.getProperty("os.name"),
+                    System.getProperty("os.arch"), System.getProperty("java.version"));
+
+            appender.list.clear();
+            assertThatThrownBy(() -> classifier.predict(() -> {
+                throw new AssertionError("Unavailable model must not read the file");
+            })).isInstanceOf(BaseException.class).extracting("code").isEqualTo(503);
+            assertThat(appender.list).hasSize(1);
+            var requestLog = appender.list.get(0);
+            assertThat(requestLog.getFormattedMessage()).contains("reason=model_not_loaded");
+            assertThat(requestLog.getThrowableProxy()).isNotNull();
+            assertThat(requestLog.getThrowableProxy().getMessage()).contains("model.onnx");
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
+        }
+    }
+
+    @Test
     void rejectsBusyRequestsBeforeReadingTheirFiles() throws Exception {
+        var logger = (Logger) LoggerFactory.getLogger(OnnxAlienClassifier.class);
+        var appender = new ListAppender<ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
         try (var classifier = new OnnxAlienClassifier(bundle(), mapper)) {
             classifier.start();
+            appender.list.clear();
             var prediction = classifier.predict(() -> {
                 assertThatThrownBy(() -> classifier.predict(() -> {
                     throw new AssertionError("Busy request must not read the file");
@@ -129,6 +171,12 @@ class OnnxAlienClassifierTest {
                 return image();
             });
             assertThat(prediction.matched()).isTrue();
+            assertThat(appender.list).hasSize(1);
+            assertThat(appender.list.get(0).getFormattedMessage()).contains("reason=concurrency_limit");
+            assertThat(appender.list.get(0).getFormattedMessage()).contains("maxConcurrentRequests=1");
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
         }
     }
 

@@ -28,11 +28,28 @@
         <openapi-generator-plugin.package>gov.mib.aims.backend.generated</openapi-generator-plugin.package>
         <jacoco-plugin.version>0.8.11</jacoco-plugin.version>
         <jacoco.minimum.line.coverage>0.80</jacoco.minimum.line.coverage>
-        <onnxruntime.version>1.31.1</onnxruntime.version>
+        <kinference.version>0.2.27</kinference.version>
+        <kotlin.version>2.0.0</kotlin.version>
+        <kotlin-coroutines.version>1.9.0</kotlin-coroutines.version>
         <db-queue.version>15.1.0</db-queue.version>
         <allure.version>3.0.0</allure.version>
         <selenium.version>4.41.0</selenium.version>
     </properties>
+
+    <repositories>
+        <repository>
+            <id>central</id>
+            <url>https://repo.maven.apache.org/maven2</url>
+        </repository>
+        <repository>
+            <id>kinference</id>
+            <url>https://packages.jetbrains.team/maven/p/ki/maven</url>
+        </repository>
+        <repository>
+            <id>grazie</id>
+            <url>https://packages.jetbrains.team/maven/p/grazi/grazie-platform-public</url>
+        </repository>
+    </repositories>
 
     <dependencies>
 
@@ -139,9 +156,23 @@
         </dependency>
 
         <dependency>
-            <groupId>com.microsoft.onnxruntime</groupId>
-            <artifactId>onnxruntime</artifactId>
-            <version>${onnxruntime.version}</version>
+            <groupId>io.kinference</groupId>
+            <artifactId>inference-core-jvm</artifactId>
+            <version>${kinference.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.jetbrains.kotlin</groupId>
+                    <artifactId>kotlin-test</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.jetbrains.kotlinx</groupId>
+                    <artifactId>kotlinx-coroutines-test</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.jetbrains.kotlinx</groupId>
+                    <artifactId>kotlinx-coroutines-test-jvm</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- TEST DEPENDENCIES -->

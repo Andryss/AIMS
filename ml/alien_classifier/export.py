@@ -67,6 +67,74 @@ def cpu_session(path):
     return ort.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
 
 
+def kinference_model_bytes(content):
+    """Lower the selected float32 model to operations supported by KInference Core."""
+    model = onnx.load_model_from_string(content)
+    onnx.checker.check_model(model)
+    graph = model.graph
+    initializers = {item.name: item for item in graph.initializer}
+    names = set(initializers)
+    names.update(name for node in graph.node for name in (*node.input, *node.output))
+    names.update(node.name for node in graph.node)
+    nodes, constants, scalars = [], [], {}
+    changed = False
+
+    def unique(base):
+        candidate = base
+        while candidate in names:
+            candidate += "_"
+        names.add(candidate)
+        return candidate
+
+    def scalar(value):
+        array = np.asarray(value, dtype=np.float32)
+        key = array.tobytes()
+        if key not in scalars:
+            name = unique(f"kinference_scalar_{len(scalars)}")
+            constants.append(onnx.numpy_helper.from_array(array, name))
+            scalars[key] = name
+        return scalars[key]
+
+    for node in graph.node:
+        if node.domain not in ("", "ai.onnx"):
+            nodes.append(node)
+            continue
+        attributes = {a.name: onnx.helper.get_attribute_value(a) for a in node.attribute}
+        if node.op_type in ("HardSigmoid", "HardSwish"):
+            alpha = attributes.get("alpha", 0.2) if node.op_type == "HardSigmoid" else 1 / 6
+            beta = attributes.get("beta", 0.5) if node.op_type == "HardSigmoid" else 0.5
+            multiplied = unique(f"kinference_{len(nodes)}_mul")
+            added = unique(f"kinference_{len(nodes)}_add")
+            clipped = unique(f"kinference_{len(nodes)}_clip")
+            nodes.extend([
+                onnx.helper.make_node("Mul", [node.input[0], scalar(alpha)], [multiplied]),
+                onnx.helper.make_node("Add", [multiplied, scalar(beta)], [added]),
+                onnx.helper.make_node("Clip", [added, scalar(0), scalar(1)],
+                                      [node.output[0] if node.op_type == "HardSigmoid" else clipped]),
+            ])
+            if node.op_type == "HardSwish":
+                nodes.append(onnx.helper.make_node("Mul", [node.input[0], clipped], list(node.output)))
+            changed = True
+        else:
+            if node.op_type == "Reshape" and "allowzero" in attributes:
+                if attributes["allowzero"]:
+                    shape = initializers.get(node.input[1])
+                    if shape is None or np.any(onnx.numpy_helper.to_array(shape) == 0):
+                        raise ValueError("KInference export requires a nonzero constant Reshape target")
+                kept = [a for a in node.attribute if a.name != "allowzero"]
+                del node.attribute[:]
+                node.attribute.extend(kept)
+                changed = True
+            nodes.append(node)
+    if not changed:
+        return content
+    del graph.node[:]
+    graph.node.extend(nodes)
+    graph.initializer.extend(constants)
+    onnx.checker.check_model(model, full_check=True)
+    return model.SerializeToString()
+
+
 def reference_images(image_paths, directory):
     directory.mkdir()
     paths = []
@@ -164,6 +232,7 @@ def export_run(run_dir, output, image_paths):
                           input_names=["images"], output_names=["logits"], opset_version=18,
                           dynamo=True, external_data=False,
                           dynamic_shapes=({0: torch.export.Dim("batch", min=1, max=64)},))
+        model_path.write_bytes(kinference_model_bytes(model_path.read_bytes()))
         onnx.checker.check_model(str(model_path))
         session = cpu_session(model_path)
         verification = verify_bundle(model, session, image_paths, staging)
@@ -202,6 +271,7 @@ def export_backend_bundle(bundle, output):
     for name, content in artifacts.items():
         if hashlib.sha256(content).hexdigest() != manifest["files"][name]:
             raise ValueError("Exported artifact checksum mismatch: " + name)
+    artifacts["model.onnx"] = kinference_model_bytes(artifacts["model.onnx"])
     labels = [{"index": item["index"], "classificationKey": item["classificationKey"]}
               for item in json.loads(artifacts["labels.json"])]
     if ([item["index"] for item in labels] != list(range(manifest["classCount"]))

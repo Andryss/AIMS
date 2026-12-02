@@ -4,6 +4,7 @@ import shutil
 from types import SimpleNamespace
 
 import numpy as np
+import onnx
 import onnxruntime as ort
 import pytest
 import torch
@@ -50,6 +51,10 @@ def test_export_preserves_all_class_indices_dynamic_batches_and_java_reference_b
     assert manifest["bestEpoch"] == 7
     assert manifest["decision"]["threshold"] == 0.4
     assert manifest["decision"]["unknownRejectionValidated"] is False
+    graph = onnx.load(output / "model.onnx")
+    assert not {"HardSigmoid", "HardSwish"}.intersection(node.op_type for node in graph.graph.node)
+    assert all(attribute.name != "allowzero" for node in graph.graph.node if node.op_type == "Reshape"
+               for attribute in node.attribute)
     assert manifest["input"] == {"name": "images", "dtype": "float32", "shape": ["batch", 3, 224, 224]}
     labels = json.loads((output / "labels.json").read_text())
     assert all(set(row) == {"index", "classificationKey"} for row in labels)
@@ -158,7 +163,18 @@ def test_backend_bundle_contains_only_runtime_metadata(tmp_path):
     source = tmp_path / "export"
     source.mkdir()
     labels = [{"index": index, **item} for index, item in enumerate(load_catalog())]
-    (source / "model.onnx").write_bytes(b"test model")
+    graph = onnx.helper.make_graph([
+        onnx.helper.make_node("ReduceMean", ["images", "axes"], ["features"], keepdims=0),
+        onnx.helper.make_node("Gemm", ["features", "weights", "bias"], ["raw_logits"]),
+        onnx.helper.make_node("HardSwish", ["raw_logits"], ["logits"]),
+    ], "backend-test", [onnx.helper.make_tensor_value_info("images", onnx.TensorProto.FLOAT, ["batch", 3, 224, 224])],
+        [onnx.helper.make_tensor_value_info("logits", onnx.TensorProto.FLOAT, ["batch", 50])], [
+            onnx.numpy_helper.from_array(np.array([2, 3], dtype=np.int64), "axes"),
+            onnx.numpy_helper.from_array(np.zeros((3, 50), dtype=np.float32), "weights"),
+            onnx.numpy_helper.from_array(np.zeros(50, dtype=np.float32), "bias"),
+        ])
+    original_model = onnx.helper.make_model(graph, opset_imports=[onnx.helper.make_opsetid("", 18)])
+    (source / "model.onnx").write_bytes(original_model.SerializeToString())
     write_json(source / "labels.json", labels)
     write_json(source / "preprocessing.json", PREPROCESSING)
     manifest = {"formatVersion": 1, "modelVersion": "test", "classCount": 50, "bestEpoch": 59,
@@ -186,5 +202,8 @@ def test_backend_bundle_contains_only_runtime_metadata(tmp_path):
     assert set(result["files"]) == {"model.onnx", "labels.json", "preprocessing.json"}
     for name, digest in result["files"].items():
         assert hashlib.sha256((destination / name).read_bytes()).hexdigest() == digest
-    assert (destination / "model.onnx").read_bytes() == b"test model"
+    converted = (destination / "model.onnx").read_bytes()
+    assert converted != original_model.SerializeToString()
+    assert "HardSwish" not in {node.op_type for node in onnx.load_model_from_string(converted).graph.node}
+    assert export_module.kinference_model_bytes(converted) == converted
     assert (destination / "preprocessing.json").read_bytes() == (source / "preprocessing.json").read_bytes()
