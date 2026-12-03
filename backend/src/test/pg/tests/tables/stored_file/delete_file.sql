@@ -1,6 +1,8 @@
 -- @name DELETE удаляет метаданные файла и сохраняет пользователя
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы stored_file
+-- @feature Работа с файлами
 -- @object public.stored_file
--- @rule Удаление файла
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

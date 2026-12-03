@@ -1,6 +1,8 @@
 -- @name DELETE пользователя со связанным файлом отклоняется
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы app_user
+-- @feature Управление пользователями
 -- @object public.app_user
--- @rule FOREIGN KEY stored_file.created_by_user_id
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

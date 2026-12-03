@@ -1,6 +1,8 @@
 -- @name stored_file.content_type имеет ожидаемые свойства
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы stored_file
+-- @feature Работа с файлами
 -- @object public.stored_file
--- @rule Свойства content_type
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

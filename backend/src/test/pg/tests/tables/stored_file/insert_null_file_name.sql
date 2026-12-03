@@ -1,6 +1,8 @@
 -- @name INSERT с NULL в file_name отклоняется
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы stored_file
+-- @feature Работа с файлами
 -- @object public.stored_file
--- @rule NOT NULL(file_name)
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

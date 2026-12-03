@@ -1,6 +1,8 @@
 -- @name INSERT с повторным login отклоняется без изменения данных
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы app_user
+-- @feature Управление пользователями
 -- @object public.app_user.login
--- @rule UNIQUE(login)
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

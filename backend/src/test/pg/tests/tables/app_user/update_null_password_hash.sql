@@ -1,6 +1,8 @@
 -- @name UPDATE с NULL в password_hash отклоняется
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы app_user
+-- @feature Управление пользователями
 -- @object public.app_user
--- @rule NOT NULL(password_hash)
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

@@ -1,6 +1,8 @@
 -- @name stored_file.created_at имеет ожидаемые свойства
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы stored_file
+-- @feature Работа с файлами
 -- @object public.stored_file
--- @rule Свойства created_at
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

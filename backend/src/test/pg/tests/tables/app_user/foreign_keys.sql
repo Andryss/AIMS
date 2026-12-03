@@ -1,6 +1,8 @@
 -- @name app_user имеет ожидаемые внешние ключи
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы app_user
+-- @feature Управление пользователями
 -- @object public.app_user
--- @rule FOREIGN KEY и ON DELETE
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

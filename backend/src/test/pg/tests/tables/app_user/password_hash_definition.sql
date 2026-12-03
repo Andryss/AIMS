@@ -1,6 +1,8 @@
 -- @name app_user.password_hash имеет ожидаемые свойства
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы app_user
+-- @feature Управление пользователями
 -- @object public.app_user
--- @rule Свойства password_hash
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

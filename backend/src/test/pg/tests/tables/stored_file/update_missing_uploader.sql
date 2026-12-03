@@ -1,6 +1,8 @@
 -- @name UPDATE со ссылкой на отсутствующего пользователя отклоняется
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы stored_file
+-- @feature Работа с файлами
 -- @object public.stored_file
--- @rule FOREIGN KEY(created_by_user_id)
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

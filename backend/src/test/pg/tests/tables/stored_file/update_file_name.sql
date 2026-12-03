@@ -1,6 +1,8 @@
 -- @name UPDATE меняет file_name и сохраняет остальные метаданные
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы stored_file
+-- @feature Работа с файлами
 -- @object public.stored_file
--- @rule Изменение file_name
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

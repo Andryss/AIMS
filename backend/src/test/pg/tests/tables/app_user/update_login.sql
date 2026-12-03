@@ -1,6 +1,8 @@
 -- @name UPDATE меняет login и сохраняет остальные поля
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы app_user
+-- @feature Управление пользователями
 -- @object public.app_user
--- @rule Изменение login
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

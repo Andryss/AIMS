@@ -1,6 +1,8 @@
 -- @name DELETE автора существующего инцидента отклоняется
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы app_user
+-- @feature Управление пользователями
 -- @object public.app_user.id; public.incident.created_by_user_id
--- @rule FOREIGN KEY incident.created_by_user_id
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

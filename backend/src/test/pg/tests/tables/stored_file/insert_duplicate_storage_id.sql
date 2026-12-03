@@ -1,6 +1,8 @@
 -- @name INSERT с повторным storage_id отклоняется
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы stored_file
+-- @feature Работа с файлами
 -- @object public.stored_file
--- @rule UNIQUE(storage_id)
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

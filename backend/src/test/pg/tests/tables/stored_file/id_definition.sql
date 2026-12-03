@@ -1,6 +1,8 @@
 -- @name stored_file.id имеет свойства BIGSERIAL
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы stored_file
+-- @feature Работа с файлами
 -- @object public.stored_file
--- @rule BIGSERIAL PRIMARY KEY
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

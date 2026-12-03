@@ -1,6 +1,8 @@
 -- @name UPDATE меняет password_hash и сохраняет остальные поля
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы app_user
+-- @feature Управление пользователями
 -- @object public.app_user
--- @rule Изменение password_hash
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

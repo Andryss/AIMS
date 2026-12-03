@@ -1,6 +1,8 @@
 -- @name Первичный ключ stored_file состоит из id
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы stored_file
+-- @feature Работа с файлами
 -- @object public.stored_file
--- @rule PRIMARY KEY(id)
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

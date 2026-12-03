@@ -1,6 +1,8 @@
 -- @name stored_file.storage_id имеет ожидаемые свойства
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы stored_file
+-- @feature Работа с файлами
 -- @object public.stored_file
--- @rule Свойства storage_id
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

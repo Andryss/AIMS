@@ -1,6 +1,8 @@
 -- @name UPDATE на занятый login отклоняется
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы app_user
+-- @feature Управление пользователями
 -- @object public.app_user
--- @rule UNIQUE(login)
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

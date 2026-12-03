@@ -34,7 +34,7 @@ jobs:
           cache-dependency-path: backend/pom.xml
 
       - name: Setup Allure CLI
-        run: npm install --global allure-commandline@2.46.1
+        run: npm install --global allure-commandline@2.46.2
 
       - name: Restore Allure history
         id: allure-history

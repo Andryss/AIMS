@@ -1,6 +1,8 @@
 -- @name Первичный ключ app_user состоит из id
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы app_user
+-- @feature Управление пользователями
 -- @object public.app_user
--- @rule PRIMARY KEY(id)
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

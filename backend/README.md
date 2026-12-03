@@ -68,7 +68,7 @@ ssh -N -p "$AIMS_SSH_PORT" \
 
 ## Локальная разработка и тестирование
 
-JDK 17, Allure CLI 2 (`allure` в `PATH`). Для тестов БД — Docker Compose или Podman с Compose-провайдером.
+JDK 17, Allure CLI 2.46.2 (`allure` в `PATH`). Для тестов БД — Docker Compose или Podman с Compose-провайдером.
 
 Все команды выполняются из `backend`.
 
@@ -169,4 +169,10 @@ bash src/test/scripts/report.sh target/custom-tests/<TEST_DIR>
 
 # Просмотр отчёта
 allure open target/custom-tests/<TEST_DIR>/report
+
+# Формирование общего отчёта
+bash src/test/scripts/report-all.sh
+
+# Просмотр общего отчёта
+open target/custom-tests/all-tests/report/index.html
 ```

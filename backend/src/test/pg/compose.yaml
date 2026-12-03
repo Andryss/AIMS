@@ -10,8 +10,6 @@ services:
       POSTGRES_DB: aims_db_test
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    volumes:
-      - database:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d aims_db_test"]
       interval: 2s
@@ -31,7 +29,7 @@ services:
       - update
 
   tests:
-    image: aims-pgtap-runner:2.46.1
+    image: aims-pgtap-runner:2.46.2
     build:
       context: .
       dockerfile: docker/runner.Dockerfile
@@ -47,17 +45,7 @@ services:
     user: "${TEST_UID}:${TEST_GID}"
     volumes:
       - .:/work/pg:ro
+      - ../scripts:/work/scripts:ro
       - ../../../pom.xml:/work/pom.xml:ro
       - ../../../target/custom-tests/db-test:/output
-    command: python -m pytest -q -p no:cacheprovider tools/test_database.py --alluredir=/output/results
-
-  report:
-    image: aims-pgtap-runner:2.46.1
-    user: "${TEST_UID}:${TEST_GID}"
-    volumes:
-      - ../scripts:/work/scripts:ro
-      - ../../../target/custom-tests/db-test:/output
-    command: bash /work/scripts/report.sh /output
-
-volumes:
-  database:
+    command: bash docker/run-tests.sh

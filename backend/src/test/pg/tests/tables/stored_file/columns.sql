@@ -1,6 +1,8 @@
 -- @name stored_file содержит ожидаемый набор колонок
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы stored_file
+-- @feature Работа с файлами
 -- @object public.stored_file
--- @rule Состав колонок
 
 BEGIN;
 SET LOCAL search_path = public, test_support;

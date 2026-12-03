@@ -1,6 +1,5 @@
 import re
 import subprocess
-from html import escape
 from pathlib import Path
 
 import allure
@@ -10,7 +9,7 @@ from tools.reporting import read_phases, runner_error, show_phase
 
 
 TESTS = Path("tests/tables")
-SCENARIOS = sorted(TESTS.glob("*/*.sql"))
+SCENARIOS = sorted(TESTS.rglob("*.sql"))
 
 
 @pytest.mark.parametrize("sql_file", SCENARIOS, ids=lambda file: str(file.relative_to(TESTS)))
@@ -18,12 +17,11 @@ def test_database(sql_file):
     source = sql_file.read_text()
     metadata = dict(re.findall(r"^--\s*@(\w+)\s+(.+)$", source, re.MULTILINE))
     allure.dynamic.title(metadata["name"])
-    allure.dynamic.parent_suite("Тестирование базы данных")
-    allure.dynamic.suite("Тестирование таблицы " + sql_file.parent.name)
-    allure.dynamic.description_html(
-        f"<b>Объект</b> — <code>{escape(metadata['object'])}</code><br><br>"
-        f"<b>Правило</b> — <code>{escape(metadata['rule'])}</code>"
-    )
+    allure.dynamic.parent_suite(metadata["parent_suite"])
+    allure.dynamic.suite(metadata["suite"])
+    allure.dynamic.feature(metadata["feature"])
+    allure.dynamic.label("package", ".".join(sql_file.parent.parts))
+    allure.dynamic.parameter("table", metadata["object"], excluded=True)
     allure.dynamic.parameter("sql_file", str(sql_file))
 
     result = subprocess.run(
