@@ -7,7 +7,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
-public record SecurityScenario<D>(String name, Endpoint endpoint, Preparation<D> prepareData,
+public record SecurityScenario<D>(String name, String feature, Endpoint endpoint, Preparation<D> prepareData,
                            BiConsumer<D, SecurityRequest.Builder> request,
                            Map<SecurityActor, Integer> expectedStatuses) {
 
@@ -29,6 +29,7 @@ public record SecurityScenario<D>(String name, Endpoint endpoint, Preparation<D>
 
     public static class Builder<D> {
         private final String name;
+        private String feature;
         private Endpoint endpoint;
         private Preparation<D> prepareData;
         private BiConsumer<D, SecurityRequest.Builder> request;
@@ -36,6 +37,11 @@ public record SecurityScenario<D>(String name, Endpoint endpoint, Preparation<D>
 
         private Builder(String name) {
             this.name = name;
+        }
+
+        public Builder<D> feature(String feature) {
+            this.feature = feature;
+            return this;
         }
 
         public Builder<D> endpoint(HttpMethod method, String path) {
@@ -63,7 +69,7 @@ public record SecurityScenario<D>(String name, Endpoint endpoint, Preparation<D>
         }
 
         public SecurityScenario<D> build() {
-            return new SecurityScenario<>(name, endpoint, prepareData, request, Map.copyOf(expectedStatuses));
+            return new SecurityScenario<>(name, feature, endpoint, prepareData, request, Map.copyOf(expectedStatuses));
         }
     }
 }

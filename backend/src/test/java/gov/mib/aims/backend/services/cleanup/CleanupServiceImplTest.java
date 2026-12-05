@@ -52,8 +52,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @Feature("Очистка последствий")
-@Story("UC4. Создание отчёта об очистке")
-@DisplayName("CleanupServiceImpl.createReport")
+@Story("Создание отчёта об очистке")
+@DisplayName("Тестирование класса CleanupServiceImpl")
 class CleanupServiceImplTest extends BaseFunctionalTest {
 
     @Mock private IncidentRepository incidents;
@@ -76,7 +76,6 @@ class CleanupServiceImplTest extends BaseFunctionalTest {
     @Description("Для исполняемого инцидента создаётся отчёт об очистке с описанием выполненных работ и вложениями.")
     void shouldCreateCleanupReport() {
         // Подготовка исходных данных и поведения зависимостей.
-        Allure.parameter("Требование", "SRS 3.1.6.1; SRS 3.1.6.2");
         prepare(IncidentStatus.EXECUTING);
         when(reports.existsByIncidentId(42L)).thenReturn(false);
         when(currentUser.getCurrentUserId()).thenReturn(7L);

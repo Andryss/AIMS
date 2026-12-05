@@ -29,6 +29,7 @@ public class SecurityAccessCases {
 
     private static SecurityScenario<NoData> signIn() {
         return SecurityScenario.<NoData>named("Вход с корректными учётными данными")
+                .feature("Управление пользователями")
                 .endpoint(POST, "/api/v1/auth/signin")
                 .prepareData(SecurityTestData::noDataRequired)
                 .request((unused, request) -> request.jsonBody(new SignInRequest()
@@ -41,6 +42,7 @@ public class SecurityAccessCases {
 
     private static SecurityScenario<StoredFile> createIncident() {
         return SecurityScenario.<StoredFile>named("Создание инцидента с вложением")
+                .feature("Работа с инцидентами")
                 .endpoint(POST, "/api/v1/incidents")
                 .prepareData(SecurityTestData::createStoredFile)
                 .request((attachment, request) -> request.jsonBody(new CreateIncidentRequest()
@@ -58,6 +60,7 @@ public class SecurityAccessCases {
 
     private static SecurityScenario<Incident> updateIncident() {
         return SecurityScenario.<Incident>named("Изменение инцидента в статусе DRAFT")
+                .feature("Работа с инцидентами")
                 .endpoint(PUT, "/api/v1/incidents/{id}")
                 .prepareData(SecurityTestData::createDraftIncident)
                 .request((incident, request) -> request
@@ -77,6 +80,7 @@ public class SecurityAccessCases {
 
     private static SecurityScenario<Incident> sendIncidentToAnalysis() {
         return SecurityScenario.<Incident>named("Передача инцидента DRAFT на анализ")
+                .feature("Работа с инцидентами")
                 .endpoint(POST, "/api/v1/incidents/{id}/status")
                 .prepareData(SecurityTestData::createDraftIncident)
                 .request((incident, request) -> request
@@ -93,6 +97,7 @@ public class SecurityAccessCases {
 
     private static SecurityScenario<Resource> uploadFile() {
         return SecurityScenario.<Resource>named("Загрузка PNG-файла")
+                .feature("Работа с файлами")
                 .endpoint(POST, "/api/v1/files")
                 .prepareData(SecurityTestData::loadUploadFile)
                 .request((file, request) -> request.file("file", file))

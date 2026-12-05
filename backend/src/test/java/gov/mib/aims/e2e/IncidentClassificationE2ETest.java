@@ -14,6 +14,7 @@ import gov.mib.aims.e2e.pages.LoginPage;
 import io.qameta.allure.Allure;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
+import io.qameta.allure.Param;
 import io.qameta.allure.Story;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,17 +26,17 @@ import static gov.mib.aims.backend.support.AllureTestDataWriter.equal;
 import static gov.mib.aims.backend.support.AllureTestDataWriter.snapshot;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
-@Feature("UC2. Классификация инопланетянина")
+@Feature("Работа с инцидентами")
+@Story("Классификация инопланетянина")
+@DisplayName("UC2. Классификация инопланетянина")
 class IncidentClassificationE2ETest extends BaseE2ETest {
 
     @ParameterizedTest(name = "{displayName} — {0}")
     @MethodSource("browsers")
-    @Story("Основной поток — ручной выбор вида")
     @DisplayName("UC2 Аналитик выбирает вид и отправляет инцидент на выполнение")
     @Description("Аналитик выбирает вид из справочника и отправляет инцидент на выполнение.")
-    void shouldClassifyIncidentAndSendForExecution(E2EBrowser browser) {
+    void shouldClassifyIncidentAndSendForExecution(@Param("Браузер") E2EBrowser browser) {
         // Подготовка окружения и исходных данных.
-        Allure.parameter("Связанные требования", List.of("3.1.1.2", "3.1.2.3", "3.1.2.4"));
         startBrowser(browser);
         Account operator = fixtures.account("operator", "operator");
         Account analyst = fixtures.account("analyst", "analyst");

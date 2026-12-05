@@ -15,11 +15,12 @@ import gov.mib.aims.backend.controller.security.registry.SecurityRegistryValidat
 import gov.mib.aims.backend.services.file.FileStorage;
 import gov.mib.aims.backend.support.AllureRunMetadataExtension;
 import gov.mib.aims.backend.support.AllureTestDataWriter;
+import gov.mib.aims.backend.support.ParentSuite;
 import io.qameta.allure.Allure;
-import io.qameta.allure.Epic;
 import io.qameta.allure.jupiter.AllureJupiter;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -48,7 +49,8 @@ import javax.sql.DataSource;
 @SpringBootTest(classes = BackendApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ExtendWith({AllureJupiter.class, AllureRunMetadataExtension.class})
-@Epic("Безопасность и права доступа")
+@ParentSuite("Тестирование безопасности и прав доступа")
+@DisplayName("Проверка доступа к API по ролям")
 @Execution(ExecutionMode.SAME_THREAD)
 public class SecurityAccessTest extends BaseDbTest {
     @Autowired private StorageProperties storageProperties;
@@ -116,7 +118,7 @@ public class SecurityAccessTest extends BaseDbTest {
     public void endpointAccessMatchesRegistry(Invocation invocation) throws Exception {
         configureAllure(invocation);
         if (invocation instanceof RegistryCheck) {
-            Allure.feature("Реестр доступа");
+            Allure.feature("Реестр прав доступа");
             AllureTestDataWriter.snapshot("Эндпоинты реестра", scenarios.stream()
                     .map(scenario -> scenario.endpoint().toString()).toList());
             assertRegistryValid();
@@ -125,7 +127,8 @@ public class SecurityAccessTest extends BaseDbTest {
         ScenarioCheck check = (ScenarioCheck) invocation;
         SecurityScenario<?> scenario = check.scenario();
         SecurityActor actor = check.actor();
-        Allure.feature(scenario.endpoint().toString());
+        Allure.feature(scenario.feature());
+        Allure.story(scenario.name());
         Allure.parameter("HTTP-метод", scenario.endpoint().method().name());
         Allure.parameter("URL", scenario.endpoint().path());
         Allure.parameter("Роль / аутентификация", actor.name());

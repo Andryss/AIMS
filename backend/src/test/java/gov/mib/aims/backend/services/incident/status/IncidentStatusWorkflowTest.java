@@ -50,8 +50,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-@Feature("Жизненный цикл инцидента")
-@DisplayName("IncidentStatusWorkflow")
+@Feature("Работа с инцидентами")
+@DisplayName("Тестирование класса IncidentStatusWorkflow")
 class IncidentStatusWorkflowTest extends BaseFunctionalTest {
 
     @Mock private IncidentStatusTransitionGraph graph;
@@ -65,7 +65,7 @@ class IncidentStatusWorkflowTest extends BaseFunctionalTest {
 
     @Test
     @DisplayName("Смена статуса обновляет время, post-action ожидает afterSave")
-    @Story("UC2. Классификация инопланетянина")
+    @Story("Классификация инопланетянина")
     @Description("Готовый к анализу инцидент направляется на уточнение с комментарием о необходимых сведениях.")
     void changingStatusMutatesWithoutPersistenceOrNotification() {
         // Подготовка исходных данных и поведения зависимостей.
@@ -94,7 +94,7 @@ class IncidentStatusWorkflowTest extends BaseFunctionalTest {
 
     @Test
     @DisplayName("Чередующиеся переходы передают post-action собственные комментарии")
-    @Stories({@Story("UC2. Классификация инопланетянина"), @Story("UC3. Назначение ответственных")})
+    @Stories({@Story("Классификация инопланетянина"), @Story("Назначение ответственных")})
     @Description("Инциденты направляются на уточнение и повторный анализ с собственными комментариями.")
     void afterSaveUsesEachIncidentsExplicitCommentWhenTransitionsAreInterleaved() {
         // Подготовка исходных данных и поведения зависимостей.
@@ -150,7 +150,7 @@ class IncidentStatusWorkflowTest extends BaseFunctionalTest {
     @ParameterizedTest(name = "{displayName} — {0}")
     @MethodSource("absentComments")
     @DisplayName("Пустой комментарий передаётся post-action независимо от предыдущего перехода")
-    @Story("UC2. Классификация инопланетянина")
+    @Story("Классификация инопланетянина")
     @Description("Последовательно на уточнение направляются инциденты с комментарием и без него.")
     void absentCommentDoesNotReuseAnotherTransitionsComment(String comment) {
         // Подготовка исходных данных и поведения зависимостей.
@@ -210,7 +210,7 @@ class IncidentStatusWorkflowTest extends BaseFunctionalTest {
 
     @Test
     @DisplayName("Успешное предусловие позволяет подготовить инцидент")
-    @Story("UC3. Назначение ответственных")
+    @Story("Назначение ответственных")
     @Description("Инцидент с назначенными ответственным и исполнителями переводится в готовность к выполнению.")
     void shouldPrepareAssignedIncident() {
         // Подготовка исходных данных и поведения зависимостей.
@@ -250,7 +250,7 @@ class IncidentStatusWorkflowTest extends BaseFunctionalTest {
 
     @Test
     @DisplayName("Ошибка предусловия об отсутствующем ответственном сохраняет исходное состояние")
-    @Story("UC3. Назначение ответственных")
+    @Story("Назначение ответственных")
     @Description("Предпринимается подготовка инцидента к выполнению без назначенного ответственного.")
     void shouldRejectPreparationWithoutResponsible() {
         // Подготовка исходных данных и поведения зависимостей.
@@ -269,7 +269,7 @@ class IncidentStatusWorkflowTest extends BaseFunctionalTest {
     @ParameterizedTest(name = "{displayName} — {0}")
     @MethodSource("missingExecutors")
     @DisplayName("Ошибка предусловия об исполнителях сохраняет исходное состояние")
-    @Story("UC3. Назначение ответственных")
+    @Story("Назначение ответственных")
     @Description("Предпринимается подготовка инцидента к выполнению без назначенных исполнителей.")
     void shouldRejectPreparationWithoutExecutors(List<Long> executorIds) {
         // Подготовка исходных данных и поведения зависимостей.

@@ -54,8 +54,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-@Feature("Инциденты")
-@DisplayName("IncidentServiceImpl")
+@Feature("Работа с инцидентами")
+@DisplayName("Тестирование класса IncidentServiceImpl")
 class IncidentServiceImplTest extends BaseFunctionalTest {
 
     @Mock private IncidentRepository incidents;
@@ -76,12 +76,11 @@ class IncidentServiceImplTest extends BaseFunctionalTest {
     private JsonNode before;
 
     @Test
-    @Story("UC2. Классификация инопланетянина")
+    @Story("Классификация инопланетянина")
     @DisplayName("Существующий вид привязывается к готовому к анализу инциденту")
     @Description("К инциденту, готовому к анализу, привязывается выбранный вид из справочника.")
     void shouldLinkAlienForIncidentReadyForAnalysis() {
         // Подготовка исходных данных и поведения зависимостей.
-        Allure.parameter("Требование", "SRS 3.1.2.4");
         prepare(IncidentStatus.READY_FOR_ANALYSIS, "IncidentServiceImpl.linkAlien");
         LinkIncidentAlienRequest request = new LinkIncidentAlienRequest().alienId(100L);
         snapshot("Запрос привязки", request);
@@ -113,7 +112,7 @@ class IncidentServiceImplTest extends BaseFunctionalTest {
     }
 
     @Test
-    @Story("UC2. Классификация инопланетянина")
+    @Story("Классификация инопланетянина")
     @DisplayName("Привязка вида отклоняется для черновика")
     @Description("Предпринимается привязка вида к инциденту, который ещё находится в состоянии черновика.")
     void shouldRejectAlienLinkForDraftIncident() {
@@ -132,12 +131,11 @@ class IncidentServiceImplTest extends BaseFunctionalTest {
     }
 
     @Test
-    @Story("UC2. Классификация инопланетянина")
+    @Story("Классификация инопланетянина")
     @DisplayName("Привязка неизвестного вида отклоняется")
     @Description("К инциденту, готовому к анализу, пытаются привязать отсутствующий в справочнике вид.")
     void shouldRejectLinkToUnknownAlien() {
         // Подготовка исходных данных и поведения зависимостей.
-        Allure.parameter("Требование", "SRS 3.1.2.4");
         prepare(IncidentStatus.READY_FOR_ANALYSIS, "IncidentServiceImpl.linkAlien");
         LinkIncidentAlienRequest request = new LinkIncidentAlienRequest().alienId(100L);
         snapshot("Запрос привязки", request);
@@ -152,12 +150,11 @@ class IncidentServiceImplTest extends BaseFunctionalTest {
     }
 
     @Test
-    @Story("UC3. Назначение ответственных")
+    @Story("Назначение ответственных")
     @DisplayName("Новый статус сохраняется перед историей и post-action")
     @Description("Подготовленный инцидент переводится в готовность к выполнению с обработкой уведомлений.")
     void shouldSaveStatusBeforeHistoryAndPostAction() {
         // Подготовка исходных данных и поведения зависимостей.
-        Allure.parameter("Требование", "SRS 3.1.1.2");
         prepare(IncidentStatus.PREPARATION_FOR_EXECUTION, "IncidentServiceImpl.changeStatus");
         IncidentEntity changed = incident(IncidentStatus.PREPARED_FOR_EXECUTION);
         changed.setUpdatedAt(NOW);
@@ -207,7 +204,7 @@ class IncidentServiceImplTest extends BaseFunctionalTest {
     }
 
     @Test
-    @Story("UC3. Назначение ответственных")
+    @Story("Назначение ответственных")
     @DisplayName("Отклонённый переход останавливает сохранение, историю и уведомление")
     @Description("Предпринимается перевод инцидента в готовность к выполнению без выполнения условий подготовки.")
     void shouldStopStatusChangeWhenWorkflowRejectsTransition() {

@@ -4,8 +4,8 @@ import gov.mib.aims.backend.BackendApplication;
 import gov.mib.aims.backend.config.StorageProperties;
 import gov.mib.aims.backend.support.AllureTestDataWriter;
 import gov.mib.aims.backend.support.AllureRunMetadataExtension;
+import gov.mib.aims.backend.support.ParentSuite;
 import io.qameta.allure.Allure;
-import io.qameta.allure.Epic;
 import io.qameta.allure.jupiter.AllureJupiter;
 import io.zonky.test.db.AutoConfigureEmbeddedDatabase;
 import org.junit.jupiter.api.AfterEach;
@@ -48,7 +48,7 @@ import java.util.stream.Stream;
 @Import(E2EFixtures.class)
 @ExtendWith({AllureJupiter.class, AllureRunMetadataExtension.class})
 @Tag("e2e")
-@Epic("Бизнес-цикл AIMS")
+@ParentSuite("Тестирование бизнес-цикла")
 public abstract class BaseE2ETest {
 
     private static final List<E2EBrowser> BROWSERS = List.of(E2EBrowser.CHROME);
@@ -99,7 +99,9 @@ public abstract class BaseE2ETest {
                 .executeScript("return Intl.DateTimeFormat().resolvedOptions().timeZone");
         browserZone = ZoneId.of(timezone);
         System.setProperty("aims.test.environment.Browser.timezone", timezone);
-        Allure.parameter("Версия браузера", browserVersion, true);
+        Allure.getLifecycle().updateTestMetadata(metadata -> metadata.getParameters().stream()
+                .filter(parameter -> "Браузер".equals(parameter.getName()))
+                .forEach(parameter -> parameter.setValue(browser + " (" + browserVersion + ")")));
     }
 
     @AfterEach

@@ -12,6 +12,7 @@ import gov.mib.aims.e2e.pages.LoginPage;
 import io.qameta.allure.Allure;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
+import io.qameta.allure.Param;
 import io.qameta.allure.Story;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,17 +24,17 @@ import static gov.mib.aims.backend.support.AllureTestDataWriter.equal;
 import static gov.mib.aims.backend.support.AllureTestDataWriter.snapshot;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
-@Feature("UC1. Регистрация инцидента")
+@Feature("Работа с инцидентами")
+@Story("Регистрация инцидента")
+@DisplayName("UC1. Регистрация инцидента")
 class IncidentRegistrationE2ETest extends BaseE2ETest {
 
     @ParameterizedTest(name = "{displayName} — {0}")
     @MethodSource("browsers")
-    @Story("Основной поток — действия оператора")
     @DisplayName("UC1 Оператор регистрирует инцидент и отправляет его на анализ")
     @Description("Оператор регистрирует инцидент с изображением и отправляет его на анализ.")
-    void shouldRegisterIncidentAndSendForAnalysis(E2EBrowser browser) {
+    void shouldRegisterIncidentAndSendForAnalysis(@Param("Браузер") E2EBrowser browser) {
         // Подготовка окружения и исходных данных.
-        Allure.parameter("Связанные требования", List.of("3.1.1.1", "3.1.1.2", "3.1.3.1"));
         startBrowser(browser);
         Account operator = fixtures.account("operator", "operator");
         IncidentInput input = fixtures.incidentInput();
