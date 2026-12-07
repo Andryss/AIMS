@@ -9,7 +9,6 @@ export function useAuthSession() {
   const [loadedProfile, setLoadedProfile] = useState<{ token: string; value: AuthMeResponse } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
   const signInRequest = useRef(0);
   const profile = loadedProfile?.token === accessToken ? loadedProfile.value : null;
 
@@ -18,20 +17,14 @@ export function useAuthSession() {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    Promise.all([
-      api.getAuthMe(accessToken).then((value) => {
-        if (!cancelled) { setLoadedProfile({ token: accessToken, value }); }
-      }),
-      api.getUnreadNotificationsCount(accessToken).catch(() => ({ count: 0 })),
-    ]).then(([, unread]) => {
-      if (!cancelled) { setUnreadCount(unread.count); }
+    api.getAuthMe(accessToken).then((value) => {
+      if (!cancelled) { setLoadedProfile({ token: accessToken, value }); }
     }).catch((err: unknown) => {
       if (cancelled) { return; }
       setError(err instanceof Error ? err.message : 'Не удалось загрузить профиль');
       clearFileCache();
       setAccessToken(null);
       setLoadedProfile(null);
-      setUnreadCount(0);
       localStorage.removeItem(TOKEN_STORAGE_KEY);
     }).finally(() => { if (!cancelled) { setLoading(false); } });
     return () => { cancelled = true; };
@@ -58,10 +51,9 @@ export function useAuthSession() {
     clearFileCache();
     setAccessToken(null);
     setLoadedProfile(null);
-    setUnreadCount(0);
     setLoading(false);
     localStorage.removeItem(TOKEN_STORAGE_KEY);
   };
 
-  return { accessToken, profile, error, loading, unreadCount, setUnreadCount, signIn, signOut };
+  return { accessToken, profile, error, loading, signIn, signOut };
 }

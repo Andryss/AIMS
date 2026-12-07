@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { deriveAccess } from './auth/access';
 import { useAuthSession } from './hooks/useAuthSession';
+import { useNotifications } from './hooks/useNotifications';
 import { AnalyticsTab } from './components/AnalyticsTab';
 import { AppHeader } from './components/AppHeader';
 import { AlienKnowledgeBaseTab } from './components/AlienKnowledgeBaseTab';
@@ -27,7 +28,8 @@ import { LoadingBlock } from './components/ui/LoadingBlock';
 function App() {
   const navigate = useNavigate();
   const session = useAuthSession();
-  const { accessToken, profile, error, loading, unreadCount, setUnreadCount } = session;
+  const { accessToken, profile, error, loading } = session;
+  const notifications = useNotifications(profile ? accessToken : null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const access = deriveAccess(profile);
   const { showIncidentsTab, canReadAnalytics, canReadDetentions,
@@ -83,12 +85,11 @@ function App() {
       </div>
 
       <AppHeader
-        unreadCount={unreadCount}
+        notifications={notifications}
         notificationsOpen={notificationsOpen}
         onToggleNotifications={() => setNotificationsOpen((prev) => !prev)}
         onCloseNotifications={() => setNotificationsOpen(false)}
-        onUnreadChange={setUnreadCount}
-        onNavigateToIncident={showIncidentsTab ? handleNavigateToIncident : undefined}
+        onNavigateToIncident={access.canReadIncidents ? handleNavigateToIncident : undefined}
       />
 
       {error && (

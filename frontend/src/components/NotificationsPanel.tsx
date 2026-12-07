@@ -1,53 +1,29 @@
 import React, { useEffect, useRef } from 'react';
-import * as api from '../api/client';
-import { NotificationItem } from '../types';
-import { extractIncidentIds } from '../utils/relatedEntities';
+import { NotificationsState } from '../hooks/useNotifications';
+import { NotificationContent } from './NotificationContent';
 import { formatNotificationTime } from '../utils/formatNotificationTime';
 import { EmptyState } from './ui/EmptyState';
 import { LoadingBlock } from './ui/LoadingBlock';
 
 interface NotificationsPanelProps {
-  token: string;
+  notifications: NotificationsState;
   open: boolean;
   onClose: () => void;
-  onUnreadChange: (count: number) => void;
   onNavigateToIncident?: (incidentId: number) => void;
 }
 
 export function NotificationsPanel({
-  token,
+  notifications,
   open,
   onClose,
-  onUnreadChange,
   onNavigateToIncident,
 }: NotificationsPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const [items, setItems] = React.useState<NotificationItem[]>([]);
-  const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-  const [markingId, setMarkingId] = React.useState<number | null>(null);
+  const { items, loading, error, markingIds, refresh, markRead, dismissArrival } = notifications;
 
   useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    Promise.all([
-      api.listNotifications(token, 0, 20),
-      api.getUnreadNotificationsCount(token),
-    ])
-      .then(([list, unread]) => {
-        setItems(list.items);
-        onUnreadChange(unread.count);
-      })
-      .catch((err: unknown) => {
-        const message = err instanceof Error ? err.message : 'Не удалось загрузить уведомления';
-        setError(message);
-      })
-      .finally(() => setLoading(false));
-  }, [open, token, onUnreadChange]);
+    if (open) { void refresh(); }
+  }, [open, refresh]);
 
   useEffect(() => {
     if (!open) {
@@ -64,36 +40,12 @@ export function NotificationsPanel({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [open, onClose]);
 
-  const handleMarkRead = async (id: number) => {
-    const target = items.find((item) => item.id === id);
-    if (!target || target.read || markingId === id) {
-      return;
-    }
-
-    setMarkingId(id);
-    setError(null);
-
-    try {
-      await api.markNotificationRead(token, id);
-      setItems((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, read: true } : item)),
-      );
-      const unread = await api.getUnreadNotificationsCount(token);
-      onUnreadChange(unread.count);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Не удалось отметить уведомление';
-      setError(message);
-    } finally {
-      setMarkingId(null);
-    }
-  };
-
   if (!open) {
     return null;
   }
 
   return (
-    <div className="notifications__panel" ref={panelRef}>
+    <div className="notifications__panel" ref={panelRef} role="region" aria-label="Уведомления">
       <div className="notifications__header">
         <h3>Уведомления</h3>
         <button type="button" className="btn btn--ghost" onClick={onClose} aria-label="Закрыть">
@@ -111,44 +63,30 @@ export function NotificationsPanel({
       )}
       <ul className="notifications__list">
         {items.map((item) => {
-          const incidentIds = extractIncidentIds(item.relatedEntities);
-
           return (
             <li
               key={item.id}
               className={item.read ? 'notifications__item--read' : 'notifications__item--unread'}
-              onClick={() => handleMarkRead(item.id)}
+              onClick={() => { if (!item.read) { void markRead(item.id); } }}
               onKeyDown={(event) => {
-                if (!item.read && (event.key === 'Enter' || event.key === ' ')) {
+                if (event.target === event.currentTarget && !item.read
+                  && (event.key === 'Enter' || event.key === ' ')) {
                   event.preventDefault();
-                  handleMarkRead(item.id);
+                  void markRead(item.id);
                 }
               }}
               role={item.read ? undefined : 'button'}
               tabIndex={item.read ? undefined : 0}
-              aria-disabled={item.read || markingId === item.id}
+              aria-disabled={markingIds.includes(item.id) || undefined}
             >
               <time className="notifications__time" dateTime={item.createdAt}>
                 {formatNotificationTime(item.createdAt)}
               </time>
-              <p className="notifications__message">{item.message}</p>
-              {incidentIds.length > 0 && onNavigateToIncident && (
-                <div className="notifications__actions">
-                  {incidentIds.map((incidentId) => (
-                    <button
-                      key={incidentId}
-                      type="button"
-                      className="btn btn--outline btn--sm"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onNavigateToIncident(incidentId);
-                      }}
-                    >
-                      Инцидент №{incidentId}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <NotificationContent item={item} onOpenIncident={onNavigateToIncident ? (incidentId) => {
+                if (!item.read) { void markRead(item.id); }
+                dismissArrival(item.id);
+                onNavigateToIncident(incidentId);
+              } : undefined} />
             </li>
           );
         })}

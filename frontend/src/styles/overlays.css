@@ -6,6 +6,63 @@
   position: relative;
 }
 
+.notification-toasts {
+  position: absolute;
+  right: var(--space-4);
+  top: calc(100% + var(--space-3));
+  width: min(26rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100dvh - 100% - var(--space-3) - var(--space-4));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  z-index: 220;
+}
+
+.notification-toasts[hidden] { display: none; }
+.notification-toasts .notification-toast { cursor: default; }
+
+.notification-toast {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+  overflow-wrap: anywhere;
+}
+
+.notification-toast__close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+}
+
+.notification-toast .notifications__message { padding-right: var(--space-8); }
+
+.notification-toast__lifetime {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--color-primary-subtle);
+}
+
+.notification-toast__remaining {
+  height: 100%;
+  background: var(--color-primary);
+  transform-origin: left;
+  transition: transform 100ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-toast__remaining { transition: none; }
+}
+
 .notifications__panel {
   position: absolute;
   top: calc(100% + var(--space-2));

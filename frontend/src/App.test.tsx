@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
@@ -33,6 +33,8 @@ describe('App', () => {
       size: 10, totalElements: 1, totalPages: 1 });
     (api.getEquipmentMovement as jest.Mock).mockResolvedValue(mockEquipmentMovement());
     (api.getIncident as jest.Mock).mockResolvedValue(mockIncident());
+    (api.listIncidentComments as jest.Mock).mockResolvedValue({ items: [], page: 0, size: 20,
+      totalElements: 0, totalPages: 0 });
     (api.listEquipmentMovementHistory as jest.Mock).mockResolvedValue({ items: [], page: 0, size: 10,
       totalElements: 0, totalPages: 0 });
   });
@@ -289,6 +291,113 @@ describe('App', () => {
       expect(screen.getByRole('heading', { name: 'Уведомления' })).toBeInTheDocument();
     });
     expect(listNotifications).toHaveBeenCalled();
+  });
+
+  describe('live notifications', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+      localStorage.setItem(TOKEN_STORAGE_KEY, 'saved-token');
+      getAuthMe.mockResolvedValue(mockProfile());
+      (api.markNotificationRead as jest.Mock).mockResolvedValue(undefined);
+    });
+    afterEach(() => { jest.useRealTimers(); });
+
+    it('updates the bell and open panel without user refresh and removes a toast when read', async () => {
+      const view = render(<MemoryRouter initialEntries={['/profile']}><App /></MemoryRouter>);
+      await act(async () => { jest.advanceTimersByTime(0); });
+      expect(screen.getByRole('region', { name: 'Новые уведомления' })).toBeEmptyDOMElement();
+      await userEvent.click(screen.getByRole('button', { name: 'Уведомления' }));
+      await act(async () => { jest.advanceTimersByTime(0); });
+      listNotifications.mockResolvedValue({ items: [{ id: 8, message: 'Новый инцидент для проверки', read: false,
+        relatedEntities: ['INCIDENT:37'], createdAt: '2026-12-07T12:00:00Z' }],
+      page: 0, size: 20, totalElements: 1, totalPages: 1 });
+      getUnreadNotificationsCount.mockResolvedValue({ count: 1 });
+      await act(async () => { jest.advanceTimersByTime(5000); });
+      expect(screen.getByRole('button', { name: 'Уведомления, непрочитанных: 1' })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Новые уведомления' })).toHaveTextContent('Новый инцидент для проверки');
+      const panel = screen.getByRole('region', { name: 'Уведомления' });
+      expect(within(panel).getByText('Новый инцидент для проверки')).toBeInTheDocument();
+      getUnreadNotificationsCount.mockResolvedValue({ count: 0 });
+      await userEvent.click(within(panel).getByText('Новый инцидент для проверки'));
+      await act(async () => { jest.advanceTimersByTime(0); });
+      expect(screen.getByRole('region', { name: 'Новые уведомления' })).toBeEmptyDOMElement();
+      expect(screen.getByRole('button', { name: 'Уведомления' })).toBeInTheDocument();
+      view.unmount();
+    });
+
+    it('opens a new notification incident and marks it read from the toast', async () => {
+      const view = render(<MemoryRouter initialEntries={['/profile']}><App /></MemoryRouter>);
+      await act(async () => { jest.advanceTimersByTime(0); });
+      listNotifications.mockResolvedValue({ items: [{ id: 9, message: 'Нужен анализ', read: false,
+        relatedEntities: ['INCIDENT:37'], createdAt: '2026-12-07T12:00:00Z' }],
+      page: 0, size: 20, totalElements: 1, totalPages: 1 });
+      getUnreadNotificationsCount.mockResolvedValue({ count: 1 });
+      (api.getIncident as jest.Mock).mockResolvedValue(mockIncident({ id: 37, attachmentFileIds: [] }));
+      await act(async () => { jest.advanceTimersByTime(5000); });
+      await userEvent.click(within(screen.getByRole('region', { name: 'Новые уведомления' }))
+        .getByRole('button', { name: 'Инцидент №37' }));
+      await act(async () => { jest.advanceTimersByTime(0); });
+      expect(screen.getByRole('heading', { name: 'Инцидент #37' })).toBeInTheDocument();
+      expect(api.markNotificationRead).toHaveBeenCalledWith('saved-token', 9);
+      expect(screen.getByRole('region', { name: 'Новые уведомления' })).toBeEmptyDOMElement();
+      view.unmount();
+    });
+
+    it('clears notification cards and stops polling on logout', async () => {
+      const view = render(<MemoryRouter initialEntries={['/profile']}><App /></MemoryRouter>);
+      await act(async () => { jest.advanceTimersByTime(0); });
+      listNotifications.mockResolvedValue({ items: [{ id: 10, message: 'Проверка выхода', read: false,
+        relatedEntities: [], createdAt: '2026-12-07T12:00:00Z' }],
+      page: 0, size: 20, totalElements: 1, totalPages: 1 });
+      await act(async () => { jest.advanceTimersByTime(5000); });
+      expect(screen.getByText('Проверка выхода')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Выйти' }));
+      const requests = listNotifications.mock.calls.length;
+      await act(async () => { jest.advanceTimersByTime(10000); });
+      expect(screen.queryByText('Проверка выхода')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Войти' })).toBeInTheDocument();
+      expect(listNotifications).toHaveBeenCalledTimes(requests);
+      view.unmount();
+    });
+
+    it('reloads incident data when a notification opens the incident already on screen', async () => {
+      (api.getIncident as jest.Mock)
+        .mockResolvedValueOnce(mockIncident({ id: 37, description: 'До обновления', attachmentFileIds: [] }))
+        .mockResolvedValue(mockIncident({ id: 37, description: 'После обновления', attachmentFileIds: [] }));
+      const view = render(<MemoryRouter initialEntries={['/incidents/37']}><App /></MemoryRouter>);
+      await act(async () => { jest.advanceTimersByTime(0); });
+      expect(screen.getByText('До обновления')).toBeInTheDocument();
+      listNotifications.mockResolvedValue({ items: [{ id: 12, message: 'Инцидент обновлён', read: false,
+        relatedEntities: ['INCIDENT:37'], createdAt: '2026-12-07T12:00:00Z' }],
+      page: 0, size: 20, totalElements: 1, totalPages: 1 });
+      getUnreadNotificationsCount.mockResolvedValue({ count: 1 });
+      await act(async () => { jest.advanceTimersByTime(5000); });
+      getUnreadNotificationsCount.mockResolvedValue({ count: 0 });
+      await userEvent.click(within(screen.getByRole('region', { name: 'Новые уведомления' }))
+        .getByRole('button', { name: 'Инцидент №37' }));
+      await act(async () => { jest.advanceTimersByTime(0); });
+      expect(screen.getByText('После обновления')).toBeInTheDocument();
+      expect(screen.queryByText('До обновления')).not.toBeInTheDocument();
+      view.unmount();
+    });
+
+    it('does not expose notification incident links when a role lacks INCIDENT_READ', async () => {
+      getAuthMe.mockResolvedValue(mockProfile({ roles: ['OPERATOR'], permissions: [] }));
+      const view = render(<MemoryRouter initialEntries={['/profile']}><App /></MemoryRouter>);
+      await act(async () => { jest.advanceTimersByTime(0); });
+      listNotifications.mockResolvedValue({ items: [{ id: 11, message: 'Ограниченный доступ', read: false,
+        relatedEntities: ['INCIDENT:37'], createdAt: '2026-12-07T12:00:00Z' }],
+      page: 0, size: 20, totalElements: 1, totalPages: 1 });
+      await act(async () => { jest.advanceTimersByTime(5000); });
+      expect(screen.getByText('Ограниченный доступ')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Инцидент №37' })).not.toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Уведомления' }));
+      await act(async () => { jest.advanceTimersByTime(0); });
+      expect(screen.queryByRole('button', { name: 'Инцидент №37' })).not.toBeInTheDocument();
+      expect(api.markNotificationRead).not.toHaveBeenCalled();
+      expect(api.getIncident).not.toHaveBeenCalled();
+      view.unmount();
+    });
   });
 
   it('clears invalid session when profile load fails', async () => {

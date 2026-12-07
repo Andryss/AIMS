@@ -4,7 +4,9 @@ import { useAuth } from '../auth/AuthContext';
 import { getNavigationItems } from '../auth/navigation';
 import { MIB_LOGO_PATH } from '../constants';
 import { NotificationsPanel } from './NotificationsPanel';
+import { NotificationToasts } from './NotificationToasts';
 import { UserAvatar } from './UserAvatar';
+import { NotificationsState } from '../hooks/useNotifications';
 
 function BellIcon() {
   return (
@@ -25,23 +27,22 @@ function BellIcon() {
 }
 
 interface AppHeaderProps {
-  unreadCount: number;
+  notifications: NotificationsState;
   notificationsOpen: boolean;
   onToggleNotifications: () => void;
   onCloseNotifications: () => void;
-  onUnreadChange: (count: number) => void;
   onNavigateToIncident?: (incidentId: number) => void;
 }
 
 export function AppHeader({
-  unreadCount,
+  notifications,
   notificationsOpen,
   onToggleNotifications,
   onCloseNotifications,
-  onUnreadChange,
   onNavigateToIncident,
 }: AppHeaderProps) {
-  const { token, profile, access } = useAuth();
+  const { profile, access } = useAuth();
+  const { unreadCount } = notifications;
   const login = profile.login;
   const navigation = getNavigationItems(access);
   return (
@@ -72,10 +73,9 @@ export function AppHeader({
             {unreadCount > 0 && <span className="app-header__badge">{unreadCount}</span>}
           </button>
           <NotificationsPanel
-            token={token}
+            notifications={notifications}
             open={notificationsOpen}
             onClose={onCloseNotifications}
-            onUnreadChange={onUnreadChange}
             onNavigateToIncident={onNavigateToIncident}
           />
         </div>
@@ -89,6 +89,9 @@ export function AppHeader({
           <span>{login}</span>
         </NavLink>
       </div>
+      <NotificationToasts items={notifications.arrivals}
+        onRead={notifications.markRead} onDismiss={notifications.dismissArrival}
+        onNavigateToIncident={onNavigateToIncident} />
     </header>
   );
 }

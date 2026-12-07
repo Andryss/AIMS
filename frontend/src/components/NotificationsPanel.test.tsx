@@ -2,212 +2,102 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as api from '../api/client';
+import { useNotifications } from '../hooks/useNotifications';
+import { NotificationItem } from '../types';
 import { mockNotificationList } from '../test/testData';
 import { NotificationsPanel } from './NotificationsPanel';
 
 jest.mock('../api/client');
 
-const listNotifications = api.listNotifications as jest.MockedFunction<typeof api.listNotifications>;
-const getUnreadNotificationsCount = api.getUnreadNotificationsCount as jest.MockedFunction<
-  typeof api.getUnreadNotificationsCount
->;
-const markNotificationRead = api.markNotificationRead as jest.MockedFunction<
-  typeof api.markNotificationRead
->;
+const list = api.listNotifications as jest.MockedFunction<typeof api.listNotifications>;
+const count = api.getUnreadNotificationsCount as jest.MockedFunction<typeof api.getUnreadNotificationsCount>;
+const markRead = api.markNotificationRead as jest.MockedFunction<typeof api.markNotificationRead>;
+const onClose = jest.fn();
+const navigate = jest.fn();
+let serverItems: NotificationItem[];
+function Panel({ open = true }: { open?: boolean }) {
+  const notifications = useNotifications('tok');
+  return <NotificationsPanel notifications={notifications} open={open}
+    onClose={onClose} onNavigateToIncident={navigate} />;
+}
 
-describe('NotificationsPanel', () => {
-  const onClose = jest.fn();
-  const onUnreadChange = jest.fn();
-  const onNavigateToIncident = jest.fn();
-
-  beforeEach(() => {
-    jest.clearAllMocks();
-    getUnreadNotificationsCount.mockResolvedValue({ count: 1 });
-    listNotifications.mockResolvedValue(
-      mockNotificationList({
-        items: [
-          {
-            id: 7,
-            message: 'Новый инцидент',
-            read: false,
-            createdAt: '2025-06-01T12:00:00Z',
-            relatedEntities: ['INCIDENT:42'],
-          },
-        ],
-        totalElements: 1,
-      }),
-    );
+beforeEach(() => {
+  jest.resetAllMocks();
+  serverItems = [{ id: 7, message: 'Новый инцидент', read: false,
+    createdAt: '2025-06-01T12:00:00Z', relatedEntities: ['INCIDENT:42'] }];
+  list.mockImplementation(async () => mockNotificationList({ items: serverItems,
+    totalElements: serverItems.length, totalPages: 1 }));
+  count.mockImplementation(async () => ({ count: serverItems.filter((n) => !n.read).length }));
+  markRead.mockImplementation(async (_token, id) => {
+    serverItems = serverItems.map((n) => n.id === id ? { ...n, read: true } : n);
   });
+});
 
-  it('does not render when closed', () => {
-    const { container } = render(
-      <NotificationsPanel
-        token="tok"
-        open={false}
-        onClose={onClose}
-        onUnreadChange={onUnreadChange}
-      />,
-    );
-    expect(container).toBeEmptyDOMElement();
-  });
+it('does not render a closed panel', async () => {
+  const { container } = render(<Panel open={false} />);
+  await waitFor(() => expect(count).toHaveBeenCalled());
+  expect(container).toBeEmptyDOMElement();
+});
 
-  it('loads notifications when open', async () => {
-    render(
-      <NotificationsPanel
-        token="tok"
-        open
-        onClose={onClose}
-        onUnreadChange={onUnreadChange}
-        onNavigateToIncident={onNavigateToIncident}
-      />,
-    );
+it('renders the shared notification list and its date', async () => {
+  render(<Panel />);
+  expect(await screen.findByText('Новый инцидент')).toBeInTheDocument();
+  expect(screen.getByRole('time')).toHaveTextContent(/01\.06/);
+  expect(screen.getByRole('time')).toHaveAttribute('dateTime', '2025-06-01T12:00:00Z');
+});
 
-    await waitFor(() => {
-      expect(listNotifications).toHaveBeenCalledWith('tok', 0, 20);
-    });
-    await waitFor(() => {
-      expect(screen.getByText('Новый инцидент')).toBeInTheDocument();
-    });
-    expect(screen.getByRole('time')).toHaveTextContent(/01\.06/);
-    expect(screen.getByRole('time')).toHaveAttribute('dateTime', '2025-06-01T12:00:00Z');
-    expect(onUnreadChange).toHaveBeenCalledWith(1);
-  });
+it('ignores a click on an already read notification', async () => {
+  serverItems = [{ ...serverItems[0], read: true }];
+  render(<Panel />);
+  await userEvent.click(await screen.findByText('Новый инцидент'));
+  expect(markRead).not.toHaveBeenCalled();
+});
 
-  it('ignores click on already read notification', async () => {
-    listNotifications.mockResolvedValue(
-      mockNotificationList({
-        items: [
-          {
-            id: 3,
-            message: 'Прочитано',
-            read: true,
-            createdAt: '2025-06-01T12:00:00Z',
-            relatedEntities: [],
-          },
-        ],
-        totalElements: 1,
-      }),
-    );
+it('marks a notification read and updates its interaction state', async () => {
+  render(<Panel />);
+  const message = await screen.findByText('Новый инцидент');
+  await userEvent.click(message);
+  await waitFor(() => expect(screen.queryByRole('button', { name: /Новый инцидент/ })).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.getByRole('listitem')).not.toHaveAttribute('aria-disabled', 'true'));
+  expect(markRead).toHaveBeenCalledWith('tok', 7);
+});
 
-    render(
-      <NotificationsPanel
-        token="tok"
-        open
-        onClose={onClose}
-        onUnreadChange={onUnreadChange}
-      />,
-    );
+it('opens an incident and marks the linked notification read', async () => {
+  render(<Panel />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Инцидент №42' }));
+  await waitFor(() => expect(screen.getByRole('listitem')).not.toHaveAttribute('aria-disabled', 'true'));
+  expect(navigate).toHaveBeenCalledWith(42);
+  expect(markRead).toHaveBeenCalledWith('tok', 7);
+});
 
-    await waitFor(() => {
-      expect(screen.getByText('Прочитано')).toBeInTheDocument();
-    });
+it('keeps incident navigation enabled after reading the notification', async () => {
+  serverItems = [{ ...serverItems[0], read: true }];
+  render(<Panel />);
+  const button = await screen.findByRole('button', { name: 'Инцидент №42' });
+  expect(button).toBeEnabled();
+  expect(screen.getByRole('listitem')).not.toHaveAttribute('aria-disabled', 'true');
+  await userEvent.click(button);
+  expect(navigate).toHaveBeenCalledWith(42);
+  expect(markRead).not.toHaveBeenCalled();
+});
 
-    await userEvent.click(screen.getByText('Прочитано'));
-    expect(markNotificationRead).not.toHaveBeenCalled();
-  });
+it('shows a loading error inside the panel', async () => {
+  list.mockRejectedValue(new Error('Load failed'));
+  render(<Panel />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Load failed');
+});
 
-  it('marks notification as read on click', async () => {
-    markNotificationRead.mockResolvedValue(undefined);
-    getUnreadNotificationsCount.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
+it('shows a failed read without changing the unread item', async () => {
+  markRead.mockRejectedValueOnce(new Error('Mark failed'));
+  render(<Panel />);
+  await userEvent.click(await screen.findByText('Новый инцидент'));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Mark failed');
+  expect(screen.getByRole('button', { name: /Новый инцидент/ })).toBeInTheDocument();
+});
 
-    render(
-      <NotificationsPanel
-        token="tok"
-        open
-        onClose={onClose}
-        onUnreadChange={onUnreadChange}
-      />,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('Новый инцидент')).toBeInTheDocument();
-    });
-
-    await userEvent.click(screen.getByText('Новый инцидент'));
-
-    await waitFor(() => {
-      expect(markNotificationRead).toHaveBeenCalledWith('tok', 7);
-    });
-    expect(onUnreadChange).toHaveBeenLastCalledWith(0);
-  });
-
-  it('navigates to incident from notification link', async () => {
-    render(
-      <NotificationsPanel
-        token="tok"
-        open
-        onClose={onClose}
-        onUnreadChange={onUnreadChange}
-        onNavigateToIncident={onNavigateToIncident}
-      />,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Инцидент №42' })).toBeInTheDocument();
-    });
-
-    await userEvent.click(screen.getByRole('button', { name: 'Инцидент №42' }));
-    expect(onNavigateToIncident).toHaveBeenCalledWith(42);
-  });
-
-  it('shows error when loading fails', async () => {
-    listNotifications.mockRejectedValueOnce(new Error('Load failed'));
-
-    render(
-      <NotificationsPanel
-        token="tok"
-        open
-        onClose={onClose}
-        onUnreadChange={onUnreadChange}
-      />,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('Load failed')).toBeInTheDocument();
-    });
-  });
-
-  it('shows error when mark read fails', async () => {
-    markNotificationRead.mockRejectedValueOnce(new Error('Mark failed'));
-
-    render(
-      <NotificationsPanel
-        token="tok"
-        open
-        onClose={onClose}
-        onUnreadChange={onUnreadChange}
-      />,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('Новый инцидент')).toBeInTheDocument();
-    });
-
-    await userEvent.click(screen.getByText('Новый инцидент'));
-
-    await waitFor(() => {
-      expect(screen.getByText('Mark failed')).toBeInTheDocument();
-    });
-  });
-
-  it('closes on outside click', async () => {
-    render(
-      <div>
-        <button type="button">Outside</button>
-        <NotificationsPanel
-          token="tok"
-          open
-          onClose={onClose}
-          onUnreadChange={onUnreadChange}
-        />
-      </div>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Уведомления' })).toBeInTheDocument();
-    });
-
-    await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
-    expect(onClose).toHaveBeenCalled();
-  });
+it('closes on an outside click', async () => {
+  render(<div><button type="button">Outside</button><Panel /></div>);
+  await screen.findByText('Новый инцидент');
+  await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
+  expect(onClose).toHaveBeenCalled();
 });
