@@ -2,6 +2,7 @@ package gov.mib.aims.e2e.pages;
 
 import gov.mib.aims.e2e.E2EFixtures.IncidentInput;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -25,15 +26,21 @@ public class IncidentCreateForm {
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
     }
 
-    /** Заполняет обязательные поля, включая нативный datetime-local через клавиатуру. */
+    /** Заполняет обязательные поля; datetime-local получает ISO-значение независимо от локали браузера. */
     public void fill(IncidentInput input) {
         new Select(driver.findElement(By.id("incident-event-type-input"))).selectByValue(input.eventType().name());
         driver.findElement(By.id("incident-location-input")).sendKeys(input.location());
         driver.findElement(By.id("incident-description-input")).sendKeys(input.description());
         WebElement date = driver.findElement(By.id("incident-detected-at-input"));
-        date.sendKeys(input.detectedAt().format(DateTimeFormatter.ofPattern("ddMMyyyy")));
-        date.sendKeys(org.openqa.selenium.Keys.TAB);
-        date.sendKeys(input.detectedAt().format(DateTimeFormatter.ofPattern("HHmm")));
+        String detectedAt = input.detectedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
+        ((JavascriptExecutor) driver).executeScript("""
+                const input = arguments[0];
+                const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+                setValue.call(input, arguments[1]);
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+                """, date, detectedAt);
+        wait.until(ExpectedConditions.domPropertyToBe(date, "value", detectedAt));
     }
 
     /** Выбирает файл по абсолютному пути и ждёт отображения имени. */
