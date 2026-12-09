@@ -12,7 +12,6 @@ public enum E2EBrowser {
         @Override
         public WebDriver createDriver() {
             ChromeOptions options = new ChromeOptions();
-            options.setBrowserVersion("156.0.8078.80");
             options.addArguments("--headless=new", "--window-size=1440,1000", "--lang=ru-RU");
             // Предупреждение Chrome о готовых тестовых паролях блокирует ввод в headless-режиме.
             options.setExperimentalOption("prefs", Map.of("profile.password_manager_leak_detection", false));
