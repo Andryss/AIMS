@@ -32,6 +32,7 @@ interface AppHeaderProps {
   onToggleNotifications: () => void;
   onCloseNotifications: () => void;
   onNavigateToIncident?: (incidentId: number) => void;
+  onNavigateToMonitoringAlerts?: () => void;
 }
 
 export function AppHeader({
@@ -40,6 +41,7 @@ export function AppHeader({
   onToggleNotifications,
   onCloseNotifications,
   onNavigateToIncident,
+  onNavigateToMonitoringAlerts,
 }: AppHeaderProps) {
   const { profile, access } = useAuth();
   const { unreadCount } = notifications;
@@ -77,6 +79,7 @@ export function AppHeader({
             open={notificationsOpen}
             onClose={onCloseNotifications}
             onNavigateToIncident={onNavigateToIncident}
+            onNavigateToMonitoringAlerts={onNavigateToMonitoringAlerts}
           />
         </div>
         <NavLink
@@ -91,7 +94,7 @@ export function AppHeader({
       </div>
       <NotificationToasts items={notifications.arrivals}
         onRead={notifications.markRead} onDismiss={notifications.dismissArrival}
-        onNavigateToIncident={onNavigateToIncident} />
+        onNavigateToIncident={onNavigateToIncident} onNavigateToMonitoringAlerts={onNavigateToMonitoringAlerts} />
     </header>
   );
 }

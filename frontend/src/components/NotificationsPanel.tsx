@@ -10,6 +10,7 @@ interface NotificationsPanelProps {
   open: boolean;
   onClose: () => void;
   onNavigateToIncident?: (incidentId: number) => void;
+  onNavigateToMonitoringAlerts?: () => void;
 }
 
 export function NotificationsPanel({
@@ -17,6 +18,7 @@ export function NotificationsPanel({
   open,
   onClose,
   onNavigateToIncident,
+  onNavigateToMonitoringAlerts,
 }: NotificationsPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const { items, loading, error, markingIds, refresh, markRead, dismissArrival } = notifications;
@@ -86,6 +88,10 @@ export function NotificationsPanel({
                 if (!item.read) { void markRead(item.id); }
                 dismissArrival(item.id);
                 onNavigateToIncident(incidentId);
+              } : undefined} onOpenMonitoringAlerts={onNavigateToMonitoringAlerts ? () => {
+                if (!item.read) { void markRead(item.id); }
+                dismissArrival(item.id);
+                onNavigateToMonitoringAlerts();
               } : undefined} />
             </li>
           );

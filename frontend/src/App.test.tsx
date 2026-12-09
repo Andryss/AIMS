@@ -6,7 +6,7 @@ import App from './App';
 import * as api from './api/client';
 import { TOKEN_STORAGE_KEY, SYSTEM_NAME } from './constants';
 import { analyticsPath, analyticsPeriod, mockAnalyticsRequests } from './test/analyticsTestData';
-import { mockAlien, mockDetentionRequest, mockEquipment, mockEquipmentMovement, mockIncident, mockIncidentList, mockProfile, mockTender } from './test/testData';
+import { mockAlien, mockDetentionRequest, mockEquipment, mockEquipmentMovement, mockIncident, mockIncidentList, mockMonitoringAlert, mockMonitoringAlertList, mockProfile, mockTender } from './test/testData';
 
 jest.mock('./api/client');
 
@@ -301,6 +301,75 @@ describe('App', () => {
       (api.markNotificationRead as jest.Mock).mockResolvedValue(undefined);
     });
     afterEach(() => { jest.useRealTimers(); });
+
+    it.each(['panel', 'toast'])('opens monitoring alerts and reads a notification from the %s', async (source) => {
+      getAuthMe.mockResolvedValue(mockProfile({ roles: ['OPERATOR'], permissions: ['MONITORING_ALERT_READ'] }));
+      (api.listMonitoringAlerts as jest.Mock).mockResolvedValue({ items: [], page: 0, size: 12,
+        totalElements: 0, totalPages: 0 });
+      const notificationPage = { items: [{ id: 14, message: 'Получен внешний алерт', read: false,
+        relatedEntities: ['MONITORING_ALERT:42'], createdAt: '2026-12-08T10:00:00Z' }],
+      page: 0, size: 20, totalElements: 1, totalPages: 1 };
+      if (source === 'panel') { listNotifications.mockResolvedValue(notificationPage); }
+      const view = render(<MemoryRouter initialEntries={['/profile']}><App /></MemoryRouter>);
+      await act(async () => { jest.advanceTimersByTime(0); });
+      if (source === 'toast') {
+        listNotifications.mockResolvedValue(notificationPage);
+        getUnreadNotificationsCount.mockResolvedValue({ count: 1 });
+        await act(async () => { jest.advanceTimersByTime(5000); });
+      } else {
+        await userEvent.click(screen.getByRole('button', { name: /^Уведомления/ }));
+        await act(async () => { jest.advanceTimersByTime(0); });
+      }
+      const region = screen.getByRole('region', { name: source === 'panel' ? 'Уведомления' : 'Новые уведомления' });
+      getUnreadNotificationsCount.mockResolvedValue({ count: 0 });
+      await userEvent.click(within(region).getByRole('button', { name: 'Входящие алерты' }));
+      await act(async () => { jest.advanceTimersByTime(0); });
+      expect(screen.getByRole('heading', { name: 'Входящие алерты' })).toBeInTheDocument();
+      expect(api.markNotificationRead).toHaveBeenCalledWith('saved-token', 14);
+      expect(screen.queryByRole('region', { name: 'Уведомления' })).not.toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Новые уведомления' })).toBeEmptyDOMElement();
+      view.unmount();
+    });
+
+    it.each([
+      { roles: ['OPERATOR'], permissions: [] },
+      { roles: ['ANALYST'], permissions: ['MONITORING_ALERT_READ'] },
+    ])('hides monitoring notification actions when access is not granted: %j', async (profile) => {
+      getAuthMe.mockResolvedValue(mockProfile(profile));
+      const view = render(<MemoryRouter initialEntries={['/profile']}><App /></MemoryRouter>);
+      await act(async () => { jest.advanceTimersByTime(0); });
+      listNotifications.mockResolvedValue({ items: [{ id: 15, message: 'Алерт без доступа', read: false,
+        relatedEntities: ['MONITORING_ALERT:42'], createdAt: '2026-12-08T10:00:00Z' }],
+      page: 0, size: 20, totalElements: 1, totalPages: 1 });
+      await act(async () => { jest.advanceTimersByTime(5000); });
+      expect(screen.getByText('Алерт без доступа')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Входящие алерты' })).not.toBeInTheDocument();
+      expect(api.listMonitoringAlerts).not.toHaveBeenCalled();
+      view.unmount();
+    });
+
+    it('refreshes monitoring alerts when the notification opens their already active tab', async () => {
+      getAuthMe.mockResolvedValue(mockProfile({ roles: ['OPERATOR'], permissions: ['MONITORING_ALERT_READ'] }));
+      (api.listMonitoringAlerts as jest.Mock).mockResolvedValue(mockMonitoringAlertList({
+        items: [mockMonitoringAlert({ location: 'Алерты до обновления', mediaUrls: [] })],
+      }));
+      const view = render(<MemoryRouter initialEntries={['/monitoring/alerts']}><App /></MemoryRouter>);
+      await act(async () => { jest.advanceTimersByTime(0); });
+      expect(screen.getByText('Алерты до обновления')).toBeInTheDocument();
+      (api.listMonitoringAlerts as jest.Mock).mockResolvedValue(mockMonitoringAlertList({
+        items: [mockMonitoringAlert({ id: 42, location: 'Новый алерт после обновления', mediaUrls: [] })],
+      }));
+      listNotifications.mockResolvedValue({ items: [{ id: 16, message: 'Новый внешний алерт', read: false,
+        relatedEntities: ['MONITORING_ALERT:42'], createdAt: '2026-12-08T10:00:00Z' }],
+      page: 0, size: 20, totalElements: 1, totalPages: 1 });
+      await act(async () => { jest.advanceTimersByTime(5000); });
+      await userEvent.click(within(screen.getByRole('region', { name: 'Новые уведомления' }))
+        .getByRole('button', { name: 'Входящие алерты' }));
+      await act(async () => { jest.advanceTimersByTime(0); });
+      expect(screen.getByText('Новый алерт после обновления')).toBeInTheDocument();
+      expect(screen.queryByText('Алерты до обновления')).not.toBeInTheDocument();
+      view.unmount();
+    });
 
     it('updates the bell and open panel without user refresh and removes a toast when read', async () => {
       const view = render(<MemoryRouter initialEntries={['/profile']}><App /></MemoryRouter>);

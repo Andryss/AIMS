@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { deriveAccess } from './auth/access';
 import { useAuthSession } from './hooks/useAuthSession';
@@ -27,6 +27,7 @@ import { LoadingBlock } from './components/ui/LoadingBlock';
 
 function App() {
   const navigate = useNavigate();
+  const { key: locationKey } = useLocation();
   const session = useAuthSession();
   const { accessToken, profile, error, loading } = session;
   const notifications = useNotifications(profile ? accessToken : null);
@@ -55,6 +56,11 @@ function App() {
     },
     [navigate],
   );
+
+  const handleNavigateToMonitoringAlerts = useCallback(() => {
+    navigate('/monitoring/alerts');
+    setNotificationsOpen(false);
+  }, [navigate]);
 
   if (!accessToken) {
     return (
@@ -90,6 +96,7 @@ function App() {
         onToggleNotifications={() => setNotificationsOpen((prev) => !prev)}
         onCloseNotifications={() => setNotificationsOpen(false)}
         onNavigateToIncident={access.canReadIncidents ? handleNavigateToIncident : undefined}
+        onNavigateToMonitoringAlerts={canReadMonitoringAlerts ? handleNavigateToMonitoringAlerts : undefined}
       />
 
       {error && (
@@ -149,6 +156,7 @@ function App() {
               path="/monitoring/alerts"
               element={
                 <MonitoringAlertsTab
+                  key={locationKey}
                   token={accessToken}
                   canCreate={canCreateIncident}
                 />

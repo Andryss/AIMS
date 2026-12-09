@@ -9,9 +9,10 @@ interface Props {
   onRead(id: number): Promise<void>;
   onDismiss(id: number): void;
   onNavigateToIncident?: (id: number) => void;
+  onNavigateToMonitoringAlerts?: () => void;
 }
 
-function NotificationCard({ item, hidden, onRead, onDismiss, onNavigateToIncident }:
+function NotificationCard({ item, hidden, onRead, onDismiss, onNavigateToIncident, onNavigateToMonitoringAlerts }:
   Omit<Props, 'items'> & { item: NotificationItem; hidden: boolean }) {
   const remaining = useRef(DISPLAY_DURATION_MS);
   const [timeLeft, setTimeLeft] = useState(DISPLAY_DURATION_MS);
@@ -45,6 +46,10 @@ function NotificationCard({ item, hidden, onRead, onDismiss, onNavigateToInciden
       void onRead(item.id);
       onDismiss(item.id);
       onNavigateToIncident(id);
+    } : undefined} onOpenMonitoringAlerts={onNavigateToMonitoringAlerts ? () => {
+      void onRead(item.id);
+      onDismiss(item.id);
+      onNavigateToMonitoringAlerts();
     } : undefined} />
     <div className="notification-toast__lifetime" role="progressbar" aria-label="До скрытия уведомления"
       aria-valuemin={0} aria-valuemax={20} aria-valuenow={Math.ceil(timeLeft / 1000)}
