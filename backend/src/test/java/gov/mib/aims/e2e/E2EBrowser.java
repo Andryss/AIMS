@@ -14,7 +14,9 @@ public enum E2EBrowser {
             ChromeOptions options = new ChromeOptions();
             options.addArguments("--headless=new", "--window-size=1440,1000", "--lang=ru-RU");
             // Предупреждение Chrome о готовых тестовых паролях блокирует ввод в headless-режиме.
-            options.setExperimentalOption("prefs", Map.of("profile.password_manager_leak_detection", false));
+            options.setExperimentalOption("prefs", Map.of(
+                    "profile.password_manager_leak_detection", false,
+                    "intl.accept_languages", "ru-RU,ru"));
             return new ChromeDriver(options);
         }
     };
