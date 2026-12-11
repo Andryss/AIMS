@@ -24,7 +24,12 @@ export function useIncidentDetails(token: string, incidentId: number, canReadAli
 
     (async () => {
       try {
-        const data = await api.getIncident(token, incidentId);
+        const data = await api.getIncident(token, incidentId).catch((err: unknown) => {
+          if (err instanceof TypeError) {
+            throw new Error('Не удалось загрузить инцидент. Проверьте соединение и повторите попытку.');
+          }
+          throw err;
+        });
         if (cancelled) {
           return;
         }

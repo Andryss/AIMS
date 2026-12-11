@@ -32,6 +32,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.time.ZoneId;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -52,6 +53,7 @@ import java.util.stream.Stream;
 public abstract class BaseE2ETest {
 
     private static final List<E2EBrowser> BROWSERS = List.of(E2EBrowser.CHROME);
+    private static final EnumSet<E2EBrowser> STARTED_BROWSERS = EnumSet.noneOf(E2EBrowser.class);
 
     @LocalServerPort
     private int port;
@@ -90,7 +92,8 @@ public abstract class BaseE2ETest {
         driver.manage().window().setSize(new Dimension(1440, 1000));
         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(30));
         String browserVersion = ((HasCapabilities) driver).getCapabilities().getBrowserVersion();
-        System.setProperty("aims.test.environment.Browsers", BROWSERS.stream()
+        STARTED_BROWSERS.add(browser);
+        System.setProperty("aims.test.environment.Browsers", STARTED_BROWSERS.stream()
                 .map(E2EBrowser::toString).collect(Collectors.joining(", ")));
         String viewport = (String) ((JavascriptExecutor) driver)
                 .executeScript("return window.innerWidth + 'x' + window.innerHeight");
