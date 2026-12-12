@@ -13,5 +13,7 @@ if [[ ! -d "$output/results/history" ]]; then
     cp -R "$output/history" "$output/results/history"
 fi
 allure generate "$output/results" --clean --single-file --lang ru -o "$output/report"
-cp -R "$output/report/history/." "$output/history/"
+if [[ -d "$output/report/history" ]]; then
+    cp -R "$output/report/history/." "$output/history/"
+fi
 rm -rf "$output/report/history" "$output/report/export" "$output/report/summary.json"
