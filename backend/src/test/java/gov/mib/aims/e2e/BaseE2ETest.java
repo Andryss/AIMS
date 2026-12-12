@@ -14,7 +14,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
-import org.openqa.selenium.Capabilities;
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.HasCapabilities;
 import org.openqa.selenium.JavascriptExecutor;
@@ -35,7 +34,6 @@ import java.time.Duration;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -92,34 +90,18 @@ public abstract class BaseE2ETest {
         driver = browser.createDriver();
         driver.manage().window().setSize(new Dimension(1440, 1000));
         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(30));
-        Capabilities capabilities = ((HasCapabilities) driver).getCapabilities();
-        String environmentPrefix = "aims.test.environment.Browser." + browser.name() + ".";
-        String browserVersion = capabilities.getBrowserVersion();
+        String browserVersion = ((HasCapabilities) driver).getCapabilities().getBrowserVersion();
         String expectedVersion = System.getProperty("e2e." + browser.name().toLowerCase(Locale.ROOT) + ".version");
         if (!browserVersion.equals(expectedVersion)) {
             throw new IllegalStateException("Ожидался " + browser + " " + expectedVersion
                     + ", запущен " + browserVersion);
         }
-        System.setProperty(environmentPrefix + "version", browserVersion);
-        Object geckoVersion = capabilities.getCapability("moz:geckodriverVersion");
-        if (geckoVersion != null) {
-            System.setProperty(environmentPrefix + "driver", geckoVersion.toString());
-        } else {
-            String capability = browser == E2EBrowser.EDGE ? "msedge" : "chrome";
-            String versionKey = browser == E2EBrowser.EDGE ? "msedgedriverVersion" : "chromedriverVersion";
-            if (capabilities.getCapability(capability) instanceof Map<?, ?> chromium) {
-                System.setProperty(environmentPrefix + "driver", String.valueOf(chromium.get(versionKey)));
-            }
-        }
+        System.setProperty("aims.test.environment.Browser." + browser.name() + ".version", browserVersion);
         System.setProperty("aims.test.environment.Browsers", BROWSERS.stream()
                 .map(E2EBrowser::toString).collect(Collectors.joining(", ")));
-        String viewport = (String) ((JavascriptExecutor) driver)
-                .executeScript("return window.innerWidth + 'x' + window.innerHeight");
-        System.setProperty(environmentPrefix + "viewport", viewport);
         String timezone = (String) ((JavascriptExecutor) driver)
                 .executeScript("return Intl.DateTimeFormat().resolvedOptions().timeZone");
         browserZone = ZoneId.of(timezone);
-        System.setProperty(environmentPrefix + "timezone", timezone);
         Allure.getLifecycle().updateTestMetadata(metadata -> metadata.getParameters().stream()
                 .filter(parameter -> "Браузер".equals(parameter.getName()))
                 .forEach(parameter -> parameter.setValue(browser + " (" + browserVersion + ")")));
