@@ -9,7 +9,7 @@ python -m pip install -r src/test/performance/requirements.txt
 python -m playwright install chromium --only-shell
 ```
 
-Запустить тесты и сформировать отчёты из `backend` (нужны JDK 17, JMeter 5.6.3, Allure CLI 2.46.2 в `PATH` и подготовленный стенд).
+Запустить тесты и сформировать отчёты из `backend`
 
 ```bash
 export AIMS_BASE_URL=http://test-host:8080
