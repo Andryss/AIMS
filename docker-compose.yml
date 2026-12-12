@@ -6,11 +6,30 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
-      - .postgres:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
+      - postgres-data:/var/lib/postgresql/data
+    cpus: 2
+    mem_limit: 3g
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "aims"]
       interval: 5s
       timeout: 5s
       retries: 5
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/aims
+      JAVA_TOOL_OPTIONS: -Xms512m -Xmx2g
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - backend-storage:/app/storage
+    cpus: 2
+    mem_limit: 4g
+
+volumes:
+  backend-storage:
+  postgres-data:
