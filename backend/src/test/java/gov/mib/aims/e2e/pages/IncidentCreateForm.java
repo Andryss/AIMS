@@ -1,5 +1,6 @@
 package gov.mib.aims.e2e.pages;
 
+import gov.mib.aims.e2e.E2EBrowser;
 import gov.mib.aims.e2e.E2EFixtures.IncidentInput;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
@@ -12,6 +13,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.format.DateTimeFormatter;
+import java.util.EnumSet;
 
 /** Поля регистрации и загрузка реального изображения. */
 public class IncidentCreateForm {
@@ -26,15 +28,20 @@ public class IncidentCreateForm {
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
     }
 
-    /** Заполняет обязательные поля через клавиатуру в русской локали тестового браузера. */
+    /** Заполняет обязательные поля через клавиатуру в настроенной локали тестового браузера. */
     public void fill(IncidentInput input) {
         new Select(driver.findElement(By.id("incident-event-type-input"))).selectByValue(input.eventType().name());
         driver.findElement(By.id("incident-location-input")).sendKeys(input.location());
         driver.findElement(By.id("incident-description-input")).sendKeys(input.description());
         WebElement date = driver.findElement(By.id("incident-detected-at-input"));
         String detectedAt = input.detectedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
-        date.sendKeys(input.detectedAt().format(DateTimeFormatter.ofPattern("ddMMyyyy")));
-        date.sendKeys(Keys.TAB);
+        E2EBrowser browser = E2EBrowser.fromDriver(driver);
+        String datePattern = browser == E2EBrowser.FIREFOX ? "MMddyyyy" : "ddMMyyyy";
+        date.sendKeys(input.detectedAt().format(DateTimeFormatter.ofPattern(datePattern)));
+        // Firefox сам переходит к часам; в Chromium стрелка выбирает следующий сегмент даты и времени.
+        if (EnumSet.of(E2EBrowser.CHROME, E2EBrowser.EDGE).contains(browser)) {
+            date.sendKeys(Keys.ARROW_RIGHT);
+        }
         date.sendKeys(input.detectedAt().format(DateTimeFormatter.ofPattern("HHmm")));
         wait.until(ExpectedConditions.domPropertyToBe(date, "value", detectedAt));
     }
