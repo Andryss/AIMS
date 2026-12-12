@@ -7,7 +7,6 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
-import java.util.List;
 import java.util.Optional;
 
 /** Список инцидентов и открытие формы регистрации. */
@@ -34,12 +33,12 @@ public class IncidentsPage {
     /** Находит строку по точному значению видимого места происшествия. */
     public IncidentDetailsPage openByLocation(String location) {
         wait.until(browser -> {
-            List<WebElement> rows = browser.findElements(By.cssSelector("#incidents-page tbody tr"));
-            Optional<WebElement> match = rows.stream().filter(row -> row.findElements(By.tagName("td")).stream()
-                    .anyMatch(cell -> cell.getText().equals(location))).findFirst();
+            Optional<WebElement> match = browser.findElements(By.cssSelector("#incidents-page tbody td"))
+                    .stream().filter(cell -> cell.getText().equals(location)).findFirst();
             if (match.isEmpty()) {
                 return false;
             }
+            // Клик по видимой ячейке всплывает до строки; Firefox не умеет прокручивать сам tr для click().
             match.get().click();
             return true;
         });

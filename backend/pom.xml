@@ -33,7 +33,7 @@
         <kotlin-coroutines.version>1.9.0</kotlin-coroutines.version>
         <db-queue.version>15.1.0</db-queue.version>
         <allure.version>3.0.0</allure.version>
-        <selenium.version>4.41.0</selenium.version>
+        <selenium.version>4.55.0</selenium.version>
     </properties>
 
     <repositories>
@@ -466,6 +466,9 @@
             <id>e2e</id>
             <properties>
                 <e2e.output>${project.build.directory}/custom-tests/e2e-test</e2e.output>
+                <e2e.chrome.version>159.0.8154.59</e2e.chrome.version>
+                <e2e.firefox.version>162.0</e2e.firefox.version>
+                <e2e.edge.version>159.0.4402.55</e2e.edge.version>
                 <jacoco.skip>true</jacoco.skip>
             </properties>
             <build>
@@ -525,7 +528,16 @@
                             <groups>e2e</groups>
                             <failIfNoTests>true</failIfNoTests>
                             <reportsDirectory>${e2e.output}/logs/surefire</reportsDirectory>
+                            <environmentVariables>
+                                <SE_CACHE_PATH>${project.build.directory}/selenium</SE_CACHE_PATH>
+                                <SE_AVOID_STATS>true</SE_AVOID_STATS>
+                                <SE_FORCE_BROWSER_DOWNLOAD>true</SE_FORCE_BROWSER_DOWNLOAD>
+                                <LANGUAGE>ru</LANGUAGE>
+                            </environmentVariables>
                             <systemPropertyVariables>
+                                <e2e.chrome.version>${e2e.chrome.version}</e2e.chrome.version>
+                                <e2e.firefox.version>${e2e.firefox.version}</e2e.firefox.version>
+                                <e2e.edge.version>${e2e.edge.version}</e2e.edge.version>
                                 <allure.results.directory>${e2e.output}/results</allure.results.directory>
                                 <junit.jupiter.execution.parallel.enabled>false</junit.jupiter.execution.parallel.enabled>
                                 <aims.test.report-name>Тестирование бизнес-цикла AIMS</aims.test.report-name>
