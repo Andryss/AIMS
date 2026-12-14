@@ -31,7 +31,9 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-          cache-dependency-path: backend/pom.xml
+          cache-dependency-path: |
+            backend/pom.xml
+            .github/workflows/functional-test.yml
 
       - name: Setup Allure CLI
         run: npm install --global allure-commandline@2.46.2

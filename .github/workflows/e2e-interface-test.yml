@@ -32,7 +32,9 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-          cache-dependency-path: backend/pom.xml
+          cache-dependency-path: |
+            backend/pom.xml
+            .github/workflows/e2e-interface-test.yml
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

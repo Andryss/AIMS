@@ -29,7 +29,9 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-          cache-dependency-path: backend/pom.xml
+          cache-dependency-path: |
+            backend/pom.xml
+            .github/workflows/full-tests.yml
 
       - name: Run API, queue processor and classifier tests
         run: ./mvnw --batch-mode --no-transfer-progress -Pbackend-tests clean verify

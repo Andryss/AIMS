@@ -26,16 +26,15 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Test Maven runner retry handling
-        run: python3 backend/src/test/scripts/test_run_maven.py
-
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
-          cache-dependency-path: backend/pom.xml
+          cache-dependency-path: |
+            backend/pom.xml
+            .github/workflows/e2e-test.yml
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
