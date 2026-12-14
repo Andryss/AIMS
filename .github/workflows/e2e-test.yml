@@ -26,6 +26,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
+      - name: Test Maven runner retry handling
+        run: python3 backend/src/test/scripts/test_run_maven.py
+
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
