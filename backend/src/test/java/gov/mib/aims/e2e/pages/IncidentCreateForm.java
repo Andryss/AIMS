@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.format.DateTimeFormatter;
 import java.util.EnumSet;
+import java.util.List;
 
 /** Поля регистрации и загрузка реального изображения. */
 public class IncidentCreateForm {
@@ -51,6 +52,22 @@ public class IncidentCreateForm {
         driver.findElement(By.id("incident-attachment-input")).sendKeys(image.toAbsolutePath().toString());
         wait.until(ExpectedConditions.textToBePresentInElementLocated(
                 By.id("incident-form"), image.getFileName().toString()));
+    }
+
+    /** Читает видимую отметку обязательности в подписи указанного поля. */
+    public String requiredMarker(String fieldId) {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.cssSelector("#incident-form label[for='" + fieldId + "'] .field__required"))).getText();
+    }
+
+    /** Читает инструкции, видимые пользователю рядом со скрытым файловым input. */
+    public List<String> uploadInstructions() {
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.id("incident-attachment-input")));
+        return List.of(
+                wait.until(ExpectedConditions.visibilityOfElementLocated(
+                        By.cssSelector("#incident-form .file-upload__hint"))).getText(),
+                wait.until(ExpectedConditions.visibilityOfElementLocated(
+                        By.cssSelector("#incident-form .file-upload__subhint"))).getText());
     }
 
     /** Сохраняет форму и ожидает её закрытия после успешного ответа API. */

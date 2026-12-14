@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import * as api from '../api/client';
+import type { IncidentResponse } from '../types';
 import { mockAlien, mockIncident, mockEquipmentMovement } from '../test/testData';
 import { IncidentDetailPage } from './IncidentDetailPage';
 import { AlienDetailPage } from './AlienDetailPage';
@@ -361,6 +362,27 @@ describe('IncidentDetailPage', () => {
     await screen.findByText('Не удалось сохранить классификацию');
     expect(screen.getByText('Слизень')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('does not label a malformed successful response as a connection failure', async () => {
+    getIncident.mockResolvedValueOnce(undefined as unknown as IncidentResponse);
+
+    renderAt('/incidents/9');
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('alienId');
+    expect(alert).not.toHaveTextContent('Проверьте соединение');
+  });
+
+  it('shows a readable connection error instead of the browser fetch failure', async () => {
+    getIncident.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    renderAt('/incidents/9');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Не удалось загрузить инцидент. Проверьте соединение и повторите попытку.',
+    );
+    expect(screen.queryByText('Failed to fetch')).not.toBeInTheDocument();
   });
 
   it('shows error when incident load fails', async () => {

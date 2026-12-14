@@ -30,8 +30,15 @@ public class IncidentsPage {
         return new IncidentCreateForm(driver, baseUrl);
     }
 
-    /** Находит строку по точному значению видимого места происшествия. */
+    /** Открывает карточку и ожидает успешной загрузки её данных. */
     public IncidentDetailsPage openByLocation(String location) {
+        IncidentDetailsPage card = navigateByLocation(location);
+        card.waitUntilLoaded();
+        return card;
+    }
+
+    /** Нажимает строку без ожидания данных: карточка может показать ошибку загрузки. */
+    public IncidentDetailsPage navigateByLocation(String location) {
         wait.until(browser -> {
             Optional<WebElement> match = browser.findElements(By.cssSelector("#incidents-page tbody td"))
                     .stream().filter(cell -> cell.getText().equals(location)).findFirst();
@@ -42,8 +49,6 @@ public class IncidentsPage {
             match.get().click();
             return true;
         });
-        IncidentDetailsPage card = new IncidentDetailsPage(driver, baseUrl);
-        card.waitUntilLoaded();
-        return card;
+        return new IncidentDetailsPage(driver, baseUrl);
     }
 }

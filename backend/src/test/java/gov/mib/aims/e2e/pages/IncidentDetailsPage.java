@@ -58,6 +58,23 @@ public class IncidentDetailsPage {
                 .allMatch(image -> Integer.parseInt(image.getDomProperty("naturalWidth")) > 0));
     }
 
+    /** Ждёт видимого сообщения о невозможности загрузить карточку. */
+    public String readLoadError() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.cssSelector("#incident-details > [role='alert']"))).getText();
+    }
+
+    /** Возвращает видимость ошибки загрузки после завершившегося перехода. */
+    public boolean isLoadErrorVisible() {
+        return driver.findElements(By.cssSelector("#incident-details > [role='alert']"))
+                .stream().anyMatch(WebElement::isDisplayed);
+    }
+
+    /** Отличает ошибку загрузки от карточки с видимыми данными. */
+    public boolean hasVisibleData() {
+        return driver.findElements(By.id("incident-location")).stream().anyMatch(WebElement::isDisplayed);
+    }
+
     /** Читает номер из заголовка карточки. */
     public long readId() {
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("incident-location")));

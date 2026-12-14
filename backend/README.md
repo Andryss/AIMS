@@ -120,6 +120,26 @@ bash src/test/scripts/report.sh target/custom-tests/e2e-test
 allure open target/custom-tests/e2e-test/report
 ```
 
+## Интерфейсные E2E-тесты
+
+[Требования, подготовка окружения и отдельный Allure-отчёт](src/test/e2e-interface/README.md).
+Каждое требование проверяется отдельным классом с суффиксом `E2EInterfaceTest`.
+Профиль `e2e-interface` выполняет эти проверки в Chrome отдельно от бизнес-цикла.
+
+```bash
+# Два UI-сценария и отдельный HTML-отчёт
+./src/test/e2e-interface/run.sh
+
+# Только одно требование
+./src/test/e2e-interface/run.sh -Dtest=IncidentFormE2EInterfaceTest
+
+# Maven без генерации HTML
+./mvnw -Pe2e-interface test
+
+# Просмотр отчёта
+allure open target/custom-tests/e2e-interface-test/report
+```
+
 ## Безопасность и права доступа
 
 ```bash
