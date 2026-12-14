@@ -7,7 +7,7 @@ See also: [project README](../README.md) · [backend README](../backend/README.m
 
 ## Prerequisites
 
-- Node.js 20+ (matches [CI workflow](../.github/workflows/frontend-test.yml))
+- Node.js 20+ (matches [Full Tests workflow](../.github/workflows/full-tests.yml))
 - npm (lockfile: `package-lock.json`)
 
 For local API calls during development, run the [backend](../backend/README.md) on port 8080 (`proxy` in `package.json`
