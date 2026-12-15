@@ -33,14 +33,15 @@ def export_graph(page, panel, graph, body, path, allow_empty=False):
 
 
 def export_charts(report, report_type):
-    """Accept a dashboard directory and report type (performance or load).
+    """Accept a dashboard directory and report type (performance, load or stress).
 
     The directory must contain index.html, statistics.json, and content/.
     Save PNGs to report.parent / "charts" and return (title, PNG path) pairs.
     Performance includes the statistics table and percentiles; load replaces
     those with active threads and transactions per second.
     """
-    graphs = {"performance": PERFORMANCE_GRAPHS, "load": LOAD_GRAPHS}[report_type]
+    graphs = {"performance": PERFORMANCE_GRAPHS, "load": LOAD_GRAPHS,
+              "stress": LOAD_GRAPHS + (PERFORMANCE_GRAPHS[1],)}[report_type]
     try:
         from playwright.sync_api import Error, sync_playwright
     except ImportError as error:

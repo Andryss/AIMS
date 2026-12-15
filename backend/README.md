@@ -160,6 +160,10 @@ allure open target/custom-tests/security-test/report
 
 [Пользовательские сценарии JMeter, настройки нагрузки и отчёт по ролям](src/test/load/README.md).
 
+## Стрессовое тестирование
+
+[Постепенный рост нагрузки до отказов и отчёты JMeter/Allure](src/test/stress/README.md).
+
 ## Статический анализ Semgrep
 
 [Установка, запуск и формирование отчётов](src/test/semgrep/README.md).

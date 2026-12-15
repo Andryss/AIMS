@@ -1,8 +1,8 @@
 """Build JMeter and Allure reports from a completed run directory.
 
-Usage: report.py RUN --type {performance,load} [--allure-output DIR]
+Usage: report.py RUN --type {performance,load,stress} [--allure-output DIR]
        [--jmeter-exit-code CODE]
-Reads raw.jtl, measured.jtl (extracted from raw.jtl for load), and jmeter.exit.
+Reads raw.jtl, measured.jtl (extracted from raw.jtl for load/stress), and jmeter.exit.
 Writes HTML dashboards, PNG charts, and Allure results/report under RUN;
 --allure-output sets the link to the latest Allure report.
 The type selects the plan/properties, grouping by operations or roles, and charts.
@@ -15,6 +15,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import time
 import uuid
 import xml.etree.ElementTree as ET
@@ -31,9 +32,10 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def operation_metadata(run, load=False):
+def operation_metadata(run, load=False, report_type=None):
     metadata = {}
-    for tree in ET.parse(ROOT / "load/load.jmx" if load else ROOT / "performance/performance.jmx").iter("hashTree"):
+    kind = report_type or ("load" if load else "performance")
+    for tree in ET.parse(ROOT / kind / f"{kind}.jmx").iter("hashTree"):
         children = list(tree)
         for group, content in zip(children, children[1:]):
             if group.tag != "ThreadGroup":
@@ -79,7 +81,7 @@ def select_samples(source, target, predicate):
         writer.writerows(row for row in reader if predicate(row))
 
 
-def load_operations(run, load=False):
+def load_operations(run, load=False, verify=True):
     if load:
         select_samples(run / "raw.jtl", run / "measured.jtl", lambda row: row.get("phase") == "measure")
     operations, threads, last_measure = {}, {}, {}
@@ -116,7 +118,7 @@ def load_operations(run, load=False):
                 operation["failures"].append({key: row.get(key, "") for key in
                                              ("phase", "label", "responseCode", "failureMessage", "responseMessage")})
     for thread, name in threads.items():
-        if actual[thread] != expected[thread] or thread not in verified:
+        if actual[thread] != expected[thread] or (verify and thread not in verified):
             operations[name]["issues"].append(f"В raw.jtl неполные измерения или нет финальной проверки потока {thread}.")
     return operations
 
@@ -132,9 +134,9 @@ def export_jmeter(run, report, operation=None, *, samples_path=None, properties_
     return json.loads((report / "statistics.json").read_text(encoding="utf-8"))
 
 
-def make_case(operation, statistics, problem, load=False):
+def make_case(operation, statistics, problem, load=False, stress=False):
     name = operation["name"]
-    kind = "load" if load else "performance"
+    kind = "stress" if stress else "load" if load else "performance"
     identity = hashlib.sha256((kind + ":" + name).encode()).hexdigest()
     messages = [problem] if problem else operation["issues"]
     status = "broken" if messages else "passed"
@@ -151,7 +153,7 @@ def make_case(operation, statistics, problem, load=False):
         "start": operation["start"], "stop": operation["stop"],
         "statusDetails": {"message": "\n".join(messages)},
         "labels": [{"name": key, "value": value} for key, value in (
-            ("parentSuite", "Нагрузочное тестирование" if load else "Тестирование производительности"),
+            ("parentSuite", "Стрессовое тестирование" if stress else "Нагрузочное тестирование" if load else "Тестирование производительности"),
             ("feature", None if load else operation.get("feature")), ("story", None if load else operation.get("story")),
             ("framework", "JMeter"), ("package", kind)) if value],
         "attachments": [], "steps": [],
@@ -187,7 +189,8 @@ def publish_allure(run, output, latest):
 
 
 def generate(run, allure_output, report_type, jmeter_exit=None):
-    load = report_type == "load"
+    is_stress = report_type == "stress"
+    load = report_type in ("load", "stress")
     run, allure_output = run.resolve(), allure_output.absolute()
     run.mkdir(parents=True, exist_ok=True)
     problem = ""
@@ -195,12 +198,13 @@ def generate(run, allure_output, report_type, jmeter_exit=None):
         if jmeter_exit is not None:
             (run / "jmeter.exit").write_text(str(jmeter_exit), encoding="utf-8")
         jmeter_exit = int((run / "jmeter.exit").read_text()) if (run / "jmeter.exit").exists() else 0
-        metadata = operation_metadata(run, load)
-        operations = load_operations(run, load)
+        metadata = operation_metadata(run, load, report_type)
+        # Native Stop Test can finish stress before the final verification block.
+        operations = load_operations(run, load, verify=not is_stress)
     except (OSError, ValueError, TypeError, KeyError, csv.Error, ET.ParseError) as error:
         jmeter_exit = jmeter_exit or 0
         operations = {}
-        metadata = operation_metadata(run, load) if load else {}
+        metadata = operation_metadata(run, load, report_type) if load else {}
         problem = f"Не удалось прочитать результаты JMeter: {error}"
     for path in (run / "report", run / "operations", run / "roles"):
         shutil.rmtree(path, ignore_errors=True)
@@ -211,7 +215,7 @@ def generate(run, allure_output, report_type, jmeter_exit=None):
         operations["execution"] = {"name": "Выполнение JMeter", "start": now, "stop": now,
                                    "measured": False, "failure_count": 0, "failures": [], "issues": ["Нет результатов JMeter."]}
     problem = problem or (f"JMeter завершился с кодом {jmeter_exit}." if jmeter_exit else "")
-    settings = {"properties_path": Path(__file__).with_name("load.properties")} if load else {}
+    settings = {"properties_path": Path(__file__).with_name(f"{report_type}.properties")} if load else {}
     measured = any(op["measured"] for op in operations.values())
     if measured:
         try:
@@ -239,7 +243,7 @@ def generate(run, allure_output, report_type, jmeter_exit=None):
                 charts = export_charts(report, report_type)
             except (OSError, ValueError, KeyError, RuntimeError, subprocess.CalledProcessError) as exception:
                 error = f"Не удалось сформировать отчёт операции {name}: {exception}"
-        case = make_case(operation, statistics, error, load)
+        case = make_case(operation, statistics, error, load, is_stress)
         case["uuid"] = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{report_type}:{run}:{name}"))
         broken |= case["status"] == "broken"
         failed |= case["status"] == "failed"
@@ -250,7 +254,7 @@ def generate(run, allure_output, report_type, jmeter_exit=None):
             else:
                 case["steps"].append({"name": title, "status": case["status"], "stage": "finished",
                                       "attachments": [attachment]})
-        if operation["failures"] and not load:
+        if operation["failures"] and (not load or is_stress):
             path = results / f"{uuid.uuid4()}-attachment.json"
             write_json(path, {"total": operation["failure_count"], "first_failures": operation["failures"]})
             case["steps"].append({"name": "Ошибки этапов JMeter", "status": case["status"], "stage": "finished",
@@ -258,19 +262,34 @@ def generate(run, allure_output, report_type, jmeter_exit=None):
         write_json(results / f"{case['uuid']}-result.json", case)
     shutil.rmtree(output / "results", ignore_errors=True)
     results.rename(output / "results")
-    publish_allure(run, output, allure_output)
+    try:
+        publish_allure(run, output, allure_output)
+    except (OSError, subprocess.CalledProcessError) as error:
+        if not is_stress:
+            raise
+        print(f"Не удалось сформировать Allure: {error}", file=sys.stderr)
+        return 2
     print(f"JMeter: {run / 'report/index.html'}\nДетализация: {run / ('roles' if load else 'operations')}")
     print(f"Allure прогона: {run / 'allure-report/index.html'}\nПоследний Allure: {allure_output / 'report/index.html'}")
+    if is_stress:
+        return 2 if jmeter_exit or broken else 1 if failed else 0
     return jmeter_exit or (2 if broken else 1 if load and failed else 0)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path, help="Run directory containing JTL files")
-    parser.add_argument("--type", dest="report_type", choices=("performance", "load"), required=True,
+    parser.add_argument("--type", dest="report_type", choices=("performance", "load", "stress"), required=True,
                         help="Select operation/role grouping and chart set")
     parser.add_argument("--allure-output", type=Path, help="Link to the latest Allure data/report")
     parser.add_argument("--jmeter-exit-code", type=int, help="Override the saved JMeter exit code")
     args = parser.parse_args()
     output = args.allure_output or ALLURE_OUTPUT / f"{args.report_type}-test"
-    raise SystemExit(generate(args.run, output, args.report_type, args.jmeter_exit_code))
+    try:
+        code = generate(args.run, output, args.report_type, args.jmeter_exit_code)
+    except (OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError) as error:
+        if args.report_type != "stress":
+            raise
+        print(f"Не удалось обработать стрессовый прогон: {error}", file=sys.stderr)
+        code = 2
+    raise SystemExit(code)
