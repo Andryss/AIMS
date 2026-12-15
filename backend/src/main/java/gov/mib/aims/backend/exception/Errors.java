@@ -132,7 +132,7 @@ public final class Errors {
     }
 
     /**
-     * Конфликт одновременных транзакций после исчерпания повторов.
+     * Конфликт одновременных транзакций.
      */
     public static BaseException transactionConflict() {
         return BaseException.builder().code(409).message("transaction.conflict")

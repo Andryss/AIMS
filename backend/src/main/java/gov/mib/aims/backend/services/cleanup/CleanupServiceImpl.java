@@ -17,11 +17,11 @@ import gov.mib.aims.backend.services.cleanup.status.CleanupStatusWorkflow;
 import gov.mib.aims.backend.services.incident.IncidentHistoryService;
 import gov.mib.aims.backend.services.mapping.CleanupMapper;
 import gov.mib.aims.backend.services.mapping.IncidentMapper;
-import gov.mib.aims.backend.services.transaction.RetryableSerializable;
 import gov.mib.aims.backend.services.validation.AttachmentValidator;
 import gov.mib.aims.backend.services.validation.TextNormalizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -45,9 +45,9 @@ public class CleanupServiceImpl implements CleanupService {
     private final ChronoService chronoService;
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public CleanupReportResponse createReport(Long incidentId, CreateCleanupReportRequest request) {
-        IncidentEntity incident = incidentRepository.findById(incidentId)
+        IncidentEntity incident = incidentRepository.findByIdForUpdate(incidentId)
                 .orElseThrow(Errors::incidentNotFound);
         assertCleanupAllowed(incident);
         if (cleanupReportRepository.existsByIncidentId(incidentId)) {
@@ -73,7 +73,7 @@ public class CleanupServiceImpl implements CleanupService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public CleanupReportResponse getReport(Long incidentId) {
         if (!incidentRepository.existsById(incidentId)) {
             throw Errors.incidentNotFound();
@@ -84,9 +84,9 @@ public class CleanupServiceImpl implements CleanupService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public IncidentResponse changeCleanupStatus(Long incidentId, ChangeCleanupStatusRequest request) {
-        IncidentEntity incident = incidentRepository.findById(incidentId)
+        IncidentEntity incident = incidentRepository.findByIdForUpdate(incidentId)
                 .orElseThrow(Errors::incidentNotFound);
         CleanupStatus target = cleanupMapper.toModelCleanupStatus(request.getStatus());
         CleanupStatus previous = incident.getCleanupStatus();

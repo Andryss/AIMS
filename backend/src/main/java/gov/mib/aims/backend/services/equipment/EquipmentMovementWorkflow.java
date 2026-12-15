@@ -85,7 +85,7 @@ public class EquipmentMovementWorkflow {
     private void complete(EquipmentMovementEntity movement) {
         List<Long> ids = itemRepository.findAllByMovementIdInOrderByIdAsc(List.of(movement.getId())).stream()
                 .map(EquipmentMovementItemEntity::getEquipmentItemId).toList();
-        List<EquipmentEntity> equipment = equipmentRepository.findAllById(ids);
+        List<EquipmentEntity> equipment = equipmentRepository.findAllByIdForUpdate(ids);
 
         boolean issue = movement.getOperation() == EquipmentMovementOperation.ISSUE;
 

@@ -9,11 +9,24 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
+import java.util.Optional;
 
 /**
  * Заявки на движение оборудования.
  */
 public interface EquipmentMovementRepository extends JpaRepository<EquipmentMovementEntity, Long> {
+
+    /**
+     * Читает неизменяемое основание заявки, не загружая устаревающую JPA-сущность до блокировки.
+     */
+    @Query(value = "SELECT incident_id FROM equipment_movement WHERE id = :id", nativeQuery = true)
+    Optional<Long> findIncidentIdById(@Param("id") Long id);
+
+    /**
+     * Блокирует заявку после блокировки её инцидента.
+     */
+    @Query(value = "SELECT * FROM equipment_movement WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Optional<EquipmentMovementEntity> findByIdForUpdate(@Param("id") Long id);
 
     /**
      * Проверяет наличие незавершенных заявок по инциденту.

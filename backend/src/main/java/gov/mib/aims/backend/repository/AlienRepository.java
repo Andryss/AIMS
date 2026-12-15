@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -13,6 +14,19 @@ import org.springframework.data.repository.query.Param;
  * Репозиторий справочника инопланетян.
  */
 public interface AlienRepository extends JpaRepository<AlienEntity, Long> {
+
+    /**
+     * Обновляет карточку без предварительного чтения; неуказанные фотографии остаются прежними.
+     */
+    @Modifying
+    @Query(value = """
+            UPDATE alien SET name = :name, description = :description, threat_level = :threat,
+                photo_file_ids = COALESCE(CAST(:photos AS jsonb), photo_file_ids)
+            WHERE id = :id
+            """, nativeQuery = true)
+    int updateDetails(@Param("id") Long id, @Param("name") String name,
+                      @Param("description") String description, @Param("threat") Short threatLevel,
+                      @Param("photos") String photoFileIds);
 
     /**
      * Находит вид по внутреннему ключу обученной модели.

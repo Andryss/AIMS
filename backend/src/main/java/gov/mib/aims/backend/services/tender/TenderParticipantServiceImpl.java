@@ -14,10 +14,10 @@ import gov.mib.aims.backend.services.ChronoService;
 import gov.mib.aims.backend.services.auth.CurrentUserService;
 import gov.mib.aims.backend.services.mapping.TenderParticipantMapper;
 import gov.mib.aims.backend.services.query.PageParameters;
-import gov.mib.aims.backend.services.transaction.RetryableSerializable;
 import gov.mib.aims.backend.services.validation.TextNormalizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -35,7 +35,7 @@ public class TenderParticipantServiceImpl implements TenderParticipantService {
     private final ChronoService chronoService;
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public TenderParticipantListResponse list(Long tenderId, int page, int size) {
         if (!tenderRepository.existsById(tenderId)) {
             throw Errors.tenderNotFound();
@@ -48,7 +48,7 @@ public class TenderParticipantServiceImpl implements TenderParticipantService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public TenderParticipantResponse create(Long tenderId, SaveTenderParticipantRequest request) {
         TenderEntity tender = findTender(tenderId);
         assertCollecting(tender);
@@ -61,7 +61,7 @@ public class TenderParticipantServiceImpl implements TenderParticipantService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public TenderParticipantResponse update(Long tenderId, Long participantId, SaveTenderParticipantRequest request) {
         TenderEntity tender = findTender(tenderId);
         TenderParticipantEntity participant = participantRepository.findByIdAndTenderId(participantId, tenderId)
@@ -72,7 +72,7 @@ public class TenderParticipantServiceImpl implements TenderParticipantService {
     }
 
     private TenderEntity findTender(Long id) {
-        return tenderRepository.findById(id).orElseThrow(Errors::tenderNotFound);
+        return tenderRepository.findByIdForUpdate(id).orElseThrow(Errors::tenderNotFound);
     }
 
     private void assertCollecting(TenderEntity tender) {

@@ -4,6 +4,8 @@ import gov.mib.aims.backend.entity.NotificationEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
@@ -33,11 +35,15 @@ public interface NotificationRepository extends JpaRepository<NotificationEntity
     long countByRecipientUserIdAndReadAtIsNull(Long recipientUserId);
 
     /**
-     * Уведомление по id, принадлежащее получателю.
+     * Блокирует уведомление получателя перед проверкой отметки о прочтении.
      *
      * @param id id уведомления
      * @param recipientUserId id получателя
      * @return уведомление, если найдено
      */
-    Optional<NotificationEntity> findByIdAndRecipientUserId(Long id, Long recipientUserId);
+    @Query(value = """
+            SELECT * FROM notification WHERE id = :id AND recipient_user_id = :recipient FOR UPDATE
+            """, nativeQuery = true)
+    Optional<NotificationEntity> findByIdAndRecipientUserIdForUpdate(@Param("id") Long id,
+                                                                   @Param("recipient") Long recipientUserId);
 }

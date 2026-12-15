@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
@@ -32,7 +33,7 @@ public class NotificationServiceImpl implements NotificationService {
     private final CurrentUserService currentUserService;
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public NotificationRecord send(Long recipientUserId, String message, List<String> relatedEntities) {
         validateSendRequest(recipientUserId, message, relatedEntities);
         List<String> refs = normalizeRelatedEntities(relatedEntities);
@@ -48,7 +49,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public Page<NotificationRecord> listForCurrentUser(int page, int size) {
         Long userId = currentUserService.getCurrentUserId();
         Pageable pageable = PageParameters.of(page, size).toPageable();
@@ -57,20 +58,20 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public long countUnreadForCurrentUser() {
         Long userId = currentUserService.getCurrentUserId();
         return notificationRepository.countByRecipientUserIdAndReadAtIsNull(userId);
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void markAsRead(Long notificationId) {
         if (notificationId == null) {
             throw Errors.validationError("notificationId is required");
         }
         Long userId = currentUserService.getCurrentUserId();
-        NotificationEntity entity = notificationRepository.findByIdAndRecipientUserId(notificationId, userId)
+        NotificationEntity entity = notificationRepository.findByIdAndRecipientUserIdForUpdate(notificationId, userId)
                 .orElseThrow(Errors::notificationNotFound);
         if (entity.getReadAt() == null) {
             entity.setReadAt(chronoService.now());

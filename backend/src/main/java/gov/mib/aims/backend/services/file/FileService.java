@@ -13,6 +13,7 @@ import gov.mib.aims.backend.services.mapping.FileMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -47,7 +48,7 @@ public class FileService {
      * @param file загружаемый файл
      * @return метаданные с числовым id
      */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public FileUploadResponse upload(MultipartFile file) {
         validateUpload(file);
         String fileName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "file";
@@ -93,7 +94,7 @@ public class FileService {
      * @param id идентификатор записи в stored_file
      * @return байты и метаданные для HTTP-ответа
      */
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public FileDownload download(Long id) {
         StoredFileEntity entity = storedFileRepository.findById(id)
                 .orElseThrow(Errors::fileNotFound);
@@ -108,7 +109,7 @@ public class FileService {
      * @param request идентификаторы файлов
      * @return метаданные без чтения содержимого
      */
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public BatchFilesResponse batch(BatchFilesRequest request) {
         List<Long> ids = request.getIds();
         if (ids == null || ids.size() > BATCH_MAX || ids.stream().anyMatch(id -> id == null || id <= 0)) {

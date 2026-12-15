@@ -22,10 +22,10 @@ import gov.mib.aims.backend.services.history.EntityHistoryService;
 import gov.mib.aims.backend.services.history.HistoryReader;
 import gov.mib.aims.backend.services.mapping.DetentionRequestMapper;
 import gov.mib.aims.backend.services.query.PageParameters;
-import gov.mib.aims.backend.services.transaction.RetryableSerializable;
 import gov.mib.aims.backend.services.validation.TextNormalizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
@@ -49,9 +49,10 @@ public class DetentionRequestServiceImpl implements DetentionRequestService {
     private final ChronoService chronoService;
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public DetentionRequestResponse create(SaveDetentionRequest request) {
-        var incident = incidentRepository.findById(request.getIncidentId()).orElseThrow(Errors::incidentNotFound);
+        var incident = incidentRepository.findByIdForUpdate(request.getIncidentId())
+                .orElseThrow(Errors::incidentNotFound);
         if (incident.getStatus() == IncidentStatus.EXECUTION_COMPLETED) {
             throw Errors.detentionRequestConflict("Создавать заявку можно только для незавершённого инцидента");
         }
@@ -66,15 +67,15 @@ public class DetentionRequestServiceImpl implements DetentionRequestService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public DetentionRequestResponse getById(Long id) {
         return mapper.toResponse(find(id));
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public DetentionRequestResponse update(Long id, SaveDetentionRequest request) {
-        DetentionRequestEntity entity = find(id);
+        DetentionRequestEntity entity = findForUpdate(id);
         if (entity.getStatus() != DetentionRequestStatus.NEW && entity.getStatus() != DetentionRequestStatus.ACCEPTED
                 && entity.getStatus() != DetentionRequestStatus.IN_CUSTODY) {
             throw Errors.detentionRequestConflict("Редактирование заявки недоступно в этом статусе");
@@ -100,16 +101,16 @@ public class DetentionRequestServiceImpl implements DetentionRequestService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public DetentionRequestResponse changeStatus(Long id, ChangeDetentionRequestStatusRequest request) {
-        DetentionRequestEntity entity = find(id);
+        DetentionRequestEntity entity = findForUpdate(id);
         workflow.changeStatus(entity, DetentionRequestStatus.valueOf(request.getStatus().name()), request.getComment());
 
         return save(entity, request.getComment());
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public DetentionRequestListResponse list(String q, Long incidentId, DetentionRequestStatusApi status,
                                             int page, int size) {
         String query = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
@@ -120,7 +121,7 @@ public class DetentionRequestServiceImpl implements DetentionRequestService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public DetentionRequestHistoryListResponse listHistory(Long id, int page, int size) {
         find(id);
 
@@ -132,6 +133,10 @@ public class DetentionRequestServiceImpl implements DetentionRequestService {
 
     private DetentionRequestEntity find(Long id) {
         return repository.findById(id).orElseThrow(Errors::detentionRequestNotFound);
+    }
+
+    private DetentionRequestEntity findForUpdate(Long id) {
+        return repository.findByIdForUpdate(id).orElseThrow(Errors::detentionRequestNotFound);
     }
 
     private void applyRequest(DetentionRequestEntity entity, SaveDetentionRequest request) {

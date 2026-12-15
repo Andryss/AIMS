@@ -12,7 +12,6 @@ import gov.mib.aims.backend.repository.AlienRepository;
 import gov.mib.aims.backend.repository.IncidentRepository;
 import gov.mib.aims.backend.services.ChronoService;
 import gov.mib.aims.backend.services.mapping.IncidentMapper;
-import gov.mib.aims.backend.services.transaction.RetryableSerializable;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -35,11 +34,11 @@ public class IncidentThreatService {
     private final ChronoService chronoService;
 
     /**
-     * Рассчитывает предложение по согласованному снимку данных без сохранения.
+     * Рассчитывает предложение по текущим данным без сохранения.
      */
-    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public IncidentThreatCalculationResponse calculate(Long id) {
-        var incident = findOpenIncident(id);
+        var incident = findOpenIncident(id, false);
         var result = calculate(incident);
         var contributions = result.contributions().stream().map(contribution -> new IncidentThreatContribution()
                 .criterion(IncidentThreatContribution.CriterionEnum.valueOf(contribution.criterion().name()))
@@ -53,9 +52,9 @@ public class IncidentThreatService {
     /**
      * Сохраняет выбранный уровень угрозы с историей изменений.
      */
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public IncidentResponse setThreatLevel(Long id, SetIncidentThreatLevelRequest request) {
-        var incident = findOpenIncident(id);
+        var incident = findOpenIncident(id, true);
         int level = request.getThreatLevel();
         if (Objects.equals(incident.getThreatLevel(), level)) {
             return incidentMapper.toResponse(incident);
@@ -69,8 +68,9 @@ public class IncidentThreatService {
         return incidentMapper.toResponse(incident);
     }
 
-    private IncidentEntity findOpenIncident(Long id) {
-        var incident = incidentRepository.findById(id).orElseThrow(Errors::incidentNotFound);
+    private IncidentEntity findOpenIncident(Long id, boolean forUpdate) {
+        var incident = (forUpdate ? incidentRepository.findByIdForUpdate(id) : incidentRepository.findById(id))
+                .orElseThrow(Errors::incidentNotFound);
         if (incident.getStatus() == IncidentStatus.EXECUTION_COMPLETED) {
             throw Errors.incidentConflict("Для завершённого инцидента нельзя изменить оценку угрозы");
         }

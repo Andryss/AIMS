@@ -21,7 +21,7 @@ import java.time.OffsetDateTime;
  */
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+@Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
 public class EquipmentAnalyticsService {
 
     private final EquipmentAnalyticsRepository repository;

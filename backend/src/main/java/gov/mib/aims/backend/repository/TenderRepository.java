@@ -7,10 +7,19 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 /**
  * Поиск тендеров на закупку оборудования.
  */
 public interface TenderRepository extends JpaRepository<TenderEntity, Long> {
+
+    /**
+     * Блокирует выбранный тендер до конца транзакции перед изменением его состояния,
+     * предложений или поставки. Разные тендеры изменяются независимо.
+     */
+    @Query(value = "SELECT * FROM tender WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Optional<TenderEntity> findByIdForUpdate(@Param("id") Long id);
 
     /**
      * Ищет тендеры по условиям закупки и точным фильтрам.

@@ -156,6 +156,10 @@ bash src/test/scripts/report.sh target/custom-tests/security-test
 allure open target/custom-tests/security-test/report
 ```
 
+## Нагрузочное тестирование
+
+[Пользовательские сценарии JMeter, настройки нагрузки и отчёт по ролям](src/test/load/README.md).
+
 ## Статический анализ Semgrep
 
 [Установка, запуск и формирование отчётов](src/test/semgrep/README.md).

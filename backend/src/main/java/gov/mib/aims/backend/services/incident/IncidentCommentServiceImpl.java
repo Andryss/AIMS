@@ -15,6 +15,7 @@ import gov.mib.aims.backend.services.validation.TextNormalizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -32,7 +33,7 @@ public class IncidentCommentServiceImpl implements IncidentCommentService {
     private final ChronoService chronoService;
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public IncidentCommentResponse create(Long incidentId, CreateIncidentCommentRequest request) {
         assertIncidentExists(incidentId);
         String text = TextNormalizer.required(request.getText(), "Укажите текст комментария");
@@ -40,7 +41,7 @@ public class IncidentCommentServiceImpl implements IncidentCommentService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void createFromStatusChange(Long incidentId, String text) {
         if (text == null || text.isBlank()) {
             return;
@@ -50,7 +51,7 @@ public class IncidentCommentServiceImpl implements IncidentCommentService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public IncidentCommentListResponse list(Long incidentId, int page, int size) {
         assertIncidentExists(incidentId);
         Page<IncidentCommentEntity> result = incidentCommentRepository.findByIncidentIdOrderByCreatedAtAscIdAsc(

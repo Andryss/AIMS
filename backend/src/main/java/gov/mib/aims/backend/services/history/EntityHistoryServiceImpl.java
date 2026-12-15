@@ -9,6 +9,7 @@ import gov.mib.aims.backend.services.ObjectMapperWrapper;
 import gov.mib.aims.backend.services.auth.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -24,13 +25,13 @@ public class EntityHistoryServiceImpl implements EntityHistoryService {
     private final ChronoService chronoService;
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void recordChange(EntityType entityType, Long entityId, Object newState) {
         recordChange(entityType, entityId, newState, currentUserService.getCurrentUserId());
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void recordChange(EntityType entityType, Long entityId, Object newState, Long changedByUserId) {
         validateRecordRequest(entityType, entityId, newState, changedByUserId);
         String snapshot = objectMapper.writeValueAsStringOrThrow(newState);

@@ -28,10 +28,10 @@ import gov.mib.aims.backend.services.history.EntityHistoryService;
 import gov.mib.aims.backend.services.history.HistoryReader;
 import gov.mib.aims.backend.services.mapping.EquipmentMovementMapper;
 import gov.mib.aims.backend.services.query.PageParameters;
-import gov.mib.aims.backend.services.transaction.RetryableSerializable;
 import gov.mib.aims.backend.services.validation.TextNormalizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
@@ -58,7 +58,7 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
     private final EquipmentMovementWorkflow workflow;
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public EquipmentMovementListResponse list(Long incidentId, Long responsibleUserId,
                                              EquipmentMovementStatusApi status, EquipmentMovementOperationApi operation,
                                              Long equipmentId, int page, int size) {
@@ -70,7 +70,7 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public EquipmentMovementResponse create(SaveEquipmentMovementRequest request) {
         assertIncidentOpen(request.getIncidentId());
         validate(request);
@@ -90,7 +90,7 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public EquipmentMovementResponse update(Long id, SaveEquipmentMovementRequest request) {
         EquipmentMovementEntity entity = getMutableMovement(id);
         assertAuthorOrStorekeeper(entity);
@@ -120,7 +120,7 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public EquipmentMovementResponse changeStatus(Long id, ChangeEquipmentMovementStatusRequest request) {
         EquipmentMovementEntity entity = getMutableMovement(id);
         String comment = TextNormalizer.optional(request.getComment());
@@ -149,7 +149,7 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
             throw Errors.userNotFound();
         }
 
-        List<EquipmentEntity> equipment = equipmentRepository.findAllById(ids);
+        List<EquipmentEntity> equipment = equipmentRepository.findAllByIdForUpdate(ids);
         if (equipment.size() != ids.size()) {
             throw Errors.equipmentNotFound();
         }
@@ -189,18 +189,19 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
     }
 
     private void assertIncidentOpen(Long id) {
-        var incident = incidentRepository.findById(id).orElseThrow(Errors::incidentNotFound);
+        var incident = incidentRepository.findByIdForUpdate(id).orElseThrow(Errors::incidentNotFound);
         if (incident.getStatus() == IncidentStatus.EXECUTION_COMPLETED) {
             throw Errors.equipmentConflict("Движение оборудования недоступно для завершенного инцидента");
         }
     }
 
     private EquipmentMovementEntity getMutableMovement(Long id) {
-        EquipmentMovementEntity entity = movementRepository.findById(id)
+        // Общий порядок: инцидент, заявка, затем экземпляры оборудования по id.
+        Long incidentId = movementRepository.findIncidentIdById(id)
                 .orElseThrow(Errors::equipmentMovementNotFound);
-        assertIncidentOpen(entity.getIncidentId());
+        assertIncidentOpen(incidentId);
 
-        return entity;
+        return movementRepository.findByIdForUpdate(id).orElseThrow(Errors::equipmentMovementNotFound);
     }
 
     private void assertAuthorOrStorekeeper(EquipmentMovementEntity entity) {
@@ -220,14 +221,14 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public EquipmentMovementResponse getById(Long id) {
         return responseAssembler.toResponse(movementRepository.findById(id)
                 .orElseThrow(Errors::equipmentMovementNotFound));
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public EquipmentMovementHistoryListResponse listHistory(Long id, int page, int size) {
         if (!movementRepository.existsById(id)) {
             throw Errors.equipmentMovementNotFound();

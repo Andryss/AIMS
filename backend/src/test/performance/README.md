@@ -1,11 +1,11 @@
 # Тестирование производительности
 
-Установить зависимости экспорта графиков из `backend` (Python 3.11+).
+Установить общие зависимости отчётов из `backend` (Python 3.11+).
 
 ```bash
-python3 -m venv target/performance-venv
-source target/performance-venv/bin/activate
-python -m pip install -r src/test/performance/requirements.txt
+python3 -m venv target/jmeter-venv
+source target/jmeter-venv/bin/activate
+python -m pip install -r src/test/scripts/jmeter/requirements.txt
 python -m playwright install chromium --only-shell
 ```
 
@@ -33,7 +33,7 @@ open target/custom-tests/performance-test/report/index.html
 Повторно сформировать JMeter-отчёты и Allure по JTL выбранного запуска.
 
 ```bash
-python3 -B src/test/performance/scripts/reporting.py "$results"
+python3 -B src/test/scripts/jmeter/report.py "$results" --type performance
 open "$results/allure-report/index.html"
 ```
 
@@ -49,6 +49,6 @@ open target/custom-tests/all-tests/report/index.html
 ```bash
 (
   cd src/test/performance
-  jmeter -t performance.jmx -q config/performance.properties "-Jperf.base_url=$AIMS_BASE_URL"
+  jmeter -t performance.jmx -q ../scripts/jmeter/performance.properties "-Jperf.base_url=$AIMS_BASE_URL"
 )
 ```

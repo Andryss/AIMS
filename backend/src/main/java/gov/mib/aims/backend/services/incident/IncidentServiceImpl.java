@@ -24,11 +24,11 @@ import gov.mib.aims.backend.services.incident.status.IncidentStatusWorkflow;
 import gov.mib.aims.backend.services.mapping.IncidentInputMapper;
 import gov.mib.aims.backend.services.mapping.IncidentMapper;
 import gov.mib.aims.backend.services.query.PageParameters;
-import gov.mib.aims.backend.services.transaction.RetryableSerializable;
 import gov.mib.aims.backend.services.validation.AttachmentValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -59,7 +59,7 @@ public class IncidentServiceImpl implements IncidentService {
     private final ChronoService chronoService;
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public IncidentResponse create(CreateIncidentRequest request) {
         var details = incidentInputMapper.from(request);
         attachmentValidator.assertAllExist(request.getAttachmentFileIds());
@@ -88,9 +88,9 @@ public class IncidentServiceImpl implements IncidentService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public IncidentResponse update(Long id, UpdateIncidentRequest request) {
-        IncidentEntity entity = incidentRepository.findById(id).orElseThrow(Errors::incidentNotFound);
+        IncidentEntity entity = incidentRepository.findByIdForUpdate(id).orElseThrow(Errors::incidentNotFound);
         if (entity.getStatus() != IncidentStatus.DRAFT && entity.getStatus() != IncidentStatus.CLARIFICATION_REQUIRED) {
             throw Errors.incidentConflict("Изменение доступно только в черновике или при уточнении инцидента");
         }
@@ -117,7 +117,7 @@ public class IncidentServiceImpl implements IncidentService {
             return null;
         }
 
-        MonitoringAlertEntity alert = monitoringAlertRepository.findById(monitoringAlertId)
+        MonitoringAlertEntity alert = monitoringAlertRepository.findByIdForUpdate(monitoringAlertId)
                 .orElseThrow(Errors::monitoringAlertNotFound);
         if (alert.getStatus() != MonitoringAlertStatus.NEW || alert.getIncidentId() != null) {
             throw Errors.monitoringAlertNotLinkable();
@@ -127,9 +127,9 @@ public class IncidentServiceImpl implements IncidentService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public IncidentResponse changeStatus(Long id, ChangeIncidentStatusRequest request) {
-        IncidentEntity entity = incidentRepository.findById(id).orElseThrow(Errors::incidentNotFound);
+        IncidentEntity entity = incidentRepository.findByIdForUpdate(id).orElseThrow(Errors::incidentNotFound);
         IncidentStatus previous = entity.getStatus();
         IncidentStatus target = incidentMapper.toModelStatus(request.getStatus());
         String comment = request.getComment();
@@ -145,7 +145,7 @@ public class IncidentServiceImpl implements IncidentService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public IncidentResponse getById(Long id) {
         IncidentEntity entity = incidentRepository.findById(id)
                 .orElseThrow(Errors::incidentNotFound);
@@ -154,9 +154,9 @@ public class IncidentServiceImpl implements IncidentService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public IncidentResponse linkAlien(Long id, LinkIncidentAlienRequest request) {
-        IncidentEntity entity = incidentRepository.findById(id)
+        IncidentEntity entity = incidentRepository.findByIdForUpdate(id)
                 .orElseThrow(Errors::incidentNotFound);
         if (entity.getStatus() != IncidentStatus.READY_FOR_ANALYSIS) {
             throw Errors.invalidAlienLink();
@@ -177,7 +177,7 @@ public class IncidentServiceImpl implements IncidentService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public IncidentListResponse list(int page, int size) {
         Page<IncidentEntity> result = incidentRepository.findAllByOrderByCreatedAtDesc(
                 PageParameters.of(page, size).toPageable()
@@ -187,9 +187,9 @@ public class IncidentServiceImpl implements IncidentService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public IncidentResponse setResponsible(Long id, SetIncidentResponsibleRequest request) {
-        IncidentEntity entity = incidentRepository.findById(id)
+        IncidentEntity entity = incidentRepository.findByIdForUpdate(id)
                 .orElseThrow(Errors::incidentNotFound);
         assertAssignmentAllowed(entity);
         Long userId = request.getUserId();
@@ -207,9 +207,9 @@ public class IncidentServiceImpl implements IncidentService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public IncidentResponse setExecutors(Long id, SetIncidentExecutorsRequest request) {
-        IncidentEntity entity = incidentRepository.findById(id)
+        IncidentEntity entity = incidentRepository.findByIdForUpdate(id)
                 .orElseThrow(Errors::incidentNotFound);
         assertAssignmentAllowed(entity);
         List<Long> userIds = request.getUserIds() != null ? request.getUserIds() : List.of();

@@ -20,7 +20,7 @@ import java.time.OffsetDateTime;
  */
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+@Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
 public class DetentionAnalyticsService {
 
     private final DetentionAnalyticsRepository repository;

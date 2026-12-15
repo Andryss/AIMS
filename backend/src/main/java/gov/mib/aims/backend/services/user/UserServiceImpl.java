@@ -10,6 +10,7 @@ import gov.mib.aims.backend.repository.AppUserRepository;
 import gov.mib.aims.backend.services.mapping.UserMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
@@ -32,7 +33,7 @@ public class UserServiceImpl implements UserService {
     private final AppUserRepository appUserRepository;
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public UserSearchResponse searchUsers(String query, String roleName) {
         if (query == null || query.trim().length() < 2) {
             throw Errors.validationError("Search query must be at least 2 characters");
@@ -46,7 +47,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public BatchUsersResponse batchUsers(BatchUsersRequest request) {
         List<Long> ids = request.getIds() != null ? request.getIds() : List.of();
         if (ids.size() > BATCH_MAX) {

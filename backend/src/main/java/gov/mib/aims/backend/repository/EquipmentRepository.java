@@ -4,15 +4,34 @@ import gov.mib.aims.backend.entity.EquipmentEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Collection;
 
 /**
  * Складской учет отдельных экземпляров.
  */
 public interface EquipmentRepository extends JpaRepository<EquipmentEntity, Long> {
+
+    /**
+     * Блокирует экземпляры в общем порядке перед проверкой доступности и выдачей или возвратом.
+     */
+    @Query(value = "SELECT * FROM equipment_item WHERE id IN (:ids) ORDER BY id FOR UPDATE", nativeQuery = true)
+    List<EquipmentEntity> findAllByIdForUpdate(@Param("ids") Collection<Long> ids);
+
+    /**
+     * Меняет только реквизиты, сохраняя актуальные статус, держателя и происхождение экземпляра.
+     */
+    @Modifying
+    @Query(value = """
+            UPDATE equipment_item SET type = :type, model = :model, serial_number = :serial
+            WHERE id = :id
+            """, nativeQuery = true)
+    int updateDetails(@Param("id") Long id, @Param("type") String type,
+                      @Param("model") String model, @Param("serial") String serialNumber);
 
     /**
      * Возвращает принятые по тендеру экземпляры для снимка истории.

@@ -9,6 +9,7 @@ import gov.mib.aims.backend.services.history.HistoryReader;
 import gov.mib.aims.backend.services.mapping.IncidentSnapshotMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -23,7 +24,7 @@ public class EntityHistoryQueryServiceImpl implements EntityHistoryQueryService 
     private final IncidentSnapshotMapper snapshotMapper;
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public IncidentHistoryListResponse listIncidentHistory(Long incidentId, int page, int size) {
         if (!incidentRepository.existsById(incidentId)) {
             throw Errors.incidentNotFound();

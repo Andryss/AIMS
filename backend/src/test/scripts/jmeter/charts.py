@@ -1,14 +1,19 @@
-"""Export the actual JMeter dashboard charts for inline Allure attachments."""
+"""Capture charts already drawn by JMeter's HTML dashboard for Allure."""
 
 import json
 
-from playwright.sync_api import Error, sync_playwright
-
-
-GRAPHS = (
+PERFORMANCE_GRAPHS = (
     ("OverTime.html", "responseTimesOverTime", "flotResponseTimesOverTime", "bodyResponseTimeOverTime", "response-times.png"),
     ("OverTime.html", "responseTimePercentilesOverTime", "flotResponseTimePercentilesOverTime", "bodyResponseTimePercentilesOverTime", "percentiles.png"),
     ("Throughput.html", "codesPerSecond", "flotCodesPerSecond", "bodyCodesPerSecond", "response-codes.png"),
+)
+
+
+LOAD_GRAPHS = (
+    PERFORMANCE_GRAPHS[0],
+    PERFORMANCE_GRAPHS[2],
+    ("OverTime.html", "activeThreadsOverTime", "flotActiveThreadsOverTime", "bodyActiveThreadsOverTime", "active-threads.png"),
+    ("Throughput.html", "transactionsPerSecond", "flotTransactionsPerSecond", "bodyTransactionsPerSecond", "transactions.png"),
 )
 
 
@@ -27,13 +32,25 @@ def export_graph(page, panel, graph, body, path, allow_empty=False):
     return title, path
 
 
-def export_charts(report):
+def export_charts(report, report_type):
+    """Accept a dashboard directory and report type (performance or load).
+
+    The directory must contain index.html, statistics.json, and content/.
+    Save PNGs to report.parent / "charts" and return (title, PNG path) pairs.
+    Performance includes the statistics table and percentiles; load replaces
+    those with active threads and transactions per second.
+    """
+    graphs = {"performance": PERFORMANCE_GRAPHS, "load": LOAD_GRAPHS}[report_type]
+    try:
+        from playwright.sync_api import Error, sync_playwright
+    except ImportError as error:
+        raise RuntimeError('Для экспорта графиков установите зависимости src/test/scripts/jmeter/requirements.txt.') from error
     report = report.resolve()
     directory = report.parent / "charts"
     directory.mkdir(exist_ok=True)
     local = report.as_uri() + "/"
-    statistics = json.loads((report / "statistics.json").read_text(encoding="utf-8"))["Total"]
-    all_failed = statistics["sampleCount"] == statistics["errorCount"]
+    totals = json.loads((report / "statistics.json").read_text(encoding="utf-8"))["Total"]
+    all_failed = totals["sampleCount"] == totals["errorCount"]
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
@@ -44,11 +61,13 @@ def export_charts(report):
                            if route.request.url.startswith(local) else route.abort())
                 page.goto(local + "index.html")
                 page.locator("#statisticsTable tbody tr").first.wait_for()
-                path = directory / "statistics.png"
-                page.locator("#statisticsTable").screenshot(path=str(path))
-                artifacts = [("Statistics", path)]
+                artifacts = []
+                if report_type == "performance":
+                    path = directory / "statistics.png"
+                    page.locator("#statisticsTable").screenshot(path=str(path))
+                    artifacts.append(("Statistics", path))
                 current = None
-                for filename, panel, graph, body, image in GRAPHS:
+                for filename, panel, graph, body, image in graphs:
                     if filename != current:
                         page.goto(local + "content/pages/" + filename)
                         current = filename

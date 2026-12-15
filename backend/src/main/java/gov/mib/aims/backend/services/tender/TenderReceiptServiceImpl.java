@@ -8,9 +8,10 @@ import gov.mib.aims.backend.model.TenderParticipantStatus;
 import gov.mib.aims.backend.repository.TenderParticipantRepository;
 import gov.mib.aims.backend.repository.TenderRepository;
 import gov.mib.aims.backend.services.equipment.EquipmentRegistrationService;
-import gov.mib.aims.backend.services.transaction.RetryableSerializable;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
 
@@ -28,9 +29,9 @@ public class TenderReceiptServiceImpl implements TenderReceiptService {
     private final TenderWorkflow workflow;
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public TenderReceiptResponse receive(Long id, ReceiveTenderRequest request) {
-        var tender = repository.findById(id).orElseThrow(Errors::tenderNotFound);
+        var tender = repository.findByIdForUpdate(id).orElseThrow(Errors::tenderNotFound);
         workflow.receive(tender);
         if (!participantRepository.existsByTenderIdAndStatus(id, TenderParticipantStatus.WINNER)) {
             throw Errors.tenderConflict("Для приёмки поставки необходимо выбрать победителя");

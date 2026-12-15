@@ -16,10 +16,10 @@ import gov.mib.aims.backend.repository.EquipmentRepository;
 import gov.mib.aims.backend.services.history.HistoryReader;
 import gov.mib.aims.backend.services.mapping.EquipmentMapper;
 import gov.mib.aims.backend.services.query.PageParameters;
-import gov.mib.aims.backend.services.transaction.RetryableSerializable;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
@@ -37,7 +37,7 @@ public class EquipmentServiceImpl implements EquipmentService {
     private final EquipmentMapper mapper;
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public EquipmentListResponse list(String q, EquipmentTypeApi type, EquipmentStatusApi status,
                                       Long holderUserId, int page, int size) {
         String query = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
@@ -49,29 +49,27 @@ public class EquipmentServiceImpl implements EquipmentService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public EquipmentResponse create(SaveEquipmentRequest request) {
         return registrationService.register(EquipmentType.valueOf(request.getType().name()),
                 request.getModel(), request.getSerialNumber(), null, EquipmentHistoryEventApi.REGISTERED);
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public EquipmentResponse update(Long id, SaveEquipmentRequest request) {
-        EquipmentEntity entity = equipmentRepository.findById(id).orElseThrow(Errors::equipmentNotFound);
-
-        return registrationService.update(entity, EquipmentType.valueOf(request.getType().name()),
+        return registrationService.update(id, EquipmentType.valueOf(request.getType().name()),
                 request.getModel(), request.getSerialNumber());
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public EquipmentResponse getById(Long id) {
         return mapper.toResponse(equipmentRepository.findById(id).orElseThrow(Errors::equipmentNotFound));
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public EquipmentHistoryListResponse listHistory(Long id, int page, int size) {
         if (!equipmentRepository.existsById(id)) {
             throw Errors.equipmentNotFound();

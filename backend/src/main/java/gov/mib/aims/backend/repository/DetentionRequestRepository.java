@@ -7,10 +7,18 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 /**
  * Поиск заявок на заключение по данным субъекта и основанию.
  */
 public interface DetentionRequestRepository extends JpaRepository<DetentionRequestEntity, Long> {
+
+    /**
+     * Блокирует заявку перед проверкой статуса, полномочий и изменением срока заключения.
+     */
+    @Query(value = "SELECT * FROM detention_request WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Optional<DetentionRequestEntity> findByIdForUpdate(@Param("id") Long id);
 
     /**
      * Ищет заявки по буквальной подстроке, инциденту и статусу.

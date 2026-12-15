@@ -48,7 +48,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.retry.annotation.Retryable;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -107,9 +106,10 @@ public class DemoDataInitializer implements ApplicationRunner {
     private final ChronoService chronoService;
 
     @Override
-    @Retryable(interceptor = "retryInterceptor")
-    @Transactional(isolation = Isolation.SERIALIZABLE)
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void run(ApplicationArguments args) {
+        // Координируем параллельные запуски: строки демо-данных ещё могут отсутствовать.
+        jdbcTemplate.execute("SELECT pg_advisory_xact_lock(hashtext('aims.demo-data'))");
         Map<String, PermissionEntity> permissionsByCode = seedPermissions();
         Map<String, RoleEntity> rolesByName = seedRoles();
         linkRolePermissions(permissionsByCode, rolesByName);

@@ -7,6 +7,7 @@ import gov.mib.aims.backend.generated.model.AlienResponse;
 import gov.mib.aims.backend.generated.model.AlienSearchResponse;
 import gov.mib.aims.backend.generated.model.SaveAlienRequest;
 import gov.mib.aims.backend.repository.AlienRepository;
+import gov.mib.aims.backend.services.ObjectMapperWrapper;
 import gov.mib.aims.backend.services.mapping.AlienMapper;
 import gov.mib.aims.backend.services.query.PageParameters;
 import gov.mib.aims.backend.services.validation.AttachmentValidator;
@@ -14,6 +15,7 @@ import gov.mib.aims.backend.services.validation.TextNormalizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -32,17 +34,18 @@ public class AlienServiceImpl implements AlienService {
     private static final int MAX_PHOTOS = 20;
 
     private final AlienRepository alienRepository;
+    private final ObjectMapperWrapper objectMapper;
     private final AttachmentValidator attachmentValidator;
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public AlienListResponse list(String q, int page, int size) {
         Page<AlienEntity> result = findAliens(q, page, size);
         return alienMapper.toListResponse(result);
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public AlienResponse create(SaveAlienRequest request) {
         AlienEntity entity = new AlienEntity();
         applyChanges(entity, request);
@@ -50,11 +53,19 @@ public class AlienServiceImpl implements AlienService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public AlienResponse update(Long id, SaveAlienRequest request) {
-        AlienEntity entity = alienRepository.findById(id).orElseThrow(Errors::alienNotFound);
-        applyChanges(entity, request);
-        return alienMapper.toResponse(alienRepository.save(entity));
+        String name = TextNormalizer.required(request.getName(), "Укажите имя инопланетянина");
+        String description = TextNormalizer.required(request.getDescription(), "Укажите описание инопланетянина");
+        String photos = null;
+        if (request.getPhotoFileIds() != null) {
+            validatePhotos(request.getPhotoFileIds());
+            photos = objectMapper.writeValueAsStringOrThrow(request.getPhotoFileIds());
+        }
+        if (alienRepository.updateDetails(id, name, description, request.getThreatLevel().shortValue(), photos) == 0) {
+            throw Errors.alienNotFound();
+        }
+        return alienMapper.toResponse(alienRepository.findById(id).orElseThrow(Errors::alienNotFound));
     }
 
     private void applyChanges(AlienEntity entity, SaveAlienRequest request) {
@@ -73,7 +84,7 @@ public class AlienServiceImpl implements AlienService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public AlienSearchResponse search(String query) {
         String trimmed = query.trim();
         if (trimmed.isEmpty()) {
@@ -91,7 +102,7 @@ public class AlienServiceImpl implements AlienService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public AlienResponse getById(Long id) {
         AlienEntity entity = alienRepository.findById(id)
                 .orElseThrow(Errors::alienNotFound);

@@ -24,7 +24,6 @@ import gov.mib.aims.backend.services.auth.CurrentUserService;
 import gov.mib.aims.backend.services.history.HistoryReader;
 import gov.mib.aims.backend.services.mapping.TenderMapper;
 import gov.mib.aims.backend.services.query.PageParameters;
-import gov.mib.aims.backend.services.transaction.RetryableSerializable;
 import gov.mib.aims.backend.services.validation.TextNormalizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -54,7 +53,7 @@ public class TenderServiceImpl implements TenderService {
     private final ChronoService chronoService;
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public TenderResponse create(SaveTenderRequest request) {
         if (request.getIncidentId() != null && !incidentRepository.existsById(request.getIncidentId())) {
             throw Errors.incidentNotFound();
@@ -70,7 +69,7 @@ public class TenderServiceImpl implements TenderService {
     }
 
     @Override
-    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public TenderResponse getById(Long id) {
         TenderEntity tender = find(id);
         Long winner = participantRepository.findByTenderIdInAndStatus(List.of(id), TenderParticipantStatus.WINNER)
@@ -80,9 +79,9 @@ public class TenderServiceImpl implements TenderService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public TenderResponse update(Long id, SaveTenderRequest request) {
-        TenderEntity entity = find(id);
+        TenderEntity entity = findForUpdate(id);
         if (entity.getStatus() != TenderStatus.NEED && entity.getStatus() != TenderStatus.COLLECTING_OFFERS) {
             throw Errors.tenderConflict("Изменение тендера недоступно в этом статусе");
         }
@@ -110,7 +109,7 @@ public class TenderServiceImpl implements TenderService {
     }
 
     @Override
-    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public TenderListResponse list(String q, TenderStatusApi status, EquipmentTypeApi type,
                                    Long incidentId, int page, int size) {
         String query = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
@@ -125,18 +124,18 @@ public class TenderServiceImpl implements TenderService {
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public TenderResponse changeStatus(Long id, ChangeTenderStatusRequest request) {
-        TenderEntity entity = find(id);
+        TenderEntity entity = findForUpdate(id);
         workflow.changeStatus(entity, TenderStatus.valueOf(request.getStatus().name()), request.getComment());
 
         return save(entity, request.getComment());
     }
 
     @Override
-    @RetryableSerializable
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public TenderResponse selectWinner(Long id, SelectTenderWinnerRequest request) {
-        TenderEntity entity = find(id);
+        TenderEntity entity = findForUpdate(id);
         var participant = participantRepository.findByIdAndTenderId(request.getParticipantId(), id)
                 .orElseThrow(Errors::tenderParticipantNotFound);
         workflow.selectWinner(entity);
@@ -149,7 +148,7 @@ public class TenderServiceImpl implements TenderService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public TenderHistoryListResponse listHistory(Long id, int page, int size) {
         find(id);
 
@@ -161,6 +160,10 @@ public class TenderServiceImpl implements TenderService {
 
     private TenderEntity find(Long id) {
         return repository.findById(id).orElseThrow(Errors::tenderNotFound);
+    }
+
+    private TenderEntity findForUpdate(Long id) {
+        return repository.findByIdForUpdate(id).orElseThrow(Errors::tenderNotFound);
     }
 
     private void applyRequest(TenderEntity entity, SaveTenderRequest request) {

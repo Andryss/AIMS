@@ -15,6 +15,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -38,7 +39,7 @@ public class AuthService {
      * @param request данные входа
      * @return JWT access token
      */
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public SignInResponse signIn(SignInRequest request) {
         AppUserEntity user = appUserRepository.findByLogin(request.getLogin())
                 .orElseThrow(Errors::invalidCredentials);
@@ -54,7 +55,7 @@ public class AuthService {
      *
      * @return логин, роли и разрешения
      */
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public AuthMeResponse getAuthMe() {
         Long userId = currentUserService.getCurrentUserId();
         String login = currentUserService.getCurrentLogin();

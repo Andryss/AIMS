@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -45,7 +46,7 @@ public class MonitoringAlertServiceImpl implements MonitoringAlertService {
     private final ChronoService chronoService;
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public MonitoringAlertResponse ingest(IngestMonitoringEventRequest request) {
         String externalEventId = TextNormalizer.required(request.getExternalEventId(),
                 "Укажите внешний идентификатор события");
@@ -85,7 +86,7 @@ public class MonitoringAlertServiceImpl implements MonitoringAlertService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public MonitoringAlertListResponse list(MonitoringAlertStatusApi status, int page, int size) {
         PageRequest pageable = PageParameters.of(page, size).toPageable();
         Page<MonitoringAlertEntity> result;
@@ -99,7 +100,7 @@ public class MonitoringAlertServiceImpl implements MonitoringAlertService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public MonitoringAlertResponse getById(Long id) {
         MonitoringAlertEntity entity = monitoringAlertRepository.findById(id)
                 .orElseThrow(Errors::monitoringAlertNotFound);

@@ -15,6 +15,7 @@ import gov.mib.aims.backend.services.validation.TextNormalizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -31,7 +32,7 @@ public class EquipmentRegistrationService {
     /**
      * Регистрирует доступный экземпляр в транзакции вызывающего сервиса.
      */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public EquipmentResponse register(EquipmentType type, String model, String serialNumber,
                                        Long sourceTenderId, EquipmentHistoryEventApi event) {
         EquipmentEntity entity = new EquipmentEntity();
@@ -44,9 +45,19 @@ public class EquipmentRegistrationService {
     /**
      * Меняет реквизиты, сохраняя происхождение и текущее состояние экземпляра.
      */
-    @Transactional
-    public EquipmentResponse update(EquipmentEntity entity, EquipmentType type, String model, String serialNumber) {
-        return save(entity, type, model, serialNumber, EquipmentHistoryEventApi.UPDATED);
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public EquipmentResponse update(Long id, EquipmentType type, String model, String serialNumber) {
+        String normalizedModel = TextNormalizer.required(model, "Укажите модель и серийный номер оборудования");
+        String normalizedSerial = TextNormalizer.required(serialNumber, "Укажите модель и серийный номер оборудования");
+        try {
+            if (repository.updateDetails(id, type.name(), normalizedModel, normalizedSerial) == 0) {
+                throw Errors.equipmentNotFound();
+            }
+        } catch (DataIntegrityViolationException ex) {
+            throw Errors.equipmentConflict("Оборудование с таким серийным номером уже существует");
+        }
+        var entity = repository.findById(id).orElseThrow(Errors::equipmentNotFound);
+        return recordChange(entity, EquipmentHistoryEventApi.UPDATED);
     }
 
     private EquipmentResponse save(EquipmentEntity entity, EquipmentType type, String model, String serialNumber,
@@ -63,6 +74,10 @@ public class EquipmentRegistrationService {
             throw Errors.equipmentConflict("Оборудование с таким серийным номером уже существует");
         }
 
+        return recordChange(entity, event);
+    }
+
+    private EquipmentResponse recordChange(EquipmentEntity entity, EquipmentHistoryEventApi event) {
         EquipmentResponse response = mapper.toResponse(entity);
         historyService.recordChange(EntityType.EQUIPMENT, entity.getId(),
                 new EquipmentHistorySnapshot().event(event).equipment(response));

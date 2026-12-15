@@ -48,12 +48,12 @@ public class ControllerExceptionHandler {
     }
 
     /**
-     * Возвращает конфликт после исчерпания повторов транзакции.
+     * Возвращает конфликт при взаимной блокировке или невозможности получить блокировку.
      */
     @ExceptionHandler(PessimisticLockingFailureException.class)
     @ResponseStatus(CONFLICT)
     public ErrorObject handleTransactionConflict(PessimisticLockingFailureException ex) {
-        log.warn("Transaction conflict after retries: {}", ex.getMessage());
+        log.warn("Transaction conflict: {}", ex.getMessage());
 
         return createErrorObject(Errors.transactionConflict());
     }
