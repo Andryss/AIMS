@@ -16,6 +16,7 @@ public enum E2EBrowser {
         @Override
         public WebDriver createDriver() {
             ChromeOptions options = new ChromeOptions();
+            options.setCapability("webSocketUrl", true);
             options.addArguments("--headless", "--lang=ru-RU");
             if ("true".equalsIgnoreCase(System.getenv("CI"))) {
                 options.addArguments("--no-sandbox");
@@ -30,6 +31,7 @@ public enum E2EBrowser {
         @Override
         public WebDriver createDriver() {
             FirefoxOptions options = new FirefoxOptions();
+            options.setCapability("webSocketUrl", true);
             options.addArguments("-headless");
             options.setBrowserVersion(System.getProperty("e2e.firefox.version"));
             return new FirefoxDriver(options);
@@ -39,6 +41,7 @@ public enum E2EBrowser {
         @Override
         public WebDriver createDriver() {
             EdgeOptions options = new EdgeOptions();
+            options.setCapability("webSocketUrl", true);
             options.addArguments("--headless", "--lang=ru-RU");
             if ("true".equalsIgnoreCase(System.getenv("CI"))) {
                 options.addArguments("--no-sandbox");

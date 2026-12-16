@@ -124,7 +124,7 @@ allure open target/custom-tests/e2e-test/report
 
 [Требования, подготовка окружения и отдельный Allure-отчёт](src/test/e2e-interface/README.md).
 Каждое требование проверяется отдельным классом с суффиксом `E2EInterfaceTest`.
-Профиль `e2e-interface` выполняет эти проверки в Chrome отдельно от бизнес-цикла.
+Профиль `e2e-interface` выполняет эти проверки в Chrome, Firefox и Edge отдельно от бизнес-цикла.
 
 ```bash
 # Два UI-сценария и отдельный HTML-отчёт

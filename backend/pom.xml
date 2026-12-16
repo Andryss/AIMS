@@ -621,6 +621,8 @@
                             </environmentVariables>
                             <systemPropertyVariables>
                                 <e2e.chrome.version>${e2e.chrome.version}</e2e.chrome.version>
+                                <e2e.firefox.version>${e2e.firefox.version}</e2e.firefox.version>
+                                <e2e.edge.version>${e2e.edge.version}</e2e.edge.version>
                                 <allure.results.directory>${e2e.interface.output}/results</allure.results.directory>
                                 <junit.jupiter.execution.parallel.enabled>false</junit.jupiter.execution.parallel.enabled>
                                 <aims.test.report-name>Тестирование интерфейса AIMS</aims.test.report-name>
