@@ -161,7 +161,7 @@ class CleanupServiceImplTest extends BaseFunctionalTest {
         Allure.parameter("Проверяемый метод", "CleanupServiceImpl.createReport");
         before = snapshot("Исходный инцидент", entity);
         snapshot("Запрос создания отчёта", request);
-        when(incidents.findById(42L)).thenReturn(Optional.of(entity));
+        when(incidents.findByIdForUpdate(42L)).thenReturn(Optional.of(entity));
     }
 
     private <T> T act(String actionName, Supplier<T> action) {

@@ -234,7 +234,7 @@ class IncidentServiceImplTest extends BaseFunctionalTest {
         Allure.parameter("Проверяемый метод", method);
         entity = incident(status);
         before = snapshot("Исходный инцидент", entity);
-        when(incidents.findById(42L)).thenReturn(Optional.of(entity));
+        when(incidents.findByIdForUpdate(42L)).thenReturn(Optional.of(entity));
     }
 
     private <T> T act(String actionName, Supplier<T> action) {
