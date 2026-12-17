@@ -1,0 +1,2239 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="AIMS volume testing" enabled="true">
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments">
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="baseUrl" elementType="Argument">
+            <stringProp name="Argument.name">baseUrl</stringProp>
+            <stringProp name="Argument.value">${__P(volume.base_url)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="runId" elementType="Argument">
+            <stringProp name="Argument.name">runId</stringProp>
+            <stringProp name="Argument.value">${__UUID()}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="phase" elementType="Argument">
+            <stringProp name="Argument.name">phase</stringProp>
+            <stringProp name="Argument.value">setup</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="iteration" elementType="Argument">
+            <stringProp name="Argument.name">iteration</stringProp>
+            <stringProp name="Argument.value" />
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="batch" elementType="Argument">
+            <stringProp name="Argument.name">batch</stringProp>
+            <stringProp name="Argument.value">0</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="fileIds" elementType="Argument">
+            <stringProp name="Argument.name">fileIds</stringProp>
+            <stringProp name="Argument.value" />
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="separator" elementType="Argument">
+            <stringProp name="Argument.name">separator</stringProp>
+            <stringProp name="Argument.value" />
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="expectedDescription" elementType="Argument">
+            <stringProp name="Argument.name">expectedDescription</stringProp>
+            <stringProp name="Argument.value" />
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="settings" elementType="Argument">
+            <stringProp name="Argument.name">settings</stringProp>
+            <stringProp name="Argument.value">{"base_url":"${__P(volume.base_url)}","app_version":"${__P(volume.app_version)}","batch_size":${__P(volume.batch_size)},"batches":${__P(volume.batches)},"scenario_file":"${__P(volume.scenario_file)}","stop_disk_percent":${__P(volume.stop_disk_percent)}}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="database_bytes" elementType="Argument">
+            <stringProp name="Argument.name">database_bytes</stringProp>
+            <stringProp name="Argument.value">-1</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="incident_count" elementType="Argument">
+            <stringProp name="Argument.name">incident_count</stringProp>
+            <stringProp name="Argument.value">0</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="storage_bytes" elementType="Argument">
+            <stringProp name="Argument.name">storage_bytes</stringProp>
+            <stringProp name="Argument.value">-1</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="disk_used_bytes" elementType="Argument">
+            <stringProp name="Argument.name">disk_used_bytes</stringProp>
+            <stringProp name="Argument.value">-1</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="disk_available_bytes" elementType="Argument">
+            <stringProp name="Argument.name">disk_available_bytes</stringProp>
+            <stringProp name="Argument.value">-1</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="previousFileId" elementType="Argument">
+            <stringProp name="Argument.name">previousFileId</stringProp>
+            <stringProp name="Argument.value">0</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="scenario_catalog" elementType="Argument">
+            <stringProp name="Argument.name">scenario_catalog</stringProp>
+            <stringProp name="Argument.value">${__FileToString(${__P(volume.scenario_file)},UTF-8,)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="scenario_json" elementType="Argument">
+            <stringProp name="Argument.name">scenario_json</stringProp>
+            <stringProp name="Argument.value" />
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="scenario_type" elementType="Argument">
+            <stringProp name="Argument.name">scenario_type</stringProp>
+            <stringProp name="Argument.value" />
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="action" elementType="Argument">
+            <stringProp name="Argument.name">action</stringProp>
+            <stringProp name="Argument.value" />
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="step_index" elementType="Argument">
+            <stringProp name="Argument.name">step_index</stringProp>
+            <stringProp name="Argument.value">-1</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="repeat_index" elementType="Argument">
+            <stringProp name="Argument.name">repeat_index</stringProp>
+            <stringProp name="Argument.value">-1</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="seen_types" elementType="Argument">
+            <stringProp name="Argument.name">seen_types</stringProp>
+            <stringProp name="Argument.value" />
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="incident_updates" elementType="Argument">
+            <stringProp name="Argument.name">incident_updates</stringProp>
+            <stringProp name="Argument.value">0</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+        </collectionProp>
+      </elementProp>
+      <stringProp name="TestPlan.comments">Prepare → baseline → batches of N random scenarios → size measurement after each batch → final measurement. Library contains reusable actions, HTTP requests and validation.</stringProp>
+      <boolProp name="TestPlan.tearDown_on_shutdown">true</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>
+    </TestPlan>
+    <hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Volume test" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">stoptest</stringProp>
+        <stringProp name="ThreadGroup.num_threads">1</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">0</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Main loop" enabled="true">
+          <intProp name="LoopController.loops">1</intProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </ThreadGroup>
+      <hashTree>
+        <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="1. Prepare run" enabled="true">
+          <collectionProp name="ModuleController.node_path">
+            <stringProp name="0">Test Plan</stringProp>
+            <stringProp name="1">AIMS volume testing</stringProp>
+            <stringProp name="2">Library</stringProp>
+            <stringProp name="3">Preparation</stringProp>
+            <stringProp name="4">prepare run</stringProp>
+          </collectionProp>
+        </ModuleController>
+        <hashTree />
+        <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="2. Measure baseline" enabled="true">
+          <collectionProp name="ModuleController.node_path">
+            <stringProp name="0">Test Plan</stringProp>
+            <stringProp name="1">AIMS volume testing</stringProp>
+            <stringProp name="2">Library</stringProp>
+            <stringProp name="3">Measurements</stringProp>
+            <stringProp name="4">baseline measurements</stringProp>
+          </collectionProp>
+        </ModuleController>
+        <hashTree />
+        <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="Batches" enabled="true">
+          <boolProp name="LoopController.continue_forever">true</boolProp>
+          <stringProp name="LoopController.loops">${__P(volume.batches)}</stringProp>
+        </LoopController>
+        <hashTree>
+          <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="Incidents" enabled="true">
+            <boolProp name="LoopController.continue_forever">true</boolProp>
+            <stringProp name="LoopController.loops">${__P(volume.batch_size)}</stringProp>
+          </LoopController>
+          <hashTree>
+            <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Choose scenario" enabled="true">
+              <collectionProp name="ModuleController.node_path">
+                <stringProp name="0">Test Plan</stringProp>
+                <stringProp name="1">AIMS volume testing</stringProp>
+                <stringProp name="2">Library</stringProp>
+                <stringProp name="3">Scenario runner</stringProp>
+                <stringProp name="4">choose scenario</stringProp>
+              </collectionProp>
+            </ModuleController>
+            <hashTree />
+            <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Execute scenario steps" enabled="true">
+              <collectionProp name="ModuleController.node_path">
+                <stringProp name="0">Test Plan</stringProp>
+                <stringProp name="1">AIMS volume testing</stringProp>
+                <stringProp name="2">Library</stringProp>
+                <stringProp name="3">Scenario runner</stringProp>
+                <stringProp name="4">execute scenario</stringProp>
+              </collectionProp>
+            </ModuleController>
+            <hashTree />
+          </hashTree>
+          <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Measure after N incidents" enabled="true">
+            <collectionProp name="ModuleController.node_path">
+              <stringProp name="0">Test Plan</stringProp>
+              <stringProp name="1">AIMS volume testing</stringProp>
+              <stringProp name="2">Library</stringProp>
+              <stringProp name="3">Measurements</stringProp>
+              <stringProp name="4">batch measurements</stringProp>
+            </collectionProp>
+          </ModuleController>
+          <hashTree />
+        </hashTree>
+      </hashTree>
+      <PostThreadGroup guiclass="PostThreadGroupGui" testclass="PostThreadGroup" testname="3. Final measurement" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <intProp name="LoopController.loops">1</intProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">1</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">0</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+      </PostThreadGroup>
+      <hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Session available" enabled="true">
+          <stringProp name="IfController.condition">${__jexl3('${__property(volume.metrics_token,,__MISSING__)}' != '__MISSING__')}</stringProp>
+          <boolProp name="IfController.useExpression">true</boolProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+        </IfController>
+        <hashTree>
+          <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Measure final" enabled="true">
+            <collectionProp name="ModuleController.node_path">
+              <stringProp name="0">Test Plan</stringProp>
+              <stringProp name="1">AIMS volume testing</stringProp>
+              <stringProp name="2">Library</stringProp>
+              <stringProp name="3">Measurements</stringProp>
+              <stringProp name="4">final measurements</stringProp>
+            </collectionProp>
+          </ModuleController>
+          <hashTree />
+        </hashTree>
+      </hashTree>
+      <ResultCollector guiclass="SimpleDataWriter" testclass="ResultCollector" testname="All requests and checks" enabled="true">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <stringProp name="filename">${__P(volume.output)}/raw.jtl</stringProp>
+      </ResultCollector>
+      <hashTree />
+      <TestFragmentController guiclass="TestFragmentControllerGui" testclass="TestFragmentController" testname="Library" enabled="true" />
+      <hashTree>
+        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Preparation" enabled="true">
+          <stringProp name="TestPlan.comments">Read the JSON catalog, validate inputs and sign in as OPERATOR and ADMIN.</stringProp>
+        </GenericController>
+        <hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="prepare run" enabled="true" />
+          <hashTree>
+            <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="validate-profile" enabled="true">
+              <boolProp name="displayJMeterVariables">false</boolProp>
+              <boolProp name="displayJMeterProperties">false</boolProp>
+              <boolProp name="displaySystemProperties">false</boolProp>
+            </DebugSampler>
+            <hashTree>
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="resetSession">resetSession</stringProp>
+                  <stringProp name="resetBatch">resetBatch</stringProp>
+                  <stringProp name="valid_batch_size">valid_batch_size</stringProp>
+                  <stringProp name="valid_batches">valid_batches</stringProp>
+                  <stringProp name="valid_stop_disk_percent">valid_stop_disk_percent</stringProp>
+                  <stringProp name="resetMetricsSession">resetMetricsSession</stringProp>
+                  <stringProp name="resetCreated">resetCreated</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="resetSession">${__setProperty(volume.session_token,__MISSING__)}</stringProp>
+                    <stringProp name="resetBatch">${__setProperty(volume.current_batch,0)}</stringProp>
+                    <stringProp name="valid_batch_size">${__jexl3(${__P(volume.batch_size)} &gt;= 1 &amp;&amp; ${__P(volume.batch_size)} &lt;= 1000000)}</stringProp>
+                    <stringProp name="valid_batches">${__jexl3(${__P(volume.batches)} &gt;= 1 &amp;&amp; ${__P(volume.batches)} &lt;= 1000000)}</stringProp>
+                    <stringProp name="valid_stop_disk_percent">${__jexl3(${__P(volume.stop_disk_percent)} &gt;= 1 &amp;&amp; ${__P(volume.stop_disk_percent)} &lt;= 100)}</stringProp>
+                    <stringProp name="resetMetricsSession">${__setProperty(volume.metrics_token,__MISSING__)}</stringProp>
+                    <stringProp name="resetCreated">${__setProperty(volume.created_incidents,0)}</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP stand URL" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <intProp name="Assertion.test_type">1</intProp>
+                <stringProp name="Assertion.scope">variable</stringProp>
+                <stringProp name="Scope.variable">baseUrl</stringProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">^https?://[^/?#@"\s]+(?:/[^?#"\s]*)?$</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Valid batch_size" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <stringProp name="Assertion.scope">variable</stringProp>
+                <stringProp name="Scope.variable">valid_batch_size</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">true</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Valid batches" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <stringProp name="Assertion.scope">variable</stringProp>
+                <stringProp name="Scope.variable">valid_batches</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">true</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Valid stop_disk_percent" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <stringProp name="Assertion.scope">variable</stringProp>
+                <stringProp name="Scope.variable">valid_stop_disk_percent</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">true</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read scenario" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">scenario</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.scenarios[*]</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">-1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                <stringProp name="Sample.scope">variable</stringProp>
+                <stringProp name="Scope.variable">scenario_catalog</stringProp>
+              </JSONPostProcessor>
+              <hashTree />
+              <JMESPathExtractor guiclass="JMESPathExtractorGui" testclass="JMESPathExtractor" testname="Evaluate valid_catalog" enabled="true">
+                <stringProp name="JMESExtractor.referenceName">valid_catalog</stringProp>
+                <stringProp name="JMESExtractor.jmesPathExpr">type(scenarios) == 'array' &amp;&amp; length(scenarios) &gt; `0` &amp;&amp; length(scenarios) &lt;= `1000`</stringProp>
+                <stringProp name="JMESExtractor.matchNumber">1</stringProp>
+                <stringProp name="JMESExtractor.defaultValue">false</stringProp>
+                <stringProp name="Sample.scope">variable</stringProp>
+                <stringProp name="Scope.variable">scenario_catalog</stringProp>
+              </JMESPathExtractor>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Nonempty scenario catalog" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <stringProp name="Assertion.scope">variable</stringProp>
+                <stringProp name="Scope.variable">valid_catalog</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">true</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+            </hashTree>
+            <ForeachController guiclass="ForeachControlPanel" testclass="ForeachController" testname="Validate scenarios" enabled="true">
+              <stringProp name="ForeachController.inputVal">scenario</stringProp>
+              <stringProp name="ForeachController.returnVal">candidate_json</stringProp>
+              <stringProp name="ForeachController.startIndex">0</stringProp>
+              <stringProp name="ForeachController.endIndex">${scenario_matchNr}</stringProp>
+              <boolProp name="ForeachController.useSeparator">true</boolProp>
+            </ForeachController>
+            <hashTree>
+              <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="Validate scenario definition" enabled="true">
+                <boolProp name="displayJMeterVariables">false</boolProp>
+                <boolProp name="displayJMeterProperties">false</boolProp>
+                <boolProp name="displaySystemProperties">false</boolProp>
+              </DebugSampler>
+              <hashTree>
+                <JMESPathExtractor guiclass="JMESPathExtractorGui" testclass="JMESPathExtractor" testname="Evaluate valid_json" enabled="true">
+                  <stringProp name="JMESExtractor.referenceName">valid_json</stringProp>
+                  <stringProp name="JMESExtractor.jmesPathExpr">type(type) == 'string' &amp;&amp; type(steps) == 'array' &amp;&amp; length(steps) &gt;= `2` &amp;&amp; length(steps) &lt;= `1000` &amp;&amp; steps[0].action == 'incident.create' &amp;&amp; steps[-1].action == 'incident.verify' &amp;&amp; length(steps[?action == 'incident.create']) == `1` &amp;&amp; length(steps[?action == 'incident.verify']) == `1`</stringProp>
+                  <stringProp name="JMESExtractor.matchNumber">1</stringProp>
+                  <stringProp name="JMESExtractor.defaultValue">false</stringProp>
+                  <stringProp name="Sample.scope">variable</stringProp>
+                  <stringProp name="Scope.variable">candidate_json</stringProp>
+                </JMESPathExtractor>
+                <hashTree />
+                <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Validate scenario definition contract" enabled="true">
+                  <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                  <stringProp name="Assertion.scope">variable</stringProp>
+                  <stringProp name="Scope.variable">valid_json</stringProp>
+                  <intProp name="Assertion.test_type">8</intProp>
+                  <collectionProp name="Asserion.test_strings">
+                    <stringProp name="expected">true</stringProp>
+                  </collectionProp>
+                </ResponseAssertion>
+                <hashTree />
+                <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read candidate_type" enabled="true">
+                  <stringProp name="JSONPostProcessor.referenceNames">candidate_type</stringProp>
+                  <stringProp name="JSONPostProcessor.jsonPathExprs">$.type</stringProp>
+                  <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                  <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                  <stringProp name="Sample.scope">variable</stringProp>
+                  <stringProp name="Scope.variable">candidate_json</stringProp>
+                </JSONPostProcessor>
+                <hashTree />
+                <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read candidate_step" enabled="true">
+                  <stringProp name="JSONPostProcessor.referenceNames">candidate_step</stringProp>
+                  <stringProp name="JSONPostProcessor.jsonPathExprs">$.steps[*]</stringProp>
+                  <stringProp name="JSONPostProcessor.match_numbers">-1</stringProp>
+                  <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                  <stringProp name="Sample.scope">variable</stringProp>
+                  <stringProp name="Scope.variable">candidate_json</stringProp>
+                </JSONPostProcessor>
+                <hashTree />
+              </hashTree>
+              <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="Validate scenario type" enabled="true">
+                <boolProp name="displayJMeterVariables">false</boolProp>
+                <boolProp name="displayJMeterProperties">false</boolProp>
+                <boolProp name="displaySystemProperties">false</boolProp>
+              </DebugSampler>
+              <hashTree>
+                <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                  <collectionProp name="UserParameters.names">
+                    <stringProp name="unique_type">unique_type</stringProp>
+                  </collectionProp>
+                  <collectionProp name="UserParameters.thread_values">
+                    <collectionProp name="user0">
+                      <stringProp name="unique_type">${__jexl3(!vars.get('seen_types').contains('|' + vars.get('candidate_type') + '|'))}</stringProp>
+                    </collectionProp>
+                  </collectionProp>
+                  <boolProp name="UserParameters.per_iteration">false</boolProp>
+                </UserParameters>
+                <hashTree />
+                <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="English scenario type" enabled="true">
+                  <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                  <stringProp name="Assertion.scope">variable</stringProp>
+                  <stringProp name="Scope.variable">candidate_type</stringProp>
+                  <intProp name="Assertion.test_type">1</intProp>
+                  <collectionProp name="Asserion.test_strings">
+                    <stringProp name="expected">^[a-z][a-z0-9_]*$</stringProp>
+                  </collectionProp>
+                </ResponseAssertion>
+                <hashTree />
+                <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Unique scenario type" enabled="true">
+                  <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                  <stringProp name="Assertion.scope">variable</stringProp>
+                  <stringProp name="Scope.variable">unique_type</stringProp>
+                  <intProp name="Assertion.test_type">8</intProp>
+                  <collectionProp name="Asserion.test_strings">
+                    <stringProp name="expected">true</stringProp>
+                  </collectionProp>
+                </ResponseAssertion>
+                <hashTree />
+              </hashTree>
+              <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Remember scenario type" enabled="true">
+                <intProp name="ActionProcessor.action">1</intProp>
+                <intProp name="ActionProcessor.target">0</intProp>
+                <stringProp name="ActionProcessor.duration">0</stringProp>
+              </TestAction>
+              <hashTree>
+                <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                  <collectionProp name="UserParameters.names">
+                    <stringProp name="seen_types">seen_types</stringProp>
+                  </collectionProp>
+                  <collectionProp name="UserParameters.thread_values">
+                    <collectionProp name="user0">
+                      <stringProp name="seen_types">${seen_types}|${candidate_type}|</stringProp>
+                    </collectionProp>
+                  </collectionProp>
+                  <boolProp name="UserParameters.per_iteration">false</boolProp>
+                </UserParameters>
+                <hashTree />
+              </hashTree>
+              <ForeachController guiclass="ForeachControlPanel" testclass="ForeachController" testname="Validate steps" enabled="true">
+                <stringProp name="ForeachController.inputVal">candidate_step</stringProp>
+                <stringProp name="ForeachController.returnVal">candidate_step_json</stringProp>
+                <stringProp name="ForeachController.startIndex">0</stringProp>
+                <stringProp name="ForeachController.endIndex">${candidate_step_matchNr}</stringProp>
+                <boolProp name="ForeachController.useSeparator">true</boolProp>
+              </ForeachController>
+              <hashTree>
+                <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Select validation step" enabled="true">
+                  <intProp name="ActionProcessor.action">1</intProp>
+                  <intProp name="ActionProcessor.target">0</intProp>
+                  <stringProp name="ActionProcessor.duration">0</stringProp>
+                </TestAction>
+                <hashTree>
+                  <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                    <collectionProp name="UserParameters.names">
+                      <stringProp name="validation_step_json">validation_step_json</stringProp>
+                    </collectionProp>
+                    <collectionProp name="UserParameters.thread_values">
+                      <collectionProp name="user0">
+                        <stringProp name="validation_step_json">${candidate_step_json}</stringProp>
+                      </collectionProp>
+                    </collectionProp>
+                    <boolProp name="UserParameters.per_iteration">false</boolProp>
+                  </UserParameters>
+                  <hashTree />
+                </hashTree>
+                <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use step.validate" enabled="true">
+                  <collectionProp name="ModuleController.node_path">
+                    <stringProp name="0">Test Plan</stringProp>
+                    <stringProp name="1">AIMS volume testing</stringProp>
+                    <stringProp name="2">Library</stringProp>
+                    <stringProp name="3">Validation</stringProp>
+                    <stringProp name="4">step.validate</stringProp>
+                  </collectionProp>
+                </ModuleController>
+                <hashTree />
+                <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="Read step attachments" enabled="true">
+                  <boolProp name="displayJMeterVariables">false</boolProp>
+                  <boolProp name="displayJMeterProperties">false</boolProp>
+                  <boolProp name="displaySystemProperties">false</boolProp>
+                </DebugSampler>
+                <hashTree>
+                  <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read candidate_image" enabled="true">
+                    <stringProp name="JSONPostProcessor.referenceNames">candidate_image</stringProp>
+                    <stringProp name="JSONPostProcessor.jsonPathExprs">$.params.attachments[*]</stringProp>
+                    <stringProp name="JSONPostProcessor.match_numbers">-1</stringProp>
+                    <stringProp name="JSONPostProcessor.defaultValues" />
+                    <stringProp name="Sample.scope">variable</stringProp>
+                    <stringProp name="Scope.variable">candidate_step_json</stringProp>
+                  </JSONPostProcessor>
+                  <hashTree />
+                </hashTree>
+                <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Step has images" enabled="true">
+                  <stringProp name="IfController.condition">${__jexl3(${candidate_image_matchNr} &gt; 0)}</stringProp>
+                  <boolProp name="IfController.useExpression">true</boolProp>
+                  <boolProp name="IfController.evaluateAll">false</boolProp>
+                </IfController>
+                <hashTree>
+                  <ForeachController guiclass="ForeachControlPanel" testclass="ForeachController" testname="Validate images" enabled="true">
+                    <stringProp name="ForeachController.inputVal">candidate_image</stringProp>
+                    <stringProp name="ForeachController.returnVal">candidate_image_json</stringProp>
+                    <stringProp name="ForeachController.startIndex">0</stringProp>
+                    <stringProp name="ForeachController.endIndex">${candidate_image_matchNr}</stringProp>
+                    <boolProp name="ForeachController.useSeparator">true</boolProp>
+                  </ForeachController>
+                  <hashTree>
+                    <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="Read image metadata" enabled="true">
+                      <boolProp name="displayJMeterVariables">false</boolProp>
+                      <boolProp name="displayJMeterProperties">false</boolProp>
+                      <boolProp name="displaySystemProperties">false</boolProp>
+                    </DebugSampler>
+                    <hashTree>
+                      <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read candidate_file_path" enabled="true">
+                        <stringProp name="JSONPostProcessor.referenceNames">candidate_file_path</stringProp>
+                        <stringProp name="JSONPostProcessor.jsonPathExprs">$.path</stringProp>
+                        <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                        <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                        <stringProp name="Sample.scope">variable</stringProp>
+                        <stringProp name="Scope.variable">candidate_image_json</stringProp>
+                      </JSONPostProcessor>
+                      <hashTree />
+                      <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read candidate_file_mime" enabled="true">
+                        <stringProp name="JSONPostProcessor.referenceNames">candidate_file_mime</stringProp>
+                        <stringProp name="JSONPostProcessor.jsonPathExprs">$.mime</stringProp>
+                        <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                        <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                        <stringProp name="Sample.scope">variable</stringProp>
+                        <stringProp name="Scope.variable">candidate_image_json</stringProp>
+                      </JSONPostProcessor>
+                      <hashTree />
+                    </hashTree>
+                    <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="Validate image file" enabled="true">
+                      <boolProp name="displayJMeterVariables">false</boolProp>
+                      <boolProp name="displayJMeterProperties">false</boolProp>
+                      <boolProp name="displaySystemProperties">false</boolProp>
+                    </DebugSampler>
+                    <hashTree>
+                      <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                        <collectionProp name="UserParameters.names">
+                          <stringProp name="candidate_file_bytes">candidate_file_bytes</stringProp>
+                        </collectionProp>
+                        <collectionProp name="UserParameters.thread_values">
+                          <collectionProp name="user0">
+                            <stringProp name="candidate_file_bytes">${__jexl3(new('java.io.File'\, vars.get('candidate_file_path')).length())}</stringProp>
+                          </collectionProp>
+                        </collectionProp>
+                        <boolProp name="UserParameters.per_iteration">false</boolProp>
+                      </UserParameters>
+                      <hashTree />
+                      <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                        <collectionProp name="UserParameters.names">
+                          <stringProp name="valid_image">valid_image</stringProp>
+                        </collectionProp>
+                        <collectionProp name="UserParameters.thread_values">
+                          <collectionProp name="user0">
+                            <stringProp name="valid_image">${__jexl3(${candidate_file_bytes} &gt;= 8 &amp;&amp; ${candidate_file_bytes} &lt;= 7000000 &amp;&amp; new('java.io.File'\, vars.get('candidate_file_path')).isFile())}</stringProp>
+                          </collectionProp>
+                        </collectionProp>
+                        <boolProp name="UserParameters.per_iteration">false</boolProp>
+                      </UserParameters>
+                      <hashTree />
+                      <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Image exists and is at most 7 MB" enabled="true">
+                        <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                        <stringProp name="Assertion.scope">variable</stringProp>
+                        <stringProp name="Scope.variable">valid_image</stringProp>
+                        <intProp name="Assertion.test_type">8</intProp>
+                        <collectionProp name="Asserion.test_strings">
+                          <stringProp name="expected">true</stringProp>
+                        </collectionProp>
+                      </ResponseAssertion>
+                      <hashTree />
+                      <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Image MIME type" enabled="true">
+                        <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                        <stringProp name="Assertion.scope">variable</stringProp>
+                        <stringProp name="Scope.variable">candidate_file_mime</stringProp>
+                        <intProp name="Assertion.test_type">1</intProp>
+                        <collectionProp name="Asserion.test_strings">
+                          <stringProp name="expected">^image/(jpeg|png)$</stringProp>
+                        </collectionProp>
+                      </ResponseAssertion>
+                      <hashTree />
+                    </hashTree>
+                    <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="Decode catalog image" enabled="true">
+                      <boolProp name="displayJMeterVariables">false</boolProp>
+                      <boolProp name="displayJMeterProperties">false</boolProp>
+                      <boolProp name="displaySystemProperties">false</boolProp>
+                    </DebugSampler>
+                    <hashTree>
+                      <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                        <collectionProp name="UserParameters.names">
+                          <stringProp name="cacheImage">cacheImage</stringProp>
+                        </collectionProp>
+                        <collectionProp name="UserParameters.thread_values">
+                          <collectionProp name="user0">
+                            <stringProp name="cacheImage">${__jexl3(vars.putObject('imageBytes'\, new('org.apache.commons.io.FileUtils').readFileToByteArray(new('java.io.File'\, vars.get('candidate_file_path')))))}</stringProp>
+                          </collectionProp>
+                        </collectionProp>
+                        <boolProp name="UserParameters.per_iteration">false</boolProp>
+                      </UserParameters>
+                      <hashTree />
+                      <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                        <collectionProp name="UserParameters.names">
+                          <stringProp name="image_signature">image_signature</stringProp>
+                          <stringProp name="image_decoded">image_decoded</stringProp>
+                        </collectionProp>
+                        <collectionProp name="UserParameters.thread_values">
+                          <collectionProp name="user0">
+                            <stringProp name="image_signature">${__jexl3(new('org.apache.commons.codec.binary.Base64').encodeToString(vars.getObject('imageBytes')).substring(0\,12))}</stringProp>
+                            <stringProp name="image_decoded">${__jexl3(new('javax.swing.ImageIcon'\, vars.getObject('imageBytes')).getImageLoadStatus() == 8)}</stringProp>
+                          </collectionProp>
+                        </collectionProp>
+                        <boolProp name="UserParameters.per_iteration">false</boolProp>
+                      </UserParameters>
+                      <hashTree />
+                      <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                        <collectionProp name="UserParameters.names">
+                          <stringProp name="image_format_valid">image_format_valid</stringProp>
+                        </collectionProp>
+                        <collectionProp name="UserParameters.thread_values">
+                          <collectionProp name="user0">
+                            <stringProp name="image_format_valid">${__jexl3((vars.get('candidate_file_mime') == 'image/jpeg' &amp;&amp; vars.get('image_signature').startsWith('/9j/')) || (vars.get('candidate_file_mime') == 'image/png' &amp;&amp; vars.get('image_signature').startsWith('iVBORw0KGgo')))}</stringProp>
+                          </collectionProp>
+                        </collectionProp>
+                        <boolProp name="UserParameters.per_iteration">false</boolProp>
+                      </UserParameters>
+                      <hashTree />
+                      <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Image can be decoded" enabled="true">
+                        <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                        <stringProp name="Assertion.scope">variable</stringProp>
+                        <stringProp name="Scope.variable">image_decoded</stringProp>
+                        <intProp name="Assertion.test_type">8</intProp>
+                        <collectionProp name="Asserion.test_strings">
+                          <stringProp name="expected">true</stringProp>
+                        </collectionProp>
+                      </ResponseAssertion>
+                      <hashTree />
+                      <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Image format matches MIME" enabled="true">
+                        <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                        <stringProp name="Assertion.scope">variable</stringProp>
+                        <stringProp name="Scope.variable">image_format_valid</stringProp>
+                        <intProp name="Assertion.test_type">8</intProp>
+                        <collectionProp name="Asserion.test_strings">
+                          <stringProp name="expected">true</stringProp>
+                        </collectionProp>
+                      </ResponseAssertion>
+                      <hashTree />
+                    </hashTree>
+                    <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Release image validation data" enabled="true">
+                      <intProp name="ActionProcessor.action">1</intProp>
+                      <intProp name="ActionProcessor.target">0</intProp>
+                      <stringProp name="ActionProcessor.duration">0</stringProp>
+                    </TestAction>
+                    <hashTree>
+                      <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                        <collectionProp name="UserParameters.names">
+                          <stringProp name="releaseImage">releaseImage</stringProp>
+                        </collectionProp>
+                        <collectionProp name="UserParameters.thread_values">
+                          <collectionProp name="user0">
+                            <stringProp name="releaseImage">${__jexl3(vars.remove('imageBytes'))}</stringProp>
+                          </collectionProp>
+                        </collectionProp>
+                        <boolProp name="UserParameters.per_iteration">false</boolProp>
+                      </UserParameters>
+                      <hashTree />
+                    </hashTree>
+                  </hashTree>
+                </hashTree>
+              </hashTree>
+            </hashTree>
+            <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use auth" enabled="true">
+              <collectionProp name="ModuleController.node_path">
+                <stringProp name="0">Test Plan</stringProp>
+                <stringProp name="1">AIMS volume testing</stringProp>
+                <stringProp name="2">Library</stringProp>
+                <stringProp name="3">HTTP requests</stringProp>
+                <stringProp name="4">auth</stringProp>
+              </collectionProp>
+            </ModuleController>
+            <hashTree />
+            <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Publish session" enabled="true">
+              <intProp name="ActionProcessor.action">1</intProp>
+              <intProp name="ActionProcessor.target">0</intProp>
+              <stringProp name="ActionProcessor.duration">0</stringProp>
+            </TestAction>
+            <hashTree>
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="publishSession">publishSession</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="publishSession">${__setProperty(volume.session_token,${accessToken})}</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+            </hashTree>
+            <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use metrics-auth" enabled="true">
+              <collectionProp name="ModuleController.node_path">
+                <stringProp name="0">Test Plan</stringProp>
+                <stringProp name="1">AIMS volume testing</stringProp>
+                <stringProp name="2">Library</stringProp>
+                <stringProp name="3">HTTP requests</stringProp>
+                <stringProp name="4">metrics-auth</stringProp>
+              </collectionProp>
+            </ModuleController>
+            <hashTree />
+            <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Publish metrics session" enabled="true">
+              <intProp name="ActionProcessor.action">1</intProp>
+              <intProp name="ActionProcessor.target">0</intProp>
+              <stringProp name="ActionProcessor.duration">0</stringProp>
+            </TestAction>
+            <hashTree>
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="publishSession">publishSession</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="publishSession">${__setProperty(volume.metrics_token,${metricsToken})}</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+        </hashTree>
+        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Scenario runner" enabled="true">
+          <stringProp name="TestPlan.comments">Choose one scenario and execute its ordered steps with repeat.</stringProp>
+        </GenericController>
+        <hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="choose scenario" enabled="true" />
+          <hashTree>
+            <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="choose-scenario" enabled="true">
+              <boolProp name="displayJMeterVariables">false</boolProp>
+              <boolProp name="displayJMeterProperties">false</boolProp>
+              <boolProp name="displaySystemProperties">false</boolProp>
+            </DebugSampler>
+            <hashTree>
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="phase">phase</stringProp>
+                  <stringProp name="iteration">iteration</stringProp>
+                  <stringProp name="resetContext">resetContext</stringProp>
+                  <stringProp name="publishBatch">publishBatch</stringProp>
+                  <stringProp name="scenario_index">scenario_index</stringProp>
+                  <stringProp name="incidentId">incidentId</stringProp>
+                  <stringProp name="fileIds">fileIds</stringProp>
+                  <stringProp name="event_type">event_type</stringProp>
+                  <stringProp name="incident_updates">incident_updates</stringProp>
+                  <stringProp name="files_per_incident">files_per_incident</stringProp>
+                  <stringProp name="step_index">step_index</stringProp>
+                  <stringProp name="repeat_index">repeat_index</stringProp>
+                  <stringProp name="action">action</stringProp>
+                  <stringProp name="expectedDescription">expectedDescription</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="phase">measure</stringProp>
+                    <stringProp name="iteration">${__jexl3(${__jm__Batches__idx} * ${__P(volume.batch_size)} + ${__jm__Incidents__idx})}</stringProp>
+                    <stringProp name="resetContext">${__jexl3(vars.putObject('scenarioContext'\, new('java.util.HashMap')))}</stringProp>
+                    <stringProp name="publishBatch">${__setProperty(volume.current_batch,${__jexl3(${__jm__Batches__idx} + 1)})}</stringProp>
+                    <stringProp name="scenario_index">${__Random(1,${scenario_matchNr})}</stringProp>
+                    <stringProp name="incidentId">__MISSING__</stringProp>
+                    <stringProp name="fileIds" />
+                    <stringProp name="event_type">__MISSING__</stringProp>
+                    <stringProp name="incident_updates">0</stringProp>
+                    <stringProp name="files_per_incident">0</stringProp>
+                    <stringProp name="step_index">-1</stringProp>
+                    <stringProp name="repeat_index">-1</stringProp>
+                    <stringProp name="action" />
+                    <stringProp name="expectedDescription" />
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="scenario_json">scenario_json</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="scenario_json">${__V(scenario_${scenario_index})}</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read scenario_type" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">scenario_type</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.type</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                <stringProp name="Sample.scope">variable</stringProp>
+                <stringProp name="Scope.variable">scenario_json</stringProp>
+              </JSONPostProcessor>
+              <hashTree />
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read step" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">step</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.steps[*]</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">-1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                <stringProp name="Sample.scope">variable</stringProp>
+                <stringProp name="Scope.variable">scenario_json</stringProp>
+              </JSONPostProcessor>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="execute scenario" enabled="true" />
+          <hashTree>
+            <ForeachController guiclass="ForeachControlPanel" testclass="ForeachController" testname="Scenario steps" enabled="true">
+              <stringProp name="ForeachController.inputVal">step</stringProp>
+              <stringProp name="ForeachController.returnVal">step_json</stringProp>
+              <stringProp name="ForeachController.startIndex">0</stringProp>
+              <stringProp name="ForeachController.endIndex">${step_matchNr}</stringProp>
+              <boolProp name="ForeachController.useSeparator">true</boolProp>
+            </ForeachController>
+            <hashTree>
+              <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="Prepare scenario step" enabled="true">
+                <boolProp name="displayJMeterVariables">false</boolProp>
+                <boolProp name="displayJMeterProperties">false</boolProp>
+                <boolProp name="displaySystemProperties">false</boolProp>
+              </DebugSampler>
+              <hashTree>
+                <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                  <collectionProp name="UserParameters.names">
+                    <stringProp name="step_index">step_index</stringProp>
+                  </collectionProp>
+                  <collectionProp name="UserParameters.thread_values">
+                    <collectionProp name="user0">
+                      <stringProp name="step_index">${__jm__Scenario steps__idx}</stringProp>
+                    </collectionProp>
+                  </collectionProp>
+                  <boolProp name="UserParameters.per_iteration">false</boolProp>
+                </UserParameters>
+                <hashTree />
+                <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read action" enabled="true">
+                  <stringProp name="JSONPostProcessor.referenceNames">action</stringProp>
+                  <stringProp name="JSONPostProcessor.jsonPathExprs">$.action</stringProp>
+                  <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                  <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                  <stringProp name="Sample.scope">variable</stringProp>
+                  <stringProp name="Scope.variable">step_json</stringProp>
+                </JSONPostProcessor>
+                <hashTree />
+                <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read step_repeat" enabled="true">
+                  <stringProp name="JSONPostProcessor.referenceNames">step_repeat</stringProp>
+                  <stringProp name="JSONPostProcessor.jsonPathExprs">$.repeat</stringProp>
+                  <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                  <stringProp name="JSONPostProcessor.defaultValues">1</stringProp>
+                  <stringProp name="Sample.scope">variable</stringProp>
+                  <stringProp name="Scope.variable">step_json</stringProp>
+                </JSONPostProcessor>
+                <hashTree />
+                <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read step_params" enabled="true">
+                  <stringProp name="JSONPostProcessor.referenceNames">step_params</stringProp>
+                  <stringProp name="JSONPostProcessor.jsonPathExprs">$.params</stringProp>
+                  <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                  <stringProp name="JSONPostProcessor.defaultValues">{}</stringProp>
+                  <stringProp name="Sample.scope">variable</stringProp>
+                  <stringProp name="Scope.variable">step_json</stringProp>
+                </JSONPostProcessor>
+                <hashTree />
+              </hashTree>
+              <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="Step repetitions" enabled="true">
+                <boolProp name="LoopController.continue_forever">true</boolProp>
+                <stringProp name="LoopController.loops">${step_repeat}</stringProp>
+              </LoopController>
+              <hashTree>
+                <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Set repeat metadata" enabled="true">
+                  <intProp name="ActionProcessor.action">1</intProp>
+                  <intProp name="ActionProcessor.target">0</intProp>
+                  <stringProp name="ActionProcessor.duration">0</stringProp>
+                </TestAction>
+                <hashTree>
+                  <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                    <collectionProp name="UserParameters.names">
+                      <stringProp name="repeat_index">repeat_index</stringProp>
+                      <stringProp name="phase">phase</stringProp>
+                    </collectionProp>
+                    <collectionProp name="UserParameters.thread_values">
+                      <collectionProp name="user0">
+                        <stringProp name="repeat_index">${__jm__Step repetitions__idx}</stringProp>
+                        <stringProp name="phase">measure</stringProp>
+                      </collectionProp>
+                    </collectionProp>
+                    <boolProp name="UserParameters.per_iteration">false</boolProp>
+                  </UserParameters>
+                  <hashTree />
+                </hashTree>
+                <SwitchController guiclass="SwitchControllerGui" testclass="SwitchController" testname="Business action" enabled="true">
+                  <stringProp name="SwitchController.value">${action}</stringProp>
+                </SwitchController>
+                <hashTree>
+                  <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="incident.create" enabled="true" />
+                  <hashTree>
+                    <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use incident.create" enabled="true">
+                      <collectionProp name="ModuleController.node_path">
+                        <stringProp name="0">Test Plan</stringProp>
+                        <stringProp name="1">AIMS volume testing</stringProp>
+                        <stringProp name="2">Library</stringProp>
+                        <stringProp name="3">Scenario actions</stringProp>
+                        <stringProp name="4">incident.create</stringProp>
+                      </collectionProp>
+                    </ModuleController>
+                    <hashTree />
+                  </hashTree>
+                  <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="incident.update" enabled="true" />
+                  <hashTree>
+                    <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use incident.update" enabled="true">
+                      <collectionProp name="ModuleController.node_path">
+                        <stringProp name="0">Test Plan</stringProp>
+                        <stringProp name="1">AIMS volume testing</stringProp>
+                        <stringProp name="2">Library</stringProp>
+                        <stringProp name="3">Scenario actions</stringProp>
+                        <stringProp name="4">incident.update</stringProp>
+                      </collectionProp>
+                    </ModuleController>
+                    <hashTree />
+                  </hashTree>
+                  <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="incident.verify" enabled="true" />
+                  <hashTree>
+                    <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use incident.verify" enabled="true">
+                      <collectionProp name="ModuleController.node_path">
+                        <stringProp name="0">Test Plan</stringProp>
+                        <stringProp name="1">AIMS volume testing</stringProp>
+                        <stringProp name="2">Library</stringProp>
+                        <stringProp name="3">Scenario actions</stringProp>
+                        <stringProp name="4">incident.verify</stringProp>
+                      </collectionProp>
+                    </ModuleController>
+                    <hashTree />
+                  </hashTree>
+                </hashTree>
+                <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="step-complete" enabled="true">
+                  <boolProp name="displayJMeterVariables">false</boolProp>
+                  <boolProp name="displayJMeterProperties">false</boolProp>
+                  <boolProp name="displaySystemProperties">false</boolProp>
+                </DebugSampler>
+                <hashTree />
+              </hashTree>
+            </hashTree>
+            <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="scenario-complete" enabled="true">
+              <boolProp name="displayJMeterVariables">false</boolProp>
+              <boolProp name="displayJMeterProperties">false</boolProp>
+              <boolProp name="displaySystemProperties">false</boolProp>
+            </DebugSampler>
+            <hashTree />
+          </hashTree>
+        </hashTree>
+        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Scenario actions" enabled="true">
+          <stringProp name="TestPlan.comments">Business actions compose the reusable HTTP requests below.</stringProp>
+        </GenericController>
+        <hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="incident.create" enabled="true" />
+          <hashTree>
+            <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="Prepare incident parameters" enabled="true">
+              <boolProp name="displayJMeterVariables">false</boolProp>
+              <boolProp name="displayJMeterProperties">false</boolProp>
+              <boolProp name="displaySystemProperties">false</boolProp>
+            </DebugSampler>
+            <hashTree>
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read event_type" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">event_type</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.event_type</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                <stringProp name="Sample.scope">variable</stringProp>
+                <stringProp name="Scope.variable">step_params</stringProp>
+              </JSONPostProcessor>
+              <hashTree />
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read description_chars" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">description_chars</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.description_chars</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                <stringProp name="Sample.scope">variable</stringProp>
+                <stringProp name="Scope.variable">step_params</stringProp>
+              </JSONPostProcessor>
+              <hashTree />
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read attachment" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">attachment</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.attachments[*]</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">-1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                <stringProp name="Sample.scope">variable</stringProp>
+                <stringProp name="Scope.variable">step_params</stringProp>
+              </JSONPostProcessor>
+              <hashTree />
+            </hashTree>
+            <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Initialize incident" enabled="true">
+              <intProp name="ActionProcessor.action">1</intProp>
+              <intProp name="ActionProcessor.target">0</intProp>
+              <stringProp name="ActionProcessor.duration">0</stringProp>
+            </TestAction>
+            <hashTree>
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="files_per_incident">files_per_incident</stringProp>
+                  <stringProp name="incident_updates">incident_updates</stringProp>
+                  <stringProp name="fileIds">fileIds</stringProp>
+                  <stringProp name="separator">separator</stringProp>
+                  <stringProp name="incidentId">incidentId</stringProp>
+                  <stringProp name="expectedDescription">expectedDescription</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="files_per_incident">${attachment_matchNr}</stringProp>
+                    <stringProp name="incident_updates">0</stringProp>
+                    <stringProp name="fileIds" />
+                    <stringProp name="separator" />
+                    <stringProp name="incidentId">__MISSING__</stringProp>
+                    <stringProp name="expectedDescription">${__RandomString(${description_chars},abcdefghijklmnopqrstuvwxyz0123456789)}</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+            </hashTree>
+            <ForeachController guiclass="ForeachControlPanel" testclass="ForeachController" testname="Attachments" enabled="true">
+              <stringProp name="ForeachController.inputVal">attachment</stringProp>
+              <stringProp name="ForeachController.returnVal">attachment_json</stringProp>
+              <stringProp name="ForeachController.startIndex">0</stringProp>
+              <stringProp name="ForeachController.endIndex">${attachment_matchNr}</stringProp>
+              <boolProp name="ForeachController.useSeparator">true</boolProp>
+            </ForeachController>
+            <hashTree>
+              <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="Read image metadata" enabled="true">
+                <boolProp name="displayJMeterVariables">false</boolProp>
+                <boolProp name="displayJMeterProperties">false</boolProp>
+                <boolProp name="displaySystemProperties">false</boolProp>
+              </DebugSampler>
+              <hashTree>
+                <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read fixture_path" enabled="true">
+                  <stringProp name="JSONPostProcessor.referenceNames">fixture_path</stringProp>
+                  <stringProp name="JSONPostProcessor.jsonPathExprs">$.path</stringProp>
+                  <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                  <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                  <stringProp name="Sample.scope">variable</stringProp>
+                  <stringProp name="Scope.variable">attachment_json</stringProp>
+                </JSONPostProcessor>
+                <hashTree />
+                <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read fixture_mime" enabled="true">
+                  <stringProp name="JSONPostProcessor.referenceNames">fixture_mime</stringProp>
+                  <stringProp name="JSONPostProcessor.jsonPathExprs">$.mime</stringProp>
+                  <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                  <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                  <stringProp name="Sample.scope">variable</stringProp>
+                  <stringProp name="Scope.variable">attachment_json</stringProp>
+                </JSONPostProcessor>
+                <hashTree />
+              </hashTree>
+              <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="Validate image file" enabled="true">
+                <boolProp name="displayJMeterVariables">false</boolProp>
+                <boolProp name="displayJMeterProperties">false</boolProp>
+                <boolProp name="displaySystemProperties">false</boolProp>
+              </DebugSampler>
+              <hashTree>
+                <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                  <collectionProp name="UserParameters.names">
+                    <stringProp name="fixture_bytes">fixture_bytes</stringProp>
+                  </collectionProp>
+                  <collectionProp name="UserParameters.thread_values">
+                    <collectionProp name="user0">
+                      <stringProp name="fixture_bytes">${__jexl3(new('java.io.File'\, vars.get('fixture_path')).length())}</stringProp>
+                    </collectionProp>
+                  </collectionProp>
+                  <boolProp name="UserParameters.per_iteration">false</boolProp>
+                </UserParameters>
+                <hashTree />
+                <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                  <collectionProp name="UserParameters.names">
+                    <stringProp name="valid_image">valid_image</stringProp>
+                  </collectionProp>
+                  <collectionProp name="UserParameters.thread_values">
+                    <collectionProp name="user0">
+                      <stringProp name="valid_image">${__jexl3(${fixture_bytes} &gt;= 8 &amp;&amp; ${fixture_bytes} &lt;= 7000000 &amp;&amp; new('java.io.File'\, vars.get('fixture_path')).isFile())}</stringProp>
+                    </collectionProp>
+                  </collectionProp>
+                  <boolProp name="UserParameters.per_iteration">false</boolProp>
+                </UserParameters>
+                <hashTree />
+                <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Image exists and is at most 7 MB" enabled="true">
+                  <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                  <stringProp name="Assertion.scope">variable</stringProp>
+                  <stringProp name="Scope.variable">valid_image</stringProp>
+                  <intProp name="Assertion.test_type">8</intProp>
+                  <collectionProp name="Asserion.test_strings">
+                    <stringProp name="expected">true</stringProp>
+                  </collectionProp>
+                </ResponseAssertion>
+                <hashTree />
+                <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Image MIME type" enabled="true">
+                  <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                  <stringProp name="Assertion.scope">variable</stringProp>
+                  <stringProp name="Scope.variable">fixture_mime</stringProp>
+                  <intProp name="Assertion.test_type">1</intProp>
+                  <collectionProp name="Asserion.test_strings">
+                    <stringProp name="expected">^image/(jpeg|png)$</stringProp>
+                  </collectionProp>
+                </ResponseAssertion>
+                <hashTree />
+              </hashTree>
+              <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Set uploaded size" enabled="true">
+                <intProp name="ActionProcessor.action">1</intProp>
+                <intProp name="ActionProcessor.target">0</intProp>
+                <stringProp name="ActionProcessor.duration">0</stringProp>
+              </TestAction>
+              <hashTree>
+                <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                  <collectionProp name="UserParameters.names">
+                    <stringProp name="file_bytes">file_bytes</stringProp>
+                  </collectionProp>
+                  <collectionProp name="UserParameters.thread_values">
+                    <collectionProp name="user0">
+                      <stringProp name="file_bytes">${fixture_bytes}</stringProp>
+                    </collectionProp>
+                  </collectionProp>
+                  <boolProp name="UserParameters.per_iteration">false</boolProp>
+                </UserParameters>
+                <hashTree />
+              </hashTree>
+              <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use upload-file" enabled="true">
+                <collectionProp name="ModuleController.node_path">
+                  <stringProp name="0">Test Plan</stringProp>
+                  <stringProp name="1">AIMS volume testing</stringProp>
+                  <stringProp name="2">Library</stringProp>
+                  <stringProp name="3">HTTP requests</stringProp>
+                  <stringProp name="4">upload-file</stringProp>
+                </collectionProp>
+              </ModuleController>
+              <hashTree />
+              <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Retain uploaded id" enabled="true">
+                <intProp name="ActionProcessor.action">1</intProp>
+                <intProp name="ActionProcessor.target">0</intProp>
+                <stringProp name="ActionProcessor.duration">0</stringProp>
+              </TestAction>
+              <hashTree>
+                <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                  <collectionProp name="UserParameters.names">
+                    <stringProp name="fileIds">fileIds</stringProp>
+                    <stringProp name="separator">separator</stringProp>
+                    <stringProp name="publishFileId">publishFileId</stringProp>
+                    <stringProp name="previousFileId">previousFileId</stringProp>
+                  </collectionProp>
+                  <collectionProp name="UserParameters.thread_values">
+                    <collectionProp name="user0">
+                      <stringProp name="fileIds">${fileIds}${separator}${fileId}</stringProp>
+                      <stringProp name="separator">,</stringProp>
+                      <stringProp name="publishFileId">${__setProperty(volume.file.${__jm__Attachments__idx},${fileId})}</stringProp>
+                      <stringProp name="previousFileId">${fileId}</stringProp>
+                    </collectionProp>
+                  </collectionProp>
+                  <boolProp name="UserParameters.per_iteration">false</boolProp>
+                </UserParameters>
+                <hashTree />
+              </hashTree>
+            </hashTree>
+            <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use create-incident" enabled="true">
+              <collectionProp name="ModuleController.node_path">
+                <stringProp name="0">Test Plan</stringProp>
+                <stringProp name="1">AIMS volume testing</stringProp>
+                <stringProp name="2">Library</stringProp>
+                <stringProp name="3">HTTP requests</stringProp>
+                <stringProp name="4">create-incident</stringProp>
+              </collectionProp>
+            </ModuleController>
+            <hashTree />
+            <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Remember incident context" enabled="true">
+              <intProp name="ActionProcessor.action">1</intProp>
+              <intProp name="ActionProcessor.target">0</intProp>
+              <stringProp name="ActionProcessor.duration">0</stringProp>
+            </TestAction>
+            <hashTree>
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="rememberIncident">rememberIncident</stringProp>
+                  <stringProp name="rememberFiles">rememberFiles</stringProp>
+                  <stringProp name="countCreated">countCreated</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="rememberIncident">${__jexl3(vars.getObject('scenarioContext').put('incidentId'\, vars.get('incidentId')))}</stringProp>
+                    <stringProp name="rememberFiles">${__jexl3(vars.getObject('scenarioContext').put('fileIds'\, vars.get('fileIds')))}</stringProp>
+                    <stringProp name="countCreated">${__setProperty(volume.created_incidents,${__jexl3(${__property(volume.created_incidents,,0)} + 1)})}</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="incident.update" enabled="true" />
+          <hashTree>
+            <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="Prepare update parameters" enabled="true">
+              <boolProp name="displayJMeterVariables">false</boolProp>
+              <boolProp name="displayJMeterProperties">false</boolProp>
+              <boolProp name="displaySystemProperties">false</boolProp>
+            </DebugSampler>
+            <hashTree>
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read description_chars" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">description_chars</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.description_chars</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                <stringProp name="Sample.scope">variable</stringProp>
+                <stringProp name="Scope.variable">step_params</stringProp>
+              </JSONPostProcessor>
+              <hashTree />
+            </hashTree>
+            <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Change description" enabled="true">
+              <intProp name="ActionProcessor.action">1</intProp>
+              <intProp name="ActionProcessor.target">0</intProp>
+              <stringProp name="ActionProcessor.duration">0</stringProp>
+            </TestAction>
+            <hashTree>
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="expectedDescription">expectedDescription</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="expectedDescription">${__RandomString(${description_chars},abcdefghijklmnopqrstuvwxyz0123456789)}</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+            </hashTree>
+            <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use update-incident" enabled="true">
+              <collectionProp name="ModuleController.node_path">
+                <stringProp name="0">Test Plan</stringProp>
+                <stringProp name="1">AIMS volume testing</stringProp>
+                <stringProp name="2">Library</stringProp>
+                <stringProp name="3">HTTP requests</stringProp>
+                <stringProp name="4">update-incident</stringProp>
+              </collectionProp>
+            </ModuleController>
+            <hashTree />
+            <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Remember incident update" enabled="true">
+              <intProp name="ActionProcessor.action">1</intProp>
+              <intProp name="ActionProcessor.target">0</intProp>
+              <stringProp name="ActionProcessor.duration">0</stringProp>
+            </TestAction>
+            <hashTree>
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="incident_updates">incident_updates</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="incident_updates">${__jexl3(${incident_updates} + 1)}</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="incident.verify" enabled="true" />
+          <hashTree>
+            <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Verification phase" enabled="true">
+              <intProp name="ActionProcessor.action">1</intProp>
+              <intProp name="ActionProcessor.target">0</intProp>
+              <stringProp name="ActionProcessor.duration">0</stringProp>
+            </TestAction>
+            <hashTree>
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="phase">phase</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="phase">verify</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+            </hashTree>
+            <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use get-incident" enabled="true">
+              <collectionProp name="ModuleController.node_path">
+                <stringProp name="0">Test Plan</stringProp>
+                <stringProp name="1">AIMS volume testing</stringProp>
+                <stringProp name="2">Library</stringProp>
+                <stringProp name="3">HTTP requests</stringProp>
+                <stringProp name="4">get-incident</stringProp>
+              </collectionProp>
+            </ModuleController>
+            <hashTree />
+            <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use get-history" enabled="true">
+              <collectionProp name="ModuleController.node_path">
+                <stringProp name="0">Test Plan</stringProp>
+                <stringProp name="1">AIMS volume testing</stringProp>
+                <stringProp name="2">Library</stringProp>
+                <stringProp name="3">HTTP requests</stringProp>
+                <stringProp name="4">get-history</stringProp>
+              </collectionProp>
+            </ModuleController>
+            <hashTree />
+            <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use list-incidents" enabled="true">
+              <collectionProp name="ModuleController.node_path">
+                <stringProp name="0">Test Plan</stringProp>
+                <stringProp name="1">AIMS volume testing</stringProp>
+                <stringProp name="2">Library</stringProp>
+                <stringProp name="3">HTTP requests</stringProp>
+                <stringProp name="4">list-incidents</stringProp>
+              </collectionProp>
+            </ModuleController>
+            <hashTree />
+            <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="Downloads" enabled="true">
+              <boolProp name="LoopController.continue_forever">true</boolProp>
+              <stringProp name="LoopController.loops">${files_per_incident}</stringProp>
+            </LoopController>
+            <hashTree>
+              <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use download-file" enabled="true">
+                <collectionProp name="ModuleController.node_path">
+                  <stringProp name="0">Test Plan</stringProp>
+                  <stringProp name="1">AIMS volume testing</stringProp>
+                  <stringProp name="2">Library</stringProp>
+                  <stringProp name="3">HTTP requests</stringProp>
+                  <stringProp name="4">download-file</stringProp>
+                </collectionProp>
+              </ModuleController>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+        </hashTree>
+        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Measurements" enabled="true">
+          <stringProp name="TestPlan.comments">Only database and attachment-directory sizes are plotted. Filesystem capacity is a safety guard.</stringProp>
+        </GenericController>
+        <hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="metrics" enabled="true" />
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="${metricsLabel}" enabled="true">
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments" />
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${baseUrl}/actuator/prometheus</stringProp>
+              <stringProp name="HTTPSampler.method">GET</stringProp>
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+              <stringProp name="HTTPSampler.connect_timeout">${__P(volume.connect_timeout_ms)}</stringProp>
+              <stringProp name="HTTPSampler.response_timeout">${__P(volume.response_timeout_ms)}</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Request headers" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="Accept" elementType="Header">
+                    <stringProp name="Header.name">Accept</stringProp>
+                    <stringProp name="Header.value">*/*</stringProp>
+                  </elementProp>
+                  <elementProp name="Authorization" elementType="Header">
+                    <stringProp name="Header.name">Authorization</stringProp>
+                    <stringProp name="Header.value">Bearer ${__property(volume.metrics_token,,__MISSING__)}</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">200</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <RegexExtractor guiclass="RegexExtractorGui" testclass="RegexExtractor" testname="Read database_bytes" enabled="true">
+                <stringProp name="RegexExtractor.useHeaders">false</stringProp>
+                <stringProp name="RegexExtractor.refname">database_bytes</stringProp>
+                <stringProp name="RegexExtractor.regex">(?m)^aims_volume_database_bytes(?:\{[^}\r\n]*\})?\s+([0-9.eE+\-]+)\s*$</stringProp>
+                <stringProp name="RegexExtractor.template">$1$</stringProp>
+                <stringProp name="RegexExtractor.default">-1</stringProp>
+                <stringProp name="RegexExtractor.match_number">1</stringProp>
+              </RegexExtractor>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Valid database_bytes" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <intProp name="Assertion.test_type">1</intProp>
+                <stringProp name="Assertion.scope">variable</stringProp>
+                <stringProp name="Scope.variable">database_bytes</stringProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+\-]?[0-9]+)?$</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <RegexExtractor guiclass="RegexExtractorGui" testclass="RegexExtractor" testname="Read storage_bytes" enabled="true">
+                <stringProp name="RegexExtractor.useHeaders">false</stringProp>
+                <stringProp name="RegexExtractor.refname">storage_bytes</stringProp>
+                <stringProp name="RegexExtractor.regex">(?m)^aims_volume_storage_bytes(?:\{[^}\r\n]*\})?\s+([0-9.eE+\-]+)\s*$</stringProp>
+                <stringProp name="RegexExtractor.template">$1$</stringProp>
+                <stringProp name="RegexExtractor.default">-1</stringProp>
+                <stringProp name="RegexExtractor.match_number">1</stringProp>
+              </RegexExtractor>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Valid storage_bytes" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <intProp name="Assertion.test_type">1</intProp>
+                <stringProp name="Assertion.scope">variable</stringProp>
+                <stringProp name="Scope.variable">storage_bytes</stringProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+\-]?[0-9]+)?$</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <RegexExtractor guiclass="RegexExtractorGui" testclass="RegexExtractor" testname="Read disk_used_bytes" enabled="true">
+                <stringProp name="RegexExtractor.useHeaders">false</stringProp>
+                <stringProp name="RegexExtractor.refname">disk_used_bytes</stringProp>
+                <stringProp name="RegexExtractor.regex">(?m)^aims_volume_storage_disk_bytes\{(?=[^}\r\n]*\bstate="used"(?:,|\}))[^}\r\n]*\}\s+([0-9.eE+\-]+)\s*$</stringProp>
+                <stringProp name="RegexExtractor.template">$1$</stringProp>
+                <stringProp name="RegexExtractor.default">-1</stringProp>
+                <stringProp name="RegexExtractor.match_number">1</stringProp>
+              </RegexExtractor>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Valid disk_used_bytes" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <intProp name="Assertion.test_type">1</intProp>
+                <stringProp name="Assertion.scope">variable</stringProp>
+                <stringProp name="Scope.variable">disk_used_bytes</stringProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+\-]?[0-9]+)?$</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <RegexExtractor guiclass="RegexExtractorGui" testclass="RegexExtractor" testname="Read disk_available_bytes" enabled="true">
+                <stringProp name="RegexExtractor.useHeaders">false</stringProp>
+                <stringProp name="RegexExtractor.refname">disk_available_bytes</stringProp>
+                <stringProp name="RegexExtractor.regex">(?m)^aims_volume_storage_disk_bytes\{(?=[^}\r\n]*\bstate="available"(?:,|\}))[^}\r\n]*\}\s+([0-9.eE+\-]+)\s*$</stringProp>
+                <stringProp name="RegexExtractor.template">$1$</stringProp>
+                <stringProp name="RegexExtractor.default">-1</stringProp>
+                <stringProp name="RegexExtractor.match_number">1</stringProp>
+              </RegexExtractor>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Valid disk_available_bytes" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <intProp name="Assertion.test_type">1</intProp>
+                <stringProp name="Assertion.scope">variable</stringProp>
+                <stringProp name="Scope.variable">disk_available_bytes</stringProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+\-]?[0-9]+)?$</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Read number of created incidents" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="incident_count">incident_count</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="incident_count">${__property(volume.created_incidents,,0)}</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+            </hashTree>
+            <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="check-disk-limit" enabled="true">
+              <boolProp name="displayJMeterVariables">false</boolProp>
+              <boolProp name="displayJMeterProperties">false</boolProp>
+              <boolProp name="displaySystemProperties">false</boolProp>
+            </DebugSampler>
+            <hashTree>
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="disk_ok">disk_ok</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="disk_ok">${__jexl3((${disk_used_bytes} + ${disk_available_bytes}) &gt; 0 &amp;&amp; ${disk_used_bytes} * 100 &lt; (${disk_used_bytes} + ${disk_available_bytes}) * ${__P(volume.stop_disk_percent)})}</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Disk below configured limit" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <stringProp name="Assertion.scope">variable</stringProp>
+                <stringProp name="Scope.variable">disk_ok</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">true</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="baseline measurements" enabled="true" />
+          <hashTree>
+            <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Set measurement phase" enabled="true">
+              <intProp name="ActionProcessor.action">1</intProp>
+              <intProp name="ActionProcessor.target">0</intProp>
+              <stringProp name="ActionProcessor.duration">0</stringProp>
+            </TestAction>
+            <hashTree>
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="phase">phase</stringProp>
+                  <stringProp name="iteration">iteration</stringProp>
+                  <stringProp name="batch">batch</stringProp>
+                  <stringProp name="metricsLabel">metricsLabel</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="phase">baseline</stringProp>
+                    <stringProp name="iteration" />
+                    <stringProp name="batch">0</stringProp>
+                    <stringProp name="metricsLabel">metrics-baseline</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+            </hashTree>
+            <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use metrics" enabled="true">
+              <collectionProp name="ModuleController.node_path">
+                <stringProp name="0">Test Plan</stringProp>
+                <stringProp name="1">AIMS volume testing</stringProp>
+                <stringProp name="2">Library</stringProp>
+                <stringProp name="3">Measurements</stringProp>
+                <stringProp name="4">metrics</stringProp>
+              </collectionProp>
+            </ModuleController>
+            <hashTree />
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="batch measurements" enabled="true" />
+          <hashTree>
+            <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Set measurement phase" enabled="true">
+              <intProp name="ActionProcessor.action">1</intProp>
+              <intProp name="ActionProcessor.target">0</intProp>
+              <stringProp name="ActionProcessor.duration">0</stringProp>
+            </TestAction>
+            <hashTree>
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="phase">phase</stringProp>
+                  <stringProp name="iteration">iteration</stringProp>
+                  <stringProp name="batch">batch</stringProp>
+                  <stringProp name="metricsLabel">metricsLabel</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="phase">batch</stringProp>
+                    <stringProp name="iteration" />
+                    <stringProp name="batch">${__jexl3(${__jm__Batches__idx} + 1)}</stringProp>
+                    <stringProp name="metricsLabel">metrics-batch</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+            </hashTree>
+            <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use metrics" enabled="true">
+              <collectionProp name="ModuleController.node_path">
+                <stringProp name="0">Test Plan</stringProp>
+                <stringProp name="1">AIMS volume testing</stringProp>
+                <stringProp name="2">Library</stringProp>
+                <stringProp name="3">Measurements</stringProp>
+                <stringProp name="4">metrics</stringProp>
+              </collectionProp>
+            </ModuleController>
+            <hashTree />
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="final measurements" enabled="true" />
+          <hashTree>
+            <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Set measurement phase" enabled="true">
+              <intProp name="ActionProcessor.action">1</intProp>
+              <intProp name="ActionProcessor.target">0</intProp>
+              <stringProp name="ActionProcessor.duration">0</stringProp>
+            </TestAction>
+            <hashTree>
+              <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
+                <collectionProp name="UserParameters.names">
+                  <stringProp name="phase">phase</stringProp>
+                  <stringProp name="iteration">iteration</stringProp>
+                  <stringProp name="batch">batch</stringProp>
+                  <stringProp name="metricsLabel">metricsLabel</stringProp>
+                </collectionProp>
+                <collectionProp name="UserParameters.thread_values">
+                  <collectionProp name="user0">
+                    <stringProp name="phase">final</stringProp>
+                    <stringProp name="iteration" />
+                    <stringProp name="batch">${__property(volume.current_batch,,0)}</stringProp>
+                    <stringProp name="metricsLabel">metrics-final</stringProp>
+                  </collectionProp>
+                </collectionProp>
+                <boolProp name="UserParameters.per_iteration">false</boolProp>
+              </UserParameters>
+              <hashTree />
+            </hashTree>
+            <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use metrics" enabled="true">
+              <collectionProp name="ModuleController.node_path">
+                <stringProp name="0">Test Plan</stringProp>
+                <stringProp name="1">AIMS volume testing</stringProp>
+                <stringProp name="2">Library</stringProp>
+                <stringProp name="3">Measurements</stringProp>
+                <stringProp name="4">metrics</stringProp>
+              </collectionProp>
+            </ModuleController>
+            <hashTree />
+          </hashTree>
+        </hashTree>
+        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="HTTP requests" enabled="true">
+          <stringProp name="TestPlan.comments">Shared requests and response assertions.</stringProp>
+        </GenericController>
+        <hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="auth" enabled="true" />
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="auth" enabled="true">
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments">
+                  <elementProp name="" elementType="HTTPArgument">
+                    <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                    <stringProp name="Argument.value">${__P(volume.auth_body)}</stringProp>
+                    <stringProp name="Argument.metadata">=</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${baseUrl}/api/v1/auth/signin</stringProp>
+              <stringProp name="HTTPSampler.method">POST</stringProp>
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+              <stringProp name="HTTPSampler.connect_timeout">${__P(volume.connect_timeout_ms)}</stringProp>
+              <stringProp name="HTTPSampler.response_timeout">${__P(volume.response_timeout_ms)}</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Request headers" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="Accept" elementType="Header">
+                    <stringProp name="Header.name">Accept</stringProp>
+                    <stringProp name="Header.value">*/*</stringProp>
+                  </elementProp>
+                  <elementProp name="Content-Type" elementType="Header">
+                    <stringProp name="Header.name">Content-Type</stringProp>
+                    <stringProp name="Header.value">application/json</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">200</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extract accessToken" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">accessToken</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.accessToken</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                <boolProp name="JSONPostProcessor.compute_concat">false</boolProp>
+              </JSONPostProcessor>
+              <hashTree />
+              <JMESPathAssertion guiclass="JMESPathAssertionGui" testclass="JMESPathAssertion" testname="Token is present" enabled="true">
+                <stringProp name="JMES_PATH">type(accessToken) == 'string' &amp;&amp; length(accessToken) &gt; `0`</stringProp>
+                <stringProp name="EXPECTED_VALUE">true</stringProp>
+                <boolProp name="JSONVALIDATION">true</boolProp>
+                <boolProp name="ISREGEX">false</boolProp>
+                <boolProp name="EXPECT_NULL">false</boolProp>
+                <boolProp name="INVERT">false</boolProp>
+              </JMESPathAssertion>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="metrics-auth" enabled="true" />
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="metrics-auth" enabled="true">
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments">
+                  <elementProp name="" elementType="HTTPArgument">
+                    <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                    <stringProp name="Argument.value">${__P(volume.metrics_auth_body)}</stringProp>
+                    <stringProp name="Argument.metadata">=</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${baseUrl}/api/v1/auth/signin</stringProp>
+              <stringProp name="HTTPSampler.method">POST</stringProp>
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+              <stringProp name="HTTPSampler.connect_timeout">${__P(volume.connect_timeout_ms)}</stringProp>
+              <stringProp name="HTTPSampler.response_timeout">${__P(volume.response_timeout_ms)}</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Request headers" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="Accept" elementType="Header">
+                    <stringProp name="Header.name">Accept</stringProp>
+                    <stringProp name="Header.value">*/*</stringProp>
+                  </elementProp>
+                  <elementProp name="Content-Type" elementType="Header">
+                    <stringProp name="Header.name">Content-Type</stringProp>
+                    <stringProp name="Header.value">application/json</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">200</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extract accessToken" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">metricsToken</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.accessToken</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                <boolProp name="JSONPostProcessor.compute_concat">false</boolProp>
+              </JSONPostProcessor>
+              <hashTree />
+              <JMESPathAssertion guiclass="JMESPathAssertionGui" testclass="JMESPathAssertion" testname="Token is present" enabled="true">
+                <stringProp name="JMES_PATH">type(accessToken) == 'string' &amp;&amp; length(accessToken) &gt; `0`</stringProp>
+                <stringProp name="EXPECTED_VALUE">true</stringProp>
+                <boolProp name="JSONVALIDATION">true</boolProp>
+                <boolProp name="ISREGEX">false</boolProp>
+                <boolProp name="EXPECT_NULL">false</boolProp>
+                <boolProp name="INVERT">false</boolProp>
+              </JMESPathAssertion>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="upload-file" enabled="true" />
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="upload-file" enabled="true">
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments" />
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${baseUrl}/api/v1/files</stringProp>
+              <stringProp name="HTTPSampler.method">POST</stringProp>
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+              <stringProp name="HTTPSampler.connect_timeout">${__P(volume.connect_timeout_ms)}</stringProp>
+              <stringProp name="HTTPSampler.response_timeout">${__P(volume.response_timeout_ms)}</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">true</boolProp>
+              <elementProp name="HTTPsampler.Files" elementType="HTTPFileArgs">
+                <collectionProp name="HTTPFileArgs.files">
+                  <elementProp name="${fixture_path}" elementType="HTTPFileArg">
+                    <stringProp name="File.path">${fixture_path}</stringProp>
+                    <stringProp name="File.paramname">file</stringProp>
+                    <stringProp name="File.mimetype">${fixture_mime}</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </elementProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Request headers" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="Accept" elementType="Header">
+                    <stringProp name="Header.name">Accept</stringProp>
+                    <stringProp name="Header.value">*/*</stringProp>
+                  </elementProp>
+                  <elementProp name="Authorization" elementType="Header">
+                    <stringProp name="Header.name">Authorization</stringProp>
+                    <stringProp name="Header.value">Bearer ${__property(volume.session_token,,__MISSING__)}</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">200</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extract fileId" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">fileId</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.id</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                <boolProp name="JSONPostProcessor.compute_concat">false</boolProp>
+              </JSONPostProcessor>
+              <hashTree />
+              <JMESPathAssertion guiclass="JMESPathAssertionGui" testclass="JMESPathAssertion" testname="Uploaded file metadata" enabled="true">
+                <stringProp name="JMES_PATH">type(id) == 'number' &amp;&amp; id &gt; `0` &amp;&amp; floor(id) == id &amp;&amp; fileSize == `${file_bytes}` &amp;&amp; id &gt; `${previousFileId}`</stringProp>
+                <stringProp name="EXPECTED_VALUE">true</stringProp>
+                <boolProp name="JSONVALIDATION">true</boolProp>
+                <boolProp name="ISREGEX">false</boolProp>
+                <boolProp name="EXPECT_NULL">false</boolProp>
+                <boolProp name="INVERT">false</boolProp>
+              </JMESPathAssertion>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="create-incident" enabled="true" />
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="create-incident" enabled="true">
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments">
+                  <elementProp name="" elementType="HTTPArgument">
+                    <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                    <stringProp name="Argument.value">{"eventType":"${event_type}","location":"Volume ${runId}","detectedAt":"2026-01-15T12:00:00Z","description":"${expectedDescription}","attachmentFileIds":[${fileIds}]}</stringProp>
+                    <stringProp name="Argument.metadata">=</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${baseUrl}/api/v1/incidents</stringProp>
+              <stringProp name="HTTPSampler.method">POST</stringProp>
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+              <stringProp name="HTTPSampler.connect_timeout">${__P(volume.connect_timeout_ms)}</stringProp>
+              <stringProp name="HTTPSampler.response_timeout">${__P(volume.response_timeout_ms)}</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Request headers" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="Accept" elementType="Header">
+                    <stringProp name="Header.name">Accept</stringProp>
+                    <stringProp name="Header.value">*/*</stringProp>
+                  </elementProp>
+                  <elementProp name="Authorization" elementType="Header">
+                    <stringProp name="Header.name">Authorization</stringProp>
+                    <stringProp name="Header.value">Bearer ${__property(volume.session_token,,__MISSING__)}</stringProp>
+                  </elementProp>
+                  <elementProp name="Content-Type" elementType="Header">
+                    <stringProp name="Header.name">Content-Type</stringProp>
+                    <stringProp name="Header.value">application/json</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">200</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="Response time limit" enabled="true">
+                <stringProp name="DurationAssertion.duration">${__P(volume.create-incident.limit_ms)}</stringProp>
+              </DurationAssertion>
+              <hashTree />
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extract incidentId" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">incidentId</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.id</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues">__MISSING__</stringProp>
+                <boolProp name="JSONPostProcessor.compute_concat">false</boolProp>
+              </JSONPostProcessor>
+              <hashTree />
+              <JMESPathAssertion guiclass="JMESPathAssertionGui" testclass="JMESPathAssertion" testname="Created incident" enabled="true">
+                <stringProp name="JMES_PATH">type(id) == 'number' &amp;&amp; id &gt; `0` &amp;&amp; floor(id) == id &amp;&amp; status == 'DRAFT' &amp;&amp; description == '${expectedDescription}' &amp;&amp; attachmentFileIds == `[${fileIds}]` &amp;&amp; length(attachmentFileIds) == `${files_per_incident}`</stringProp>
+                <stringProp name="EXPECTED_VALUE">true</stringProp>
+                <boolProp name="JSONVALIDATION">true</boolProp>
+                <boolProp name="ISREGEX">false</boolProp>
+                <boolProp name="EXPECT_NULL">false</boolProp>
+                <boolProp name="INVERT">false</boolProp>
+              </JMESPathAssertion>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="update-incident" enabled="true" />
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="update-incident" enabled="true">
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments">
+                  <elementProp name="" elementType="HTTPArgument">
+                    <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                    <stringProp name="Argument.value">{"eventType":"${event_type}","location":"Volume ${runId}","detectedAt":"2026-01-15T12:00:00Z","description":"${expectedDescription}","additionalAttachmentFileIds":[]}</stringProp>
+                    <stringProp name="Argument.metadata">=</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${baseUrl}/api/v1/incidents/${incidentId}</stringProp>
+              <stringProp name="HTTPSampler.method">PUT</stringProp>
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+              <stringProp name="HTTPSampler.connect_timeout">${__P(volume.connect_timeout_ms)}</stringProp>
+              <stringProp name="HTTPSampler.response_timeout">${__P(volume.response_timeout_ms)}</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Request headers" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="Accept" elementType="Header">
+                    <stringProp name="Header.name">Accept</stringProp>
+                    <stringProp name="Header.value">*/*</stringProp>
+                  </elementProp>
+                  <elementProp name="Authorization" elementType="Header">
+                    <stringProp name="Header.name">Authorization</stringProp>
+                    <stringProp name="Header.value">Bearer ${__property(volume.session_token,,__MISSING__)}</stringProp>
+                  </elementProp>
+                  <elementProp name="Content-Type" elementType="Header">
+                    <stringProp name="Header.name">Content-Type</stringProp>
+                    <stringProp name="Header.value">application/json</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">200</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="Response time limit" enabled="true">
+                <stringProp name="DurationAssertion.duration">${__P(volume.update-incident.limit_ms)}</stringProp>
+              </DurationAssertion>
+              <hashTree />
+              <JMESPathAssertion guiclass="JMESPathAssertionGui" testclass="JMESPathAssertion" testname="Changed incident" enabled="true">
+                <stringProp name="JMES_PATH">id == `${incidentId}` &amp;&amp; status == 'DRAFT' &amp;&amp; description == '${expectedDescription}' &amp;&amp; attachmentFileIds == `[${fileIds}]` &amp;&amp; length(attachmentFileIds) == `${files_per_incident}`</stringProp>
+                <stringProp name="EXPECTED_VALUE">true</stringProp>
+                <boolProp name="JSONVALIDATION">true</boolProp>
+                <boolProp name="ISREGEX">false</boolProp>
+                <boolProp name="EXPECT_NULL">false</boolProp>
+                <boolProp name="INVERT">false</boolProp>
+              </JMESPathAssertion>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="get-incident" enabled="true" />
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="get-incident" enabled="true">
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments" />
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${baseUrl}/api/v1/incidents/${incidentId}</stringProp>
+              <stringProp name="HTTPSampler.method">GET</stringProp>
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+              <stringProp name="HTTPSampler.connect_timeout">${__P(volume.connect_timeout_ms)}</stringProp>
+              <stringProp name="HTTPSampler.response_timeout">${__P(volume.response_timeout_ms)}</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Request headers" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="Accept" elementType="Header">
+                    <stringProp name="Header.name">Accept</stringProp>
+                    <stringProp name="Header.value">*/*</stringProp>
+                  </elementProp>
+                  <elementProp name="Authorization" elementType="Header">
+                    <stringProp name="Header.name">Authorization</stringProp>
+                    <stringProp name="Header.value">Bearer ${__property(volume.session_token,,__MISSING__)}</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">200</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="Response time limit" enabled="true">
+                <stringProp name="DurationAssertion.duration">${__P(volume.get-incident.limit_ms)}</stringProp>
+              </DurationAssertion>
+              <hashTree />
+              <JMESPathAssertion guiclass="JMESPathAssertionGui" testclass="JMESPathAssertion" testname="Persisted incident" enabled="true">
+                <stringProp name="JMES_PATH">id == `${incidentId}` &amp;&amp; status == 'DRAFT' &amp;&amp; description == '${expectedDescription}' &amp;&amp; attachmentFileIds == `[${fileIds}]` &amp;&amp; length(attachmentFileIds) == `${files_per_incident}`</stringProp>
+                <stringProp name="EXPECTED_VALUE">true</stringProp>
+                <boolProp name="JSONVALIDATION">true</boolProp>
+                <boolProp name="ISREGEX">false</boolProp>
+                <boolProp name="EXPECT_NULL">false</boolProp>
+                <boolProp name="INVERT">false</boolProp>
+              </JMESPathAssertion>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="get-history" enabled="true" />
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="get-history" enabled="true">
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments" />
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${baseUrl}/api/v1/incidents/${incidentId}/history?page=${incident_updates}&amp;size=1</stringProp>
+              <stringProp name="HTTPSampler.method">GET</stringProp>
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+              <stringProp name="HTTPSampler.connect_timeout">${__P(volume.connect_timeout_ms)}</stringProp>
+              <stringProp name="HTTPSampler.response_timeout">${__P(volume.response_timeout_ms)}</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Request headers" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="Accept" elementType="Header">
+                    <stringProp name="Header.name">Accept</stringProp>
+                    <stringProp name="Header.value">*/*</stringProp>
+                  </elementProp>
+                  <elementProp name="Authorization" elementType="Header">
+                    <stringProp name="Header.name">Authorization</stringProp>
+                    <stringProp name="Header.value">Bearer ${__property(volume.session_token,,__MISSING__)}</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">200</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <JMESPathAssertion guiclass="JMESPathAssertionGui" testclass="JMESPathAssertion" testname="Persisted history" enabled="true">
+                <stringProp name="JMES_PATH">totalElements == `${__jexl3(${incident_updates} + 1)}` &amp;&amp; length(items) == `1` &amp;&amp; items[0].snapshot.description == '${expectedDescription}' &amp;&amp; items[0].snapshot.attachmentFileIds == `[${fileIds}]`</stringProp>
+                <stringProp name="EXPECTED_VALUE">true</stringProp>
+                <boolProp name="JSONVALIDATION">true</boolProp>
+                <boolProp name="ISREGEX">false</boolProp>
+                <boolProp name="EXPECT_NULL">false</boolProp>
+                <boolProp name="INVERT">false</boolProp>
+              </JMESPathAssertion>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="list-incidents" enabled="true" />
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="list-incidents" enabled="true">
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments" />
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${baseUrl}/api/v1/incidents?page=0&amp;size=20</stringProp>
+              <stringProp name="HTTPSampler.method">GET</stringProp>
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+              <stringProp name="HTTPSampler.connect_timeout">${__P(volume.connect_timeout_ms)}</stringProp>
+              <stringProp name="HTTPSampler.response_timeout">${__P(volume.response_timeout_ms)}</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Request headers" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="Accept" elementType="Header">
+                    <stringProp name="Header.name">Accept</stringProp>
+                    <stringProp name="Header.value">*/*</stringProp>
+                  </elementProp>
+                  <elementProp name="Authorization" elementType="Header">
+                    <stringProp name="Header.name">Authorization</stringProp>
+                    <stringProp name="Header.value">Bearer ${__property(volume.session_token,,__MISSING__)}</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">200</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <JMESPathAssertion guiclass="JMESPathAssertionGui" testclass="JMESPathAssertion" testname="Created incident in list" enabled="true">
+                <stringProp name="JMES_PATH">length(items[?id == `${incidentId}` &amp;&amp; status == 'DRAFT']) == `1`</stringProp>
+                <stringProp name="EXPECTED_VALUE">true</stringProp>
+                <boolProp name="JSONVALIDATION">true</boolProp>
+                <boolProp name="ISREGEX">false</boolProp>
+                <boolProp name="EXPECT_NULL">false</boolProp>
+                <boolProp name="INVERT">false</boolProp>
+              </JMESPathAssertion>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="download-file" enabled="true" />
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="download-file" enabled="true">
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments" />
+              </elementProp>
+              <stringProp name="HTTPSampler.path">${baseUrl}/api/v1/files/${__property(volume.file.${__jm__Downloads__idx})}</stringProp>
+              <stringProp name="HTTPSampler.method">GET</stringProp>
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+              <stringProp name="HTTPSampler.connect_timeout">${__P(volume.connect_timeout_ms)}</stringProp>
+              <stringProp name="HTTPSampler.response_timeout">${__P(volume.response_timeout_ms)}</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Request headers" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="Accept" elementType="Header">
+                    <stringProp name="Header.name">Accept</stringProp>
+                    <stringProp name="Header.value">*/*</stringProp>
+                  </elementProp>
+                  <elementProp name="Authorization" elementType="Header">
+                    <stringProp name="Header.name">Authorization</stringProp>
+                    <stringProp name="Header.value">Bearer ${__property(volume.session_token,,__MISSING__)}</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="HTTP 200" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">200</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+        </hashTree>
+        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="Validation" enabled="true">
+          <stringProp name="TestPlan.comments">Shared contracts for scenario steps.</stringProp>
+        </GenericController>
+        <hashTree>
+          <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="step.validate" enabled="true" />
+          <hashTree>
+            <DebugSampler guiclass="TestBeanGUI" testclass="DebugSampler" testname="Validate step definition" enabled="true">
+              <boolProp name="displayJMeterVariables">false</boolProp>
+              <boolProp name="displayJMeterProperties">false</boolProp>
+              <boolProp name="displaySystemProperties">false</boolProp>
+            </DebugSampler>
+            <hashTree>
+              <JMESPathExtractor guiclass="JMESPathExtractorGui" testclass="JMESPathExtractor" testname="Evaluate valid_json" enabled="true">
+                <stringProp name="JMESExtractor.referenceName">valid_json</stringProp>
+                <stringProp name="JMESExtractor.jmesPathExpr">contains(['incident.create', 'incident.update', 'incident.verify'], action) &amp;&amp; (!contains(keys(@), 'repeat') || (type(repeat) == 'number' &amp;&amp; repeat &gt;= `1` &amp;&amp; repeat &lt;= `10000` &amp;&amp; floor(repeat) == repeat)) &amp;&amp; (action != 'incident.create' || ((repeat == `null` || repeat == `1`) &amp;&amp; type(params.description_chars) == 'number' &amp;&amp; params.description_chars &gt;= `1` &amp;&amp; params.description_chars &lt;= `1000000` &amp;&amp; floor(params.description_chars) == params.description_chars &amp;&amp; contains(['UNIDENTIFIED_SIGHTING', 'CONTACT_SUSPECT', 'ILLEGAL_UFO_LANDING', 'MEMORY_ANOMALY', 'ALIEN_ARTIFACT', 'ALIEN_CAPTURE', 'ATTACK_ON_PEOPLE', 'PROPERTY_DAMAGE', 'BIOLOGICAL_CONTAMINATION', 'CRITICAL_INFRASTRUCTURE_DISRUPTION'], params.event_type) &amp;&amp; type(params.attachments) == 'array' &amp;&amp; length(params.attachments) &gt;= `1` &amp;&amp; length(params.attachments) &lt;= `10` &amp;&amp; length(params.attachments[?type(path) != 'string' || (mime != 'image/jpeg' &amp;&amp; mime != 'image/png')]) == `0`)) &amp;&amp; (action != 'incident.update' || (type(params.description_chars) == 'number' &amp;&amp; params.description_chars &gt;= `1` &amp;&amp; params.description_chars &lt;= `1000000` &amp;&amp; floor(params.description_chars) == params.description_chars)) &amp;&amp; (action != 'incident.verify' || repeat == `null` || repeat == `1`)</stringProp>
+                <stringProp name="JMESExtractor.matchNumber">1</stringProp>
+                <stringProp name="JMESExtractor.defaultValue">false</stringProp>
+                <stringProp name="Sample.scope">variable</stringProp>
+                <stringProp name="Scope.variable">validation_step_json</stringProp>
+              </JMESPathExtractor>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Validate step definition contract" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <stringProp name="Assertion.scope">variable</stringProp>
+                <stringProp name="Scope.variable">valid_json</stringProp>
+                <intProp name="Assertion.test_type">8</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">true</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read contract_repeat" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">contract_repeat</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.repeat</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues">1</stringProp>
+                <stringProp name="Sample.scope">variable</stringProp>
+                <stringProp name="Scope.variable">validation_step_json</stringProp>
+              </JSONPostProcessor>
+              <hashTree />
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Read contract_description_chars" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">contract_description_chars</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.params.description_chars</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues">1</stringProp>
+                <stringProp name="Sample.scope">variable</stringProp>
+                <stringProp name="Scope.variable">validation_step_json</stringProp>
+              </JSONPostProcessor>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Integer repeat" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <stringProp name="Assertion.scope">variable</stringProp>
+                <stringProp name="Scope.variable">contract_repeat</stringProp>
+                <intProp name="Assertion.test_type">1</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">^[1-9][0-9]*$</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Integer description length" enabled="true">
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <stringProp name="Assertion.scope">variable</stringProp>
+                <stringProp name="Scope.variable">contract_description_chars</stringProp>
+                <intProp name="Assertion.test_type">1</intProp>
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="expected">^[1-9][0-9]*$</stringProp>
+                </collectionProp>
+              </ResponseAssertion>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+        </hashTree>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

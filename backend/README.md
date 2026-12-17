@@ -164,6 +164,10 @@ allure open target/custom-tests/security-test/report
 
 [Постепенный рост нагрузки до отказов и отчёты JMeter/Allure](src/test/stress/README.md).
 
+## Объемное тестирование
+
+[Накопление инцидентов, замеры БД и диска, отчёты о расходе и вместимости](src/test/volume/README.md).
+
 ## Статический анализ Semgrep
 
 [Установка, запуск и формирование отчётов](src/test/semgrep/README.md).

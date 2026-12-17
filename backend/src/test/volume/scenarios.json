@@ -1,0 +1,189 @@
+{
+  "scenarios": [
+    {
+      "type": "minimal",
+      "steps": [
+        {
+          "action": "incident.create",
+          "params": {
+            "event_type": "UNIDENTIFIED_SIGHTING",
+            "description_chars": 256,
+            "attachments": [
+              {
+                "path": "fixtures/small.jpg",
+                "mime": "image/jpeg"
+              }
+            ]
+          }
+        },
+        {
+          "action": "incident.verify"
+        }
+      ]
+    },
+    {
+      "type": "light",
+      "steps": [
+        {
+          "action": "incident.create",
+          "params": {
+            "event_type": "UNIDENTIFIED_SIGHTING",
+            "description_chars": 1024,
+            "attachments": [
+              {
+                "path": "fixtures/medium.jpg",
+                "mime": "image/jpeg"
+              }
+            ]
+          }
+        },
+        {
+          "action": "incident.update",
+          "repeat": 2,
+          "params": {
+            "description_chars": 1024
+          }
+        },
+        {
+          "action": "incident.verify"
+        }
+      ]
+    },
+    {
+      "type": "medium",
+      "steps": [
+        {
+          "action": "incident.create",
+          "params": {
+            "event_type": "UNIDENTIFIED_SIGHTING",
+            "description_chars": 4096,
+            "attachments": [
+              {
+                "path": "fixtures/observation.png",
+                "mime": "image/png"
+              },
+              {
+                "path": "fixtures/medium.jpg",
+                "mime": "image/jpeg"
+              }
+            ]
+          }
+        },
+        {
+          "action": "incident.update",
+          "repeat": 5,
+          "params": {
+            "description_chars": 4096
+          }
+        },
+        {
+          "action": "incident.verify"
+        }
+      ]
+    },
+    {
+      "type": "heavy",
+      "steps": [
+        {
+          "action": "incident.create",
+          "params": {
+            "event_type": "UNIDENTIFIED_SIGHTING",
+            "description_chars": 16384,
+            "attachments": [
+              {
+                "path": "fixtures/large.jpg",
+                "mime": "image/jpeg"
+              },
+              {
+                "path": "fixtures/large.png",
+                "mime": "image/png"
+              },
+              {
+                "path": "fixtures/observation.png",
+                "mime": "image/png"
+              },
+              {
+                "path": "fixtures/medium.jpg",
+                "mime": "image/jpeg"
+              }
+            ]
+          }
+        },
+        {
+          "action": "incident.update",
+          "repeat": 10,
+          "params": {
+            "description_chars": 16384
+          }
+        },
+        {
+          "action": "incident.verify"
+        }
+      ]
+    },
+    {
+      "type": "full",
+      "steps": [
+        {
+          "action": "incident.create",
+          "params": {
+            "event_type": "UNIDENTIFIED_SIGHTING",
+            "description_chars": 65536,
+            "attachments": [
+              {
+                "path": "fixtures/large.jpg",
+                "mime": "image/jpeg"
+              },
+              {
+                "path": "fixtures/large.png",
+                "mime": "image/png"
+              },
+              {
+                "path": "fixtures/large.jpg",
+                "mime": "image/jpeg"
+              },
+              {
+                "path": "fixtures/large.png",
+                "mime": "image/png"
+              },
+              {
+                "path": "fixtures/large.jpg",
+                "mime": "image/jpeg"
+              },
+              {
+                "path": "fixtures/large.png",
+                "mime": "image/png"
+              },
+              {
+                "path": "fixtures/large.jpg",
+                "mime": "image/jpeg"
+              },
+              {
+                "path": "fixtures/large.png",
+                "mime": "image/png"
+              },
+              {
+                "path": "fixtures/large.jpg",
+                "mime": "image/jpeg"
+              },
+              {
+                "path": "fixtures/large.png",
+                "mime": "image/png"
+              }
+            ]
+          }
+        },
+        {
+          "action": "incident.update",
+          "repeat": 20,
+          "params": {
+            "description_chars": 65536
+          }
+        },
+        {
+          "action": "incident.verify"
+        }
+      ]
+    }
+  ]
+}

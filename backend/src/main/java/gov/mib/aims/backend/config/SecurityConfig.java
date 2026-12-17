@@ -4,13 +4,18 @@ import gov.mib.aims.backend.exception.BaseException;
 import gov.mib.aims.backend.services.ObjectMapperWrapper;
 import gov.mib.aims.backend.exception.Errors;
 import gov.mib.aims.backend.generated.model.ErrorObject;
+import gov.mib.aims.backend.model.Role;
 import gov.mib.aims.backend.security.IntegrationApiKeyFilter;
 import gov.mib.aims.backend.security.IntegrationAuthentication;
 import gov.mib.aims.backend.security.JwtAuthenticationFilter;
+import gov.mib.aims.backend.security.UserInfo;
+import gov.mib.aims.backend.services.auth.CurrentUserService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -63,6 +68,7 @@ public class SecurityConfig {
      *
      * @param http HTTP security
      * @param jwtAuthenticationFilter фильтр JWT
+     * @param currentUserService проверка роли текущего пользователя
      * @param authenticationEntryPoint обработчик 401
      * @param accessDeniedHandler обработчик 403
      * @return цепочка фильтров
@@ -73,6 +79,7 @@ public class SecurityConfig {
             HttpSecurity http,
             IntegrationApiKeyFilter integrationApiKeyFilter,
             JwtAuthenticationFilter jwtAuthenticationFilter,
+            CurrentUserService currentUserService,
             AuthenticationEntryPoint authenticationEntryPoint,
             AccessDeniedHandler accessDeniedHandler
     ) throws Exception {
@@ -85,7 +92,9 @@ public class SecurityConfig {
                         .requestMatchers("/public/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/signin").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
-                        .requestMatchers("/actuator/prometheus", "/actuator/prometheus/**").denyAll()
+                        .requestMatchers("/actuator/prometheus", "/actuator/prometheus/**")
+                        .access((authentication, context) -> new AuthorizationDecision(
+                                isAdmin(authentication.get(), currentUserService)))
                         .requestMatchers("/actuator/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
                         .requestMatchers("/api/v1/files", "/api/v1/files/**").authenticated()
@@ -115,6 +124,11 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    private static boolean isAdmin(Authentication authentication, CurrentUserService currentUserService) {
+        return authentication.getPrincipal() instanceof UserInfo
+                && currentUserService.hasAnyRole(Role.ADMIN);
     }
 
     private static void writeErrorObject(
