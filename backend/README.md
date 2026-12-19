@@ -93,8 +93,16 @@ JDK 17, Allure CLI 2.46.2 (`allure` в `PATH`). Для тестов БД — Doc
 ## Функциональные тесты
 
 ```bash
+# Подготовка окружения для PDF
+python3 -m venv target/summary-venv
+source target/summary-venv/bin/activate
+python -m pip install -r src/test/scripts/summary/requirements.txt
+
 # Запуск и формирование отчета
 ./src/test/functional/run.sh
+
+# Пересборка PDF из сохранённых Allure и JaCoCo
+python -B src/test/functional/generate_summary.py target/custom-tests/functional-test
 
 # Запуск через Maven
 ./mvnw -Pfunctional-tests test

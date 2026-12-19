@@ -4,6 +4,7 @@ import argparse
 import base64
 import json
 import re
+from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -36,6 +37,19 @@ def read_allure(path):
 
 def format_seconds(milliseconds):
     return f"{milliseconds / 1000:.2f} с".replace(".", ",")
+
+
+def feature_results(cases):
+    features = defaultdict(Counter)
+    for case in cases:
+        labels = {item["name"]: item["value"] for item in case["labels"]}
+        features[labels.get("feature", "Прочие")][case["status"]] += 1
+    return {
+        "type": "table",
+        "title": "Результаты по функциональностям",
+        "columns": ["Функциональность", "Всего сценариев", "Пройдено"],
+        "rows": [[name, sum(statuses.values()), statuses["passed"]] for name, statuses in sorted(features.items())],
+    }
 
 
 def generate(widgets, env, summary, output):

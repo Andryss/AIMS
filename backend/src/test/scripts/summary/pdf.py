@@ -79,11 +79,11 @@ def progress(block):
     value, total = block["value"], block["total"]
     if total <= 0 or not 0 <= value <= total:
         raise ValueError(f"Недопустимое отношение: {value}/{total}")
-    percent = f"{100 * value / total:.1f}".removesuffix(".0").replace(".", ",")
+    percent = f"{100 * value / total:.2f}".rstrip("0").rstrip(".").replace(".", ",")
     amount = f"{value} из {total} {block.get('unit', '')}".rstrip()
     header = Table([[paragraph(block["title"], 14, bold=True),
                      paragraph(f"{amount}     /     {percent} %", 14, TEAL, True, alignment=2)]],
-                   colWidths=[WIDTH * 0.6, WIDTH * 0.4], style=[
+                   colWidths=[WIDTH * 0.55, WIDTH * 0.45], style=[
                        ("LEFTPADDING", (0, 0), (-1, -1), 0),
                        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
                    ])
@@ -94,13 +94,14 @@ def chart(block):
     if block["chart"] != "bar":
         raise ValueError(f"Неизвестный вид диаграммы: {block['chart']}")
     values = block["data"]
-    maximum = max(values.values())
+    maximum = block.get("maximum", max(values.values()))
     rows = []
     for label, value in values.items():
-        if value < 0:
-            raise ValueError("Для столбчатой диаграммы нужны неотрицательные значения")
+        if not 0 <= value <= maximum:
+            raise ValueError(f"Значение вне шкалы диаграммы: {value}")
         scale = bar(value, maximum, WIDTH * 0.55)
-        amount = paragraph(f"{value}{block.get('unit', '')}", 11, TEAL, True, alignment=2)
+        number = str(value).removesuffix(".0").replace(".", ",")
+        amount = paragraph(number + block.get("unit", ""), 11, TEAL, True, alignment=2)
         rows.append([paragraph(label), scale, amount])
     return Table(rows, colWidths=[WIDTH * fraction for fraction in (0.28, 0.55, 0.17)], style=[
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),

@@ -7,6 +7,7 @@ phase=${3:?Укажите фазу Maven}
 shift 3
 backend_dir=$(cd "$(dirname "$0")/../../.." && pwd)
 output="$backend_dir/target/custom-tests/$output_name"
+summary_script="$backend_dir/src/test/${output_name%-test}/generate_summary.py"
 
 if [[ -z "${JAVA_HOME:-}" && -x /usr/libexec/java_home ]]; then
     JAVA_HOME=$(/usr/libexec/java_home -v 17)
@@ -18,14 +19,20 @@ mkdir -p "$output/logs"
 mkdir "$output/.run.lock"
 trap 'task_exit=$?; rmdir "$output/.run.lock"; exit "$task_exit"' EXIT
 
-rm -rf "$output/results" "$output/report"
+generate_reports() {
+    bash "$backend_dir/src/test/scripts/report.sh" "$output" || return $?
+    if [[ -f "$summary_script" ]]; then
+        python3 -B "$summary_script" "$output"
+    fi
+}
+
+rm -rf "$output/results" "$output/report" "$output/summary"
 revision=$(git rev-parse HEAD)
 set +e
 ./mvnw -B -P"$profile" -Daims.test.revision="$revision" "$@" "$phase" \
     2>&1 | tee "$output/logs/maven.log"
 test_exit=("${PIPESTATUS[@]}")
-bash "$backend_dir/src/test/scripts/report.sh" "$output" \
-    2>&1 | tee "$output/logs/report.log"
+generate_reports 2>&1 | tee "$output/logs/report.log"
 report_exit=("${PIPESTATUS[@]}")
 set -e
 

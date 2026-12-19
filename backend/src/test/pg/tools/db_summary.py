@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from summary.generate import generate, read_allure
+from summary.generate import feature_results, generate, read_allure
 
 
 OPERATIONS = {
@@ -19,12 +19,9 @@ OPERATIONS = {
 
 
 def build_summary(cases, environment, table_count):
-    features = defaultdict(Counter)
     by_table = defaultdict(Counter)
     operations = Counter()
     for case in cases:
-        labels = {item["name"]: item["value"] for item in case["labels"]}
-        features[labels.get("feature", "Прочие")][case["status"]] += 1
         if case["status"] not in ("passed", "failed"):
             continue
         params = {item["name"]: item["value"] for item in case["parameters"]}
@@ -48,12 +45,7 @@ def build_summary(cases, environment, table_count):
             "type": "metrics", "title": "Покрытие",
             "items": [{"title": "Проверено таблиц", "value": len(by_table)}],
         })
-    sections.append({
-        "type": "table",
-        "title": "Результаты по функциональностям",
-        "columns": ["Функциональность", "Всего сценариев", "Пройдено"],
-        "rows": [[name, sum(statuses.values()), statuses["passed"]] for name, statuses in sorted(features.items())],
-    })
+    sections.append(feature_results(cases))
     if operations:
         sections.append({
             "type": "chart", "chart": "bar", "title": "Выполненные типы проверок",
