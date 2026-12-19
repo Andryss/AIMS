@@ -12,7 +12,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table
+from reportlab.platypus import Flowable, Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table
 
 
 NAVY = HexColor("#142D46")
@@ -265,6 +265,59 @@ def table(block):
     ])
 
 
+class AngledLabel(Flowable):
+    def __init__(self, text):
+        super().__init__()
+        self.text = text
+        self.height = pdfmetrics.stringWidth(text, "Bold", 9.4) * 0.87 + 12
+
+    def draw(self):
+        self.canv.setFillColor(NAVY)
+        self.canv.setFont("Bold", 9.4)
+        self.canv.translate(-2, 6)
+        self.canv.rotate(-60)
+        self.canv.drawRightString(0, 0, self.text)
+
+
+def matrix(block):
+    colors = {
+        "allow": ("#D7F1E9", "#046650"), "denied": ("#E9EEF4", "#42566A"),
+        "login": ("#FCEDD2", "#815309"), "other": ("#E4EDFC", "#294A83"),
+        "missing": ("#F3F5F7", "#52657B"), "mismatch": ("#FDE0DD", "#A1201A"),
+    }
+    first, *labels = block["columns"]
+    rows = [[paragraph(first, 10, SLATE, True), *[AngledLabel(label) for label in labels]]]
+    style = [
+        ("VALIGN", (0, 0), (-1, 0), "BOTTOM"), ("VALIGN", (0, 1), (-1, -1), "MIDDLE"),
+        ("ALIGN", (1, 0), (-1, -1), "CENTER"), ("FONTNAME", (1, 1), (-1, -1), "Bold"),
+        ("LEFTPADDING", (1, 0), (-1, -1), 0), ("RIGHTPADDING", (1, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 1), (-1, -1), 6), ("BOTTOMPADDING", (0, 1), (-1, -1), 6),
+        ("BACKGROUND", (0, 1), (0, -1), HexColor("#F6F9FB")),
+        ("INNERGRID", (0, 1), (-1, -1), 1.2, white), ("LINEABOVE", (0, 1), (-1, 1), 0.7, LIGHT),
+    ]
+    for i, (name, *cells) in enumerate(block["rows"], 1):
+        rows.append([paragraph(name, 10), *[value for value, _ in cells]])
+        for j, (_, tone) in enumerate(cells, 1):
+            bg, fg = colors[tone]
+            style.extend([("BACKGROUND", (j, i), (j, i), HexColor(bg)),
+                          ("TEXTCOLOR", (j, i), (j, i), HexColor(fg))])
+    widths = [174] + [(WIDTH - 174) / len(labels)] * len(labels)
+    result = [Table(rows, colWidths=widths, repeatRows=1, style=style)]
+    legend = block["legend"]
+    for start in range(0, len(legend), 3):
+        items = []
+        widths = []
+        style = [("VALIGN", (0, 0), (-1, -1), "MIDDLE")]
+        for code, tone, text in legend[start:start + 3]:
+            bg, fg = colors[tone]
+            col = len(items)
+            items.extend([paragraph(code, 9.5, HexColor(fg), True, alignment=1), paragraph(text, 10, SLATE)])
+            widths.extend([32, pdfmetrics.stringWidth(text, "Body", 10) + 22])
+            style.append(("BACKGROUND", (col, 0), (col, 0), HexColor(bg)))
+        result.extend([Spacer(1, 9), Table([items], colWidths=widths, style=style)])
+    return result
+
+
 def section(block, base):
     kind = block["type"]
     if kind == "progress":
@@ -278,6 +331,8 @@ def section(block, base):
             result.append(metrics(items[start:start + 5]))
     elif kind == "table":
         result.append(table(block))
+    elif kind == "matrix":
+        result.extend(matrix(block))
     elif kind == "chart":
         result.append(chart(block))
     elif kind == "chart_row":
@@ -312,7 +367,8 @@ def render(output, title, metadata, sections, base):
     doc = SimpleDocTemplate(stream, pagesize=A4, title=title, author="AIMS",
                             leftMargin=MARGIN - 6, rightMargin=MARGIN - 6,
                             topMargin=62, bottomMargin=52)
-    story = [paragraph(title, 25, bold=True), Spacer(1, 5),
+    heading = title.replace(" (", "\n(", 1) if pdfmetrics.stringWidth(title, "Bold", 25) > WIDTH else title
+    story = [paragraph(heading, 25, bold=True), Spacer(1, 5),
              paragraph("     /     ".join(metadata), 10, SLATE)]
     for block in sections:
         story.append(Spacer(1, 17 if block.get("title") or block["type"] == "metrics" else 7))

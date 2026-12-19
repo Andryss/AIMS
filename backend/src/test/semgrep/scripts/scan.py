@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from reporting import write_json, write_report
@@ -113,12 +114,17 @@ def main():
     backend = Path(__file__).resolve().parents[4]
     os.chdir(backend.parent)
     output = backend / "target/custom-tests/semgrep-test"
-    for name in ["artifacts", "results", "report"]:
+    for name in ["artifacts", "results", "report", "summary"]:
         directory = output / name
         if directory.exists():
             shutil.rmtree(directory)
     artifacts = output / "artifacts"
     artifacts.mkdir(parents=True)
+    version = ET.parse(backend / "pom.xml").getroot().findtext("{*}version")
+    environment = [f"Application.version={version}"]
+    revision = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True)
+    if revision.returncode == 0:
+        environment.append(f"Git.commit={revision.stdout.strip()}")
     started = int(time.time() * 1000)
     rules, exit_code, error = [], 2, ""
     try:
@@ -128,7 +134,11 @@ def main():
         error = f"{type(exception).__name__}: {exception}"
     stopped = int(time.time() * 1000)
     exit_code = write_report(output, rules, exit_code, error, started, stopped)
+    (output / "results/environment.properties").write_text("\n".join(environment) + "\n", encoding="utf-8")
     report_exit = subprocess.call(["bash", str(backend / "src/test/scripts/report.sh"), str(output)])
+    if report_exit == 0:
+        report_exit = subprocess.call([sys.executable, "-B", str(backend / "src/test/semgrep/generate_summary.py"),
+                                       str(output)])
     return exit_code or report_exit
 
 

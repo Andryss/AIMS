@@ -154,19 +154,28 @@ python3 -B src/test/e2e-interface/generate_summary.py target/custom-tests/e2e-in
 allure open target/custom-tests/e2e-interface-test/report
 ```
 
-## Безопасность и права доступа
+## Тестирование безопасности (доступ к API)
 
 ```bash
-# Запуск тестов и формирование отчёта
+# Подготовка окружения для PDF
+python3 -m venv target/summary-venv
+source target/summary-venv/bin/activate
+python -m pip install -r src/test/security/requirements.txt
+
+# Запуск тестов и формирование Allure и PDF
 ./src/test/security/run.sh
 
-# Запуск тестов без формирования HTML-отчёта
+# Maven без генерации отчётов
 ./mvnw -Psecurity-tests test
 
-# Повторное формирование отчёта по последнему запуску
+# Пересборка Allure по последнему запуску
 bash src/test/scripts/report.sh target/custom-tests/security-test
 
-# Просмотр отчёта
+# Пересборка PDF из сохранённого Allure
+python3 -B src/test/security/generate_summary.py target/custom-tests/security-test
+
+# Просмотр отчётов
+open target/custom-tests/security-test/report/summary.pdf
 allure open target/custom-tests/security-test/report
 ```
 
@@ -186,9 +195,9 @@ allure open target/custom-tests/security-test/report
 
 [Накопление инцидентов, рост БД и файлов, сводный PDF о расходе места](src/test/volume/README.md).
 
-## Статический анализ Semgrep
+## Тестирование безопасности (статический анализ)
 
-[Установка, запуск и формирование отчётов](src/test/semgrep/README.md).
+[Запуск Semgrep и формирование отчётов Allure и PDF](src/test/semgrep/README.md).
 
 ## Тесты БД
 

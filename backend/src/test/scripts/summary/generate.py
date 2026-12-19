@@ -74,7 +74,8 @@ def generate(widgets, env, summary, output):
     if counts["unknown"]:
         items.append({"title": "Без статуса", "value": counts["unknown"]})
     items.append({"title": "Время тестов", "value": format_seconds(data["time"]["duration"])})
-    sections = [{"type": "metrics", "items": items}, *extra.get("sections", [])]
+    metrics = extra.get("metrics", {"type": "metrics", "items": items})
+    sections = [metrics, *extra.get("sections", [])]
     render(output, extra.get("title") or data["reportName"], metadata, sections,
            summary.parent if summary else output.parent)
 
