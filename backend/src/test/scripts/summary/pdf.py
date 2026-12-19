@@ -116,7 +116,12 @@ def table(block):
         if len(row) != len(rows[0]):
             raise ValueError("Число значений в строке не совпадает с числом столбцов")
         rows.append([paragraph(cell, 10.5) for cell in row])
-    return Table(rows, colWidths=[WIDTH / len(rows[0])] * len(rows[0]), repeatRows=1, style=[
+    weights = block.get("widths", [1] * len(rows[0]))
+    if len(weights) != len(rows[0]) or any(weight <= 0 for weight in weights):
+        raise ValueError("Для каждого столбца нужна положительная ширина")
+    widths = [WIDTH * weight / sum(weights) for weight in weights]
+    return Table(rows, colWidths=widths, repeatRows=1, style=[
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("BACKGROUND", (0, 0), (-1, 0), HexColor("#EFF4F6")),
         ("LINEBELOW", (0, 1), (-1, -1), 0.6, LIGHT),
         ("TOPPADDING", (0, 0), (-1, -1), 6),

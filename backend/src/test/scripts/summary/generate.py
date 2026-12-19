@@ -39,7 +39,7 @@ def format_seconds(milliseconds):
     return f"{milliseconds / 1000:.2f} с".replace(".", ",")
 
 
-def feature_results(cases):
+def feature_results(cases, total_label="Всего сценариев"):
     features = defaultdict(Counter)
     for case in cases:
         labels = {item["name"]: item["value"] for item in case["labels"]}
@@ -47,7 +47,7 @@ def feature_results(cases):
     return {
         "type": "table",
         "title": "Результаты по функциональностям",
-        "columns": ["Функциональность", "Всего сценариев", "Пройдено"],
+        "columns": ["Функциональность", total_label, "Пройдено"],
         "rows": [[name, sum(statuses.values()), statuses["passed"]] for name, statuses in sorted(features.items())],
     }
 

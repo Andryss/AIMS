@@ -114,15 +114,18 @@ python -B src/test/functional/generate_summary.py target/custom-tests/functional
 ## Тестирование бизнес-цикла
 
 ```bash
-# Запуск всех E2E-тестов и формирование отчёта
+# Запуск всех E2E-тестов и формирование Allure и PDF
 ./src/test/e2e/run.sh
 
 # Запуск одного класса
 ./src/test/e2e/run.sh -Dtest=IncidentRegistrationE2ETest
 ./src/test/e2e/run.sh -Dtest=IncidentClassificationE2ETest
 
-# Повторное формирование отчёта по последнему запуску
+# Повторное формирование Allure из результатов последнего запуска
 bash src/test/scripts/report.sh target/custom-tests/e2e-test
+
+# Пересборка report/summary.pdf из сохранённого Allure
+python3 -B src/test/e2e/generate_summary.py target/custom-tests/e2e-test
 
 # Просмотр отчёта
 allure open target/custom-tests/e2e-test/report
