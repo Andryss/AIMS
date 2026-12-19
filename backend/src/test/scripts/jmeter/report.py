@@ -271,8 +271,8 @@ def generate(run, allure_output, report_type, jmeter_exit=None):
         return 2
     print(f"JMeter: {run / 'report/index.html'}\nДетализация: {run / ('roles' if load else 'operations')}")
     print(f"Allure прогона: {run / 'allure-report/index.html'}\nПоследний Allure: {allure_output / 'report/index.html'}")
-    if report_type == "performance" and measured and (run / "report/statistics.json").is_file():
-        subprocess.run([sys.executable, "-B", str(ROOT / "performance/generate_summary.py"), str(output)], check=True)
+    if report_type in ("performance", "load") and measured and (run / "report/statistics.json").is_file():
+        subprocess.run([sys.executable, "-B", str(ROOT / report_type / "generate_summary.py"), str(output)], check=True)
         print(f"Сводный отчёт: {output / 'report/summary.pdf'}")
     if is_stress:
         return 2 if jmeter_exit or broken else 1 if failed else 0

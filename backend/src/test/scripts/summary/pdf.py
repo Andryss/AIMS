@@ -91,20 +91,21 @@ def progress(block):
     return [KeepTogether([header, Spacer(1, 5), bar(value, total, WIDTH)])]
 
 
-def time_series(block):
+def time_series(block, width=WIDTH, height=193):
     """Plot sampled series on a shared elapsed-time axis, leaving missing intervals blank."""
     series = block["series"]
     colors = [TEAL, HexColor("#C25723"), NAVY, HexColor("#8460A2"), HexColor("#407FC2")]
     legend = [[]]
     gap = 22
     for i, line in enumerate(series):
-        width = 19 + pdfmetrics.stringWidth(line["label"], "Body", 9)
-        if sum(item[2] + gap for item in legend[-1]) + width > WIDTH:
+        item_width = 19 + pdfmetrics.stringWidth(line["label"], "Body", 9)
+        if sum(item[2] + gap for item in legend[-1]) + item_width > width:
             legend.append([])
-        legend[-1].append((line["label"], colors[i % len(colors)], width))
-    left, right, bottom = 31, WIDTH - 12, 27 + 15 * len(legend)
-    top = bottom + 193
-    drawing = Drawing(WIDTH, top + 23)
+        legend[-1].append((line, colors[i % len(colors)], item_width))
+    left, right, bottom = 31, width - 12, 27 + 15 * len(legend)
+    top = bottom + height
+    periods = block.get("periods", [])
+    drawing = Drawing(width, top + (23 if any(title for _, _, title in periods) else 9))
     end = max(block["duration"], 1)
     peak = max(value for line in series for _, value in line["data"])
     step = max(1, ceil(peak / 4))
@@ -121,23 +122,25 @@ def time_series(block):
         y = bottom + (top - bottom) * i / 4
         drawing.add(Line(left, y, right, y, strokeColor=LIGHT, strokeWidth=0.6))
         label(left - 5, y - 3, str(i * step), "end")
-    tick = next((n for n in (1, 2, 5, 10, 15, 30, 60, 120, 300, 600) if n >= end / 7), ceil(end / 6))
+    ticks = 4 if width < WIDTH else 7
+    tick = next((n for n in (1, 2, 5, 10, 15, 30, 60, 120, 300, 600) if n >= end / ticks), ceil(end / ticks))
     for seconds in range(0, int(end) + 1, tick):
         label(x(seconds), bottom - 14, f"{seconds} с")
-    for start, stop, title in block.get("periods", []):
+    for start, stop, title in periods:
         if start > 0:
             drawing.add(Line(x(start), bottom, x(start), top, strokeColor=SLATE,
                              strokeDashArray=[2, 3], strokeWidth=0.6))
-        if pdfmetrics.stringWidth(title, "Body", 9) < x(stop) - x(start) - 4:
+        if title and pdfmetrics.stringWidth(title, "Body", 9) < x(stop) - x(start) - 4:
             label(x((start + stop) / 2), top + 5, title)
 
     for i, row in enumerate(legend):
-        cursor = (WIDTH - sum(item[2] for item in row) - gap * (len(row) - 1)) / 2
+        cursor = (width - sum(item[2] for item in row) - gap * (len(row) - 1)) / 2
         y = 8 + (len(legend) - i - 1) * 15
-        for title, color, width in row:
-            drawing.add(Line(cursor, y, cursor + 14, y, strokeColor=color, strokeWidth=2))
-            label(cursor + 19, y - 3, title, "start")
-            cursor += width + gap
+        for line, color, item_width in row:
+            drawing.add(Line(cursor, y, cursor + 14, y, strokeColor=color, strokeWidth=2,
+                             strokeDashArray=[4, 2] if line.get("dashed") else None))
+            label(cursor + 19, y - 3, line["label"], "start")
+            cursor += item_width + gap
     for i, line in enumerate(series):
         color = colors[i % len(colors)]
         segments = []
@@ -152,7 +155,8 @@ def time_series(block):
             if len(points) == 2:
                 drawing.add(Circle(*points, 1.6, strokeColor=None, fillColor=color))
             else:
-                drawing.add(PolyLine(points, strokeColor=color, strokeWidth=1.35, strokeLineJoin=1))
+                drawing.add(PolyLine(points, strokeColor=color, strokeWidth=1.35, strokeLineJoin=1,
+                                     strokeDashArray=[4, 2] if line.get("dashed") else None))
     return drawing
 
 
@@ -193,6 +197,9 @@ def table(block):
     widths = [WIDTH * weight / sum(weights) for weight in weights]
     header = 0
     style = []
+    if "cellPadding" in block:
+        style.extend([(side, (0, 0), (-1, -1), block["cellPadding"])
+                      for side in ("LEFTPADDING", "RIGHTPADDING")])
     if block.get("repeatTitle"):
         rows.insert(0, [paragraph(block["title"], 14, bold=True)] + [""] * (len(widths) - 1))
         header = 1
@@ -224,6 +231,16 @@ def section(block, base):
         result.append(table(block))
     elif kind == "chart":
         result.append(chart(block))
+    elif kind == "chart_row":
+        charts = block["charts"]
+        width = WIDTH / len(charts)
+        cells = [[paragraph(item["title"], 10, SLATE, True, alignment=1),
+                  time_series(item, width - 10, 52)] for item in charts]
+        result.append(Table([cells], colWidths=[width] * len(charts), style=[
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 5),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+        ]))
     elif kind == "image":
         path = (base / block["source"]).resolve()
         if not path.is_relative_to(base.resolve()):

@@ -176,7 +176,7 @@ allure open target/custom-tests/security-test/report
 
 ## Нагрузочное тестирование
 
-[Пользовательские сценарии JMeter, настройки нагрузки и отчёт по ролям](src/test/load/README.md).
+[Сценарии JMeter, настройки нагрузки и сводный PDF по ролям](src/test/load/README.md).
 
 ## Стрессовое тестирование
 

@@ -5,7 +5,7 @@
 ```bash
 python3 -m venv target/jmeter-venv
 source target/jmeter-venv/bin/activate
-python -m pip install -r src/test/scripts/jmeter/requirements.txt
+python -m pip install -r src/test/scripts/jmeter/requirements.txt -r src/test/scripts/summary/requirements.txt
 python -m playwright install chromium --only-shell
 ```
 
@@ -29,6 +29,20 @@ export AIMS_BASE_URL=http://test-host:8080
   -Jload.ramp_seconds=5 -Jload.warmup_seconds=10 -Jload.runtime_seconds=60
 ```
 
+Открыть сводный PDF последнего прогона.
+
+```bash
+open target/custom-tests/load-test/report/summary.pdf
+```
+
+Пересобрать сводный PDF без повторного запуска нагрузки.
+
+```bash
+python3 -B src/test/load/generate_summary.py target/custom-tests/load-test
+```
+
+Для выбранного прогона замените `target/custom-tests/load-test` на `target/load/<каталог-запуска>/allure-data`.
+
 Открыть общий JMeter-отчёт и графики конкретной роли.
 
 ```bash
@@ -43,7 +57,7 @@ open "$results/roles/operator/report/index.html"
 open target/custom-tests/load-test/report/index.html
 ```
 
-Повторно сформировать отчёты по JTL выбранного запуска.
+Повторно сформировать JMeter, Allure и PDF по JTL выбранного запуска.
 
 ```bash
 python3 -B src/test/scripts/jmeter/report.py "$results" --type load

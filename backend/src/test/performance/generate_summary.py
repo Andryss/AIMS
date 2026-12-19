@@ -6,15 +6,12 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
-from math import ceil
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+from jmeter.summary_data import PERCENTILES, graph_data, number, percentiles, response_times, timeline
 from summary.generate import generate, read_allure
-
-
-PERCENTILES = (50, 90, 95, 99)
 
 
 def read_limits(run):
@@ -24,10 +21,6 @@ def read_limits(run):
     return {name: int(value) for name, value in re.findall(
         r"^perf\.(.+?)\.limit_ms\s*=\s*(\d+)", path.read_text(encoding="utf-8"), re.MULTILINE
     )}
-
-
-def number(value):
-    return f"{value:,}".replace(",", " ").replace(".", ",")
 
 
 def measurements(run, operations, statistics):
@@ -53,14 +46,11 @@ def measurements(run, operations, statistics):
             continue
         stats = statistics[name]
         # Use the entire successful sample set, not a rolling percentile window.
-        values = sorted(durations[name])
+        values = durations[name]
         if samples[name] != stats["sampleCount"] or len(values) != stats["sampleCount"] - stats["errorCount"]:
             raise ValueError(f"Число запросов или ошибок {name} расходится с отчётом JMeter")
-        percentiles = [
-            values[ceil(p * len(values) / 100) - 1] if values else "—" for p in PERCENTILES
-        ]
         rows.append([title, number(stats["sampleCount"]), number(round(stats["throughput"], 1)),
-                     *percentiles, number(int(stats["maxResTime"])), limit])
+                     *percentiles(values), number(int(stats["maxResTime"])), limit])
     return {
         "type": "table", "title": "Результаты измерений", "repeatTitle": True,
         "columns": ["Операция", "Запросы", "Запр./с", *[f"P{p},\nмс" for p in PERCENTILES],
@@ -68,15 +58,6 @@ def measurements(run, operations, statistics):
         "widths": [143, 59, 54, 40, 40, 40, 40, 46, 49], "rows": rows, "totalRow": True,
         "highlightColumns": [3, 4, 5, 6],
     }
-
-
-def graph_data(source, key):
-    # Read just the embedded JSON for the existing dashboard chart, never execute JS.
-    match = re.search(r"var\s+" + key + r"Infos\s*=\s*\{\s*data:\s*", source)
-    if not match:
-        raise ValueError(f"В общем отчёте JMeter отсутствует график {key}")
-    data, _ = json.JSONDecoder().raw_decode(source, match.end())
-    return data["result"]
 
 
 def charts(run, operations, totals):
@@ -92,21 +73,10 @@ def charts(run, operations, totals):
         if stop > start:
             periods.append([start if periods else 0, stop, story])
 
-    def timeline(graph, title, labels):
-        data = {s["label"]: s["data"] for s in graph["series"]}
-        series = [{"label": label, "data": [[(t - origin) / 1000, v] for t, v in sorted(data[key])]}
-                  for key, label in labels.items() if data.get(key)]
-        if not series:
-            raise ValueError(f"Нет данных JMeter для графика «{title}»")
-        return {"type": "chart", "chart": "time_series", "title": title, "series": series,
-                "duration": duration, "interval": graph["granularity"] / 1000, "periods": periods}
-
     if totals["sampleCount"] > totals["errorCount"]:
-        yield timeline(graph_data(source, "responseTimePercentilesOverTime"),
-                       "Время ответа на успешные запросы, мс",
-                       {"99th percentile": "P99", "95th percentile": "P95"})
+        yield response_times(source, codes, periods)
     yield timeline(codes, "Ответы в секунду по HTTP-кодам",
-                   {s["label"]: "HTTP " + s["label"] for s in codes["series"]})
+                   {"HTTP " + s["label"]: s["data"] for s in codes["series"]}, periods)
 
 
 def main(output):
