@@ -221,9 +221,14 @@ bash src/test/scripts/report.sh target/custom-tests/<TEST_DIR>
 # Просмотр отчёта
 allure open target/custom-tests/<TEST_DIR>/report
 
-# Формирование общего отчёта
+# Подготовка окружения для объединения PDF
+python3 -m venv target/summary-venv
+target/summary-venv/bin/python -m pip install -r src/test/scripts/summary/requirements-all.txt
+
+# Сборка общего Allure и объединение готовых report/summary.pdf в порядке тест-плана
 bash src/test/scripts/report-all.sh
 
-# Просмотр общего отчёта
+# Просмотр общих отчётов
+open target/custom-tests/all-tests/report/summary.pdf
 open target/custom-tests/all-tests/report/index.html
 ```
