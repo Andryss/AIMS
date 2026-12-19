@@ -20,12 +20,9 @@ Selenium использует отдельную браузерную сесси
 
 ## Запуск из backend
 
-```bash
-# Подготовка окружения для PDF (Python 3.10+)
-python3 -m venv target/summary-venv
-source target/summary-venv/bin/activate
-python -m pip install -r src/test/scripts/summary/requirements.txt
+Используйте [общее окружение для тестов](../../../README.md#python-для-тестов-и-отчётов).
 
+```bash
 # Весь интерфейсный набор и отчёты Allure и PDF
 ./src/test/e2e-interface/run.sh
 

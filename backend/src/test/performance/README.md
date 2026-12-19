@@ -1,15 +1,6 @@
 # Тестирование производительности
 
-Установить общие зависимости отчётов из `backend` (Python 3.11+).
-
-```bash
-python3 -m venv target/jmeter-venv
-source target/jmeter-venv/bin/activate
-python -m pip install -r src/test/scripts/jmeter/requirements.txt -r src/test/scripts/summary/requirements.txt
-python -m playwright install chromium --only-shell
-```
-
-Для PDF нужен Arial, Liberation Sans или DejaVu Sans.
+Выполняйте команды из `backend` с [общим окружением для тестов](../../../README.md#python-для-тестов-и-отчётов).
 
 Запустить тесты и сформировать отчёты из `backend`
 

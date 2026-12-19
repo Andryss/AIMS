@@ -1,14 +1,11 @@
 # Объемное тестирование
 
-Выполнять команды из `backend`. Установить JMeter 5.6.3, Python 3.11+, Allure CLI и зависимости PDF.
+Выполняйте команды из `backend` с [общим окружением для тестов](../../../README.md#python-для-тестов-и-отчётов).
+Для запуска нужен JMeter 5.6.3.
 
 ```bash
 jmeter --version
-python3 --version
 allure --version
-python3 -m venv target/jmeter-venv
-source target/jmeter-venv/bin/activate
-python -m pip install -r src/test/scripts/summary/requirements.txt
 ```
 
 Настроить отдельный стенд, учётную запись OPERATOR для сценариев и ADMIN для метрик, число партий и инцидентов в партии.

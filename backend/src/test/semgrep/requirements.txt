@@ -1,2 +1,0 @@
--r ../scripts/summary/requirements.txt
-semgrep==1.187.0

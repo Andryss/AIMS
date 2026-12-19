@@ -68,9 +68,23 @@ ssh -N -p "$AIMS_SSH_PORT" \
 
 ## Локальная разработка и тестирование
 
-JDK 17, Allure CLI 2.46.2 (`allure` в `PATH`). Для тестов БД — Docker Compose или Podman с Compose-провайдером.
+Нужны JDK 17 и Allure CLI 2.46.2 (`allure` в `PATH`). Установить Allure можно через
+`npm install --global allure-commandline@2.46.2`.
+Для тестов БД нужен Docker Compose или Podman с Compose-провайдером.
 
 Все команды выполняются из `backend`.
+
+### Python для тестов и отчётов
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r src/test/requirements.txt
+python3 -m playwright install chromium --only-shell
+```
+
+В новом терминале достаточно выполнить `source .venv/bin/activate`.
+Для PDF нужен Arial, Liberation Sans или DejaVu Sans. Chromium используется для графиков JMeter.
 
 ## Запуск приложения
 
@@ -93,16 +107,11 @@ JDK 17, Allure CLI 2.46.2 (`allure` в `PATH`). Для тестов БД — Doc
 ## Функциональные тесты
 
 ```bash
-# Подготовка окружения для PDF
-python3 -m venv target/summary-venv
-source target/summary-venv/bin/activate
-python -m pip install -r src/test/scripts/summary/requirements.txt
-
 # Запуск и формирование отчета
 ./src/test/functional/run.sh
 
 # Пересборка PDF из сохранённых Allure и JaCoCo
-python -B src/test/functional/generate_summary.py target/custom-tests/functional-test
+python3 -B src/test/functional/generate_summary.py target/custom-tests/functional-test
 
 # Запуск через Maven
 ./mvnw -Pfunctional-tests test
@@ -157,11 +166,6 @@ allure open target/custom-tests/e2e-interface-test/report
 ## Тестирование безопасности (доступ к API)
 
 ```bash
-# Подготовка окружения для PDF
-python3 -m venv target/summary-venv
-source target/summary-venv/bin/activate
-python -m pip install -r src/test/security/requirements.txt
-
 # Запуск тестов и формирование Allure и PDF
 ./src/test/security/run.sh
 
@@ -220,10 +224,6 @@ bash src/test/scripts/report.sh target/custom-tests/<TEST_DIR>
 
 # Просмотр отчёта
 allure open target/custom-tests/<TEST_DIR>/report
-
-# Подготовка окружения для объединения PDF
-python3 -m venv target/summary-venv
-target/summary-venv/bin/python -m pip install -r src/test/scripts/summary/requirements-all.txt
 
 # Сборка общего Allure и объединение готовых report/summary.pdf в порядке тест-плана
 bash src/test/scripts/report-all.sh

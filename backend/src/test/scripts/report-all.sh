@@ -15,7 +15,5 @@ if compgen -G "$results_root/*/results/*-result.json" > /dev/null; then
 fi
 
 if compgen -G "$results_root/*-test/report/summary.pdf" > /dev/null; then
-    python="$backend_dir/target/summary-venv/bin/python"
-    [[ -x "$python" ]] || python=python3
-    "$python" -B "$scripts_dir/merge_reports.py" "$results_root"
+    python3 -B "$scripts_dir/merge_reports.py" "$results_root"
 fi

@@ -45,7 +45,7 @@ def export_charts(report, report_type):
     try:
         from playwright.sync_api import Error, sync_playwright
     except ImportError as error:
-        raise RuntimeError('Для экспорта графиков установите зависимости src/test/scripts/jmeter/requirements.txt.') from error
+        raise RuntimeError("Для экспорта графиков настройте общее окружение по инструкции в backend/README.md.") from error
     report = report.resolve()
     directory = report.parent / "charts"
     directory.mkdir(exist_ok=True)

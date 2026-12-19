@@ -18,7 +18,7 @@ RULESETS = [
 
 
 def scan(configs, targets, artifacts):
-    # API планировщика привязан к версии в requirements.txt. Он учитывает язык,
+    # API планировщика привязан к версии в src/test/requirements.txt. Он учитывает язык,
     # .semgrepignore и paths.include/exclude самого правила.
     from semgrep.constants import OutputFormat
     from semgrep.core_runner import CoreRunner

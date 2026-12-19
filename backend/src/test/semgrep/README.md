@@ -1,14 +1,8 @@
 # Запуск Semgrep
 
-Используйте Python 3.12+, JDK 17 и Allure CLI 2.46.2. Команды выполняйте из `backend`.
+Выполняйте команды из `backend` с [общим окружением для тестов](../../../README.md#python-для-тестов-и-отчётов).
 
 ```bash
-# Установка зависимостей
-python3 -m venv target/semgrep-venv
-source target/semgrep-venv/bin/activate
-python -m pip install -r src/test/semgrep/requirements.txt
-npm install --global allure-commandline@2.46.2
-
 # Запуск проверок и формирование Allure и PDF
 ./src/test/semgrep/run.sh
 

@@ -5,6 +5,7 @@ src/main/resources/static/
 !.env.example
 
 HELP.md
+.venv/
 target/
 /.allure/
 .mvn/wrapper/maven-wrapper.jar
