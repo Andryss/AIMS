@@ -1,11 +1,14 @@
 # Объемное тестирование
 
-Выполнять команды из `backend`. Установить JMeter 5.6.3, Python 3.11+ и Allure CLI; проверить доступность команд.
+Выполнять команды из `backend`. Установить JMeter 5.6.3, Python 3.11+, Allure CLI и зависимости PDF.
 
 ```bash
 jmeter --version
 python3 --version
 allure --version
+python3 -m venv target/jmeter-venv
+source target/jmeter-venv/bin/activate
+python -m pip install -r src/test/scripts/summary/requirements.txt
 ```
 
 Настроить отдельный стенд, учётную запись OPERATOR для сценариев и ADMIN для метрик, число партий и инцидентов в партии.
@@ -20,14 +23,14 @@ ${EDITOR:-vi} src/test/volume/volume.properties
 ${EDITOR:-vi} src/test/volume/scenarios.json
 ```
 
-Запустить тест и сформировать Allure.
+Запустить тест и сформировать Allure и сводный PDF.
 
 ```bash
 export AIMS_BASE_URL=http://test-host:8080
 ./src/test/volume/run.sh "$AIMS_BASE_URL"
 ```
 
-Выполнить короткий прогон: две партии по два инцидента, замер после каждой партии.
+Выполнить короткий прогон из двух партий по два инцидента с замером после каждой партии.
 
 ```bash
 ./src/test/volume/run.sh "$AIMS_BASE_URL" \
@@ -41,13 +44,22 @@ export AIMS_BASE_URL=http://test-host:8080
   -Jvolume.batch_size=5 -Jvolume.batches=100
 ```
 
-Открыть Allure последнего прогона.
+Открыть сводный PDF и Allure последнего прогона.
 
 ```bash
+open target/custom-tests/volume-test/report/summary.pdf
 open target/custom-tests/volume-test/report/index.html
 ```
 
-Повторно сформировать Allure по JTL выбранного прогона.
+Пересобрать сводный PDF по сохранённым результатам.
+
+```bash
+python3 -B src/test/volume/generate_summary.py target/custom-tests/volume-test
+```
+
+Для выбранного прогона замените `target/custom-tests/volume-test` на `target/volume/<каталог-запуска>/allure-data`.
+
+Повторно сформировать Allure и сводный PDF по JTL выбранного прогона.
 
 ```bash
 results='target/volume/<каталог-запуска>'
@@ -55,7 +67,7 @@ python3 -B src/test/volume/report.py "$results"
 open "$results/allure-report/index.html"
 ```
 
-Открыть план в GUI: основной поток находится в `Volume test`, вспомогательные модули — в `Library`.
+Открыть план в GUI. Основной поток находится в `Volume test`, вспомогательные модули — в `Library`.
 
 ```bash
 (

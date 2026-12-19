@@ -184,7 +184,7 @@ allure open target/custom-tests/security-test/report
 
 ## Объемное тестирование
 
-[Накопление инцидентов, замеры БД и диска, отчёты о расходе и вместимости](src/test/volume/README.md).
+[Накопление инцидентов, рост БД и файлов, сводный PDF о расходе места](src/test/volume/README.md).
 
 ## Статический анализ Semgrep
 

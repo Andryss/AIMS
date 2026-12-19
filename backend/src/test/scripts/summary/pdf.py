@@ -81,7 +81,7 @@ def progress(block):
     if total <= 0 or not 0 <= value <= total:
         raise ValueError(f"Недопустимое отношение: {value}/{total}")
     percent = f"{100 * value / total:.2f}".rstrip("0").rstrip(".").replace(".", ",")
-    amount = f"{value} из {total} {block.get('unit', '')}".rstrip()
+    amount = block.get("amount") or f"{value} из {total} {block.get('unit', '')}".rstrip()
     header = Table([[paragraph(block["title"], 14, bold=True),
                      paragraph(f"{amount}     /     {percent} %", 14, TEAL, True, alignment=2)]],
                    colWidths=[WIDTH * 0.55, WIDTH * 0.45], style=[
@@ -166,9 +166,52 @@ def time_series(block, width=WIDTH, height=193):
     return drawing
 
 
-def chart(block):
+def line_chart(block, width, height):
+    """Plot numeric measurements against a count, with an explicit zero baseline."""
+    data = block["data"]
+    left, right, bottom = 36, width - 15, 36
+    drawing = Drawing(width, bottom + height + 8)
+    maximum = max(1, max(x for x, _ in data))
+    low = min(0, min(y for _, y in data))
+    high = max(0, max(y for _, y in data))
+    step = (high - low or 1) / 4
+    magnitude = 10 ** floor(log10(step))
+    step = ceil(step / magnitude) * magnitude
+    low = floor(low / step) * step
+    divisions = max(1, ceil((high - low) / step))
+
+    def x_pos(x):
+        return left + (right - left) * x / maximum
+
+    def y_pos(y):
+        return bottom + height * (y - low) / (divisions * step)
+
+    for i in range(divisions + 1):
+        value = low + i * step
+        y = y_pos(value)
+        drawing.add(Line(left, y, right, y, strokeColor=LIGHT, strokeWidth=0.6))
+        drawing.add(String(left - 5, y - 3, f"{value:g}".replace(".", ","), fontName="Body",
+                           fontSize=9, fillColor=SLATE, textAnchor="end"))
+    ticks = min(5, maximum)
+    for i in range(ticks + 1):
+        x = round(i * maximum / ticks)
+        drawing.add(String(x_pos(x), bottom - 14, str(x), fontName="Body",
+                           fontSize=9, fillColor=SLATE, textAnchor="middle"))
+    drawing.add(String((left + right) / 2, 5, block["xLabel"], fontName="Body",
+                       fontSize=9, fillColor=SLATE, textAnchor="middle"))
+    points = [(x_pos(x), y_pos(y)) for x, y in data]
+    drawing.add(PolyLine([v for pair in points for v in pair], strokeColor=TEAL, strokeWidth=1.5))
+    if len(points) <= 12:
+        for x, y in points:
+            drawing.add(Circle(x, y, 2, strokeColor=None, fillColor=TEAL))
+    return drawing
+
+
+def chart(block, width=WIDTH, height=193):
     if block["chart"] == "time_series":
-        return time_series(block)
+        return time_series(block, width, height)
+    if block["chart"] == "line":
+        return line_chart(block, width, height)
     if block["chart"] != "bar":
         raise ValueError(f"Неизвестный вид диаграммы: {block['chart']}")
     values = block["data"]
@@ -241,7 +284,7 @@ def section(block, base):
         charts = block["charts"]
         width = WIDTH / len(charts)
         cells = [[paragraph(item["title"], 10, SLATE, True, alignment=1),
-                  time_series(item, width - 10, block.get("height", 52))] for item in charts]
+                  chart(item, width - 10, block.get("height", 52))] for item in charts]
         result.append(Table([cells], colWidths=[width] * len(charts), style=[
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
             ("LEFTPADDING", (0, 0), (-1, -1), 5),

@@ -1,73 +1,18 @@
-"""Build the volume Allure report from a completed run directory."""
+"""Build the volume Allure and PDF reports from a completed run directory."""
 
 import argparse
-import csv
 import hashlib
-import json
 import shutil
 import subprocess
 import sys
-import time
 import uuid
-from collections import Counter
-from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "scripts/jmeter"))
-from report import ALLURE_OUTPUT, publish_allure, samples, write_json
-
-MAX_BYTES_PER_INCIDENT = 80_000_000
-
-
-MEASUREMENTS = ("metrics-baseline", "metrics-batch", "metrics-final")
-
-
-def read_snapshot(row):
-    return dict(phase=row["phase"],
-                incidents=int(Decimal(row["incident_count"])),
-                database_bytes=int(Decimal(row["database_bytes"])),
-                storage_bytes=int(Decimal(row["storage_bytes"])))
-
-
-def volume_summary(run):
-    """Use JMeter verdicts; calculate growth from its recorded measurements."""
-    snapshots, delta, counts, issues, problems = [], {}, Counter(), [], []
-    created = completed = 0
-    cost = None
-    start = stop = int(time.time() * 1000)
-    try:
-        rows = list(samples(run / "raw.jtl"))
-        profile = json.loads(next(row["settings"] for row in rows if row.get("settings")))
-        expected = profile["batch_size"] * profile["batches"]
-        counts.update(row["label"] for row in rows if row["success"] == "true")
-        created, completed = counts["create-incident"], counts["scenario-complete"]
-        issues = [f"{row['label']}: {row.get('failureMessage') or row.get('responseMessage')}"
-                  for row in rows if row["success"] != "true"][:20]
-        if not created or created != completed or completed != expected:
-            issues.append(f"Создано {created}, завершено сценариев {completed} из {expected}.")
-        snapshots = [read_snapshot(row) for row in rows
-                     if row["label"] in MEASUREMENTS and row["success"] == "true"]
-        if not snapshots or snapshots[0]["phase"] != "baseline" or snapshots[-1]["phase"] != "final":
-            problems.append("Нет исходного или финального замера.")
-        if int((run / "jmeter.exit").read_text()):
-            problems.append("JMeter завершился с ненулевым кодом.")
-        start = min(int(row["timeStamp"]) for row in rows)
-        stop = max(int(row["timeStamp"]) + int(row["elapsed"]) for row in rows)
-        if snapshots:
-            first, last = snapshots[0], snapshots[-1]
-            delta = {key: last[key] - first[key] for key in ("database_bytes", "storage_bytes")}
-            delta["total_bytes"] = sum(delta.values())
-        if not issues and not problems:
-            cost = delta["total_bytes"] / created
-            if cost > MAX_BYTES_PER_INCIDENT:
-                issues.append("Превышен лимит расхода 80 МБ на инцидент.")
-    except (OSError, ValueError, TypeError, KeyError, StopIteration, InvalidOperation, csv.Error) as error:
-        problems.append(f"Не удалось прочитать результаты: {error}")
-    status = "broken" if problems else "failed" if issues else "passed"
-    return dict(status=status, snapshots=snapshots, created=created, completed=completed,
-                counts=dict(counts), delta=delta, bytes_per_incident=cost,
-                issues=problems + issues, start=start, stop=stop)
+sys.path[:0] = [str(HERE.parent / "scripts/jmeter"), str(HERE)]
+from report import ALLURE_OUTPUT, publish_allure, write_json
+from volume_data import MAX_BYTES_PER_INCIDENT, volume_summary
+from generate_summary import generate_pdf
 
 
 def volume_chart(snapshots, values, title, color):
@@ -185,7 +130,9 @@ def generate_volume(run, allure_output):
         case["statusDetails"] = {"message": "\n".join(summary["issues"])}
     write_json(results / f"{case['uuid']}-result.json", case)
     publish_allure(run, output, Path(allure_output).absolute())
+    generate_pdf(output, summary)
     print(f"Allure: {Path(allure_output) / 'report/index.html'}")
+    print(f"Сводный отчёт: {output / 'report/summary.pdf'}")
     return {"passed": 0, "failed": 1, "broken": 2}[summary["status"]]
 
 
@@ -193,7 +140,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path, help="Run directory containing raw.jtl and jmeter.exit")
     parser.add_argument("--allure-output", type=Path, default=ALLURE_OUTPUT / "volume-test",
-                        help="Link to the latest volume Allure report")
+                        help="Link to the latest volume Allure and PDF reports")
     args = parser.parse_args()
     try:
         code = generate_volume(args.run, args.allure_output)
