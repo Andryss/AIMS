@@ -21,6 +21,9 @@ def pytest_sessionstart(session):
         ["psql", "-XAt", "-c", """
             SELECT json_build_object(
                 'PostgreSQL', version(),
+                'Database.tables', (SELECT count(*) FROM information_schema.tables
+                                    WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+                                      AND table_name NOT IN ('databasechangelog', 'databasechangeloglock')),
                 'pgTAP', (SELECT extversion FROM pg_extension WHERE extname = 'pgtap'),
                 'Timezone', current_setting('TimeZone'),
                 'Encoding', current_setting('server_encoding'));

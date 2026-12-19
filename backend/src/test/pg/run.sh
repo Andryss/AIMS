@@ -22,7 +22,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-rm -rf "$output/results" "$output/report"
+rm -rf "$output/results" "$output/report" "$output/summary"
 mkdir -p "$output/results/logs" "$output/history"
 
 "$CONTAINER_ENGINE" compose build
