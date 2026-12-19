@@ -21,7 +21,12 @@ Selenium использует отдельную браузерную сесси
 ## Запуск из backend
 
 ```bash
-# Весь интерфейсный набор и отдельный HTML
+# Подготовка окружения для PDF (Python 3.10+)
+python3 -m venv target/summary-venv
+source target/summary-venv/bin/activate
+python -m pip install -r src/test/scripts/summary/requirements.txt
+
+# Весь интерфейсный набор и отчёты Allure и PDF
 ./src/test/e2e-interface/run.sh
 
 # Один класс
@@ -31,12 +36,15 @@ Selenium использует отдельную браузерную сесси
 # Обратный порядок классов
 ./src/test/e2e-interface/run.sh -Dsurefire.runOrder=reversealphabetical
 
-# Только Maven; HTML генерирует оболочка run.sh
+# Только Maven без генерации отчётов
 ./mvnw -Pe2e-interface test
 
 # Повторная генерация и просмотр HTML
 bash src/test/scripts/report.sh target/custom-tests/e2e-interface-test
 allure open target/custom-tests/e2e-interface-test/report
+
+# Повторная генерация PDF из сохранённого Allure без запуска тестов
+python3 -B src/test/e2e-interface/generate_summary.py target/custom-tests/e2e-interface-test
 ```
 
 Каждый новый прогон заменяет предыдущие результаты своего набора и сохраняет его историю.
@@ -54,4 +62,4 @@ UI-классы имеют тег `e2e-interface` и наследуемый те
 Пустой выбор тестов считается ошибкой.
 
 Бизнес-цикл продолжает использовать `target/custom-tests/e2e-test` и собственную историю.
-Workflow `e2e-interface-test.yml` выполняет UI-набор отдельно и публикует отдельный артефакт Allure.
+Workflow `e2e-interface-test.yml` выполняет UI-набор отдельно и публикует Allure и PDF в одном артефакте.

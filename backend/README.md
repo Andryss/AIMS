@@ -133,19 +133,22 @@ allure open target/custom-tests/e2e-test/report
 
 ## Интерфейсные E2E-тесты
 
-[Требования, подготовка окружения и отдельный Allure-отчёт](src/test/e2e-interface/README.md).
+[Требования, подготовка окружения и отчёты Allure и PDF](src/test/e2e-interface/README.md).
 Каждое требование проверяется отдельным классом с суффиксом `E2EInterfaceTest`.
 Профиль `e2e-interface` выполняет эти проверки в Chrome, Firefox и Edge отдельно от бизнес-цикла.
 
 ```bash
-# Два UI-сценария и отдельный HTML-отчёт
+# Запуск UI-сценариев и формирование Allure и PDF
 ./src/test/e2e-interface/run.sh
 
 # Только одно требование
 ./src/test/e2e-interface/run.sh -Dtest=IncidentFormE2EInterfaceTest
 
-# Maven без генерации HTML
+# Maven без генерации отчётов
 ./mvnw -Pe2e-interface test
+
+# Пересборка report/summary.pdf из сохранённого Allure
+python3 -B src/test/e2e-interface/generate_summary.py target/custom-tests/e2e-interface-test
 
 # Просмотр отчёта
 allure open target/custom-tests/e2e-interface-test/report
