@@ -4,6 +4,7 @@ cd -- "$(dirname -- "$0")"
 
 output="$PWD/../../../target/performance/$(date -u +%Y%m%dT%H%M%SZ)-$$"
 mkdir -p "$output"
+grep -E '^perf\..+\.limit_ms=' ../scripts/jmeter/performance.properties > "$output/limits.properties"
 
 jmeter_exit=0
 jmeter -n -t performance.jmx -q ../scripts/jmeter/performance.properties \

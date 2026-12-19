@@ -170,6 +170,10 @@ bash src/test/scripts/report.sh target/custom-tests/security-test
 allure open target/custom-tests/security-test/report
 ```
 
+## Тестирование производительности
+
+[Запуск JMeter, сводный PDF и отчёты по операциям](src/test/performance/README.md).
+
 ## Нагрузочное тестирование
 
 [Пользовательские сценарии JMeter, настройки нагрузки и отчёт по ролям](src/test/load/README.md).

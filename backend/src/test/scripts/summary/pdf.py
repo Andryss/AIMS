@@ -1,11 +1,12 @@
 """Reusable A4 layout for summary.json sections."""
 
 from io import BytesIO
+from math import ceil, floor, log10
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from xml.sax.saxutils import escape
 
-from reportlab.graphics.shapes import Drawing, Rect
+from reportlab.graphics.shapes import Circle, Drawing, Line, PolyLine, Rect, String
 from reportlab.lib.colors import HexColor, white
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
@@ -90,7 +91,74 @@ def progress(block):
     return [KeepTogether([header, Spacer(1, 5), bar(value, total, WIDTH)])]
 
 
+def time_series(block):
+    """Plot sampled series on a shared elapsed-time axis, leaving missing intervals blank."""
+    series = block["series"]
+    colors = [TEAL, HexColor("#C25723"), NAVY, HexColor("#8460A2"), HexColor("#407FC2")]
+    legend = [[]]
+    gap = 22
+    for i, line in enumerate(series):
+        width = 19 + pdfmetrics.stringWidth(line["label"], "Body", 9)
+        if sum(item[2] + gap for item in legend[-1]) + width > WIDTH:
+            legend.append([])
+        legend[-1].append((line["label"], colors[i % len(colors)], width))
+    left, right, bottom = 31, WIDTH - 12, 27 + 15 * len(legend)
+    top = bottom + 193
+    drawing = Drawing(WIDTH, top + 23)
+    end = max(block["duration"], 1)
+    peak = max(value for line in series for _, value in line["data"])
+    step = max(1, ceil(peak / 4))
+    magnitude = 10 ** floor(log10(step))
+    step = ceil(step / magnitude) * magnitude
+
+    def x(seconds):
+        return left + (right - left) * seconds / end
+
+    def label(px, py, text, anchor="middle"):
+        drawing.add(String(px, py, text, fontName="Body", fontSize=9, fillColor=SLATE, textAnchor=anchor))
+
+    for i in range(5):
+        y = bottom + (top - bottom) * i / 4
+        drawing.add(Line(left, y, right, y, strokeColor=LIGHT, strokeWidth=0.6))
+        label(left - 5, y - 3, str(i * step), "end")
+    tick = next((n for n in (1, 2, 5, 10, 15, 30, 60, 120, 300, 600) if n >= end / 7), ceil(end / 6))
+    for seconds in range(0, int(end) + 1, tick):
+        label(x(seconds), bottom - 14, f"{seconds} с")
+    for start, stop, title in block.get("periods", []):
+        if start > 0:
+            drawing.add(Line(x(start), bottom, x(start), top, strokeColor=SLATE,
+                             strokeDashArray=[2, 3], strokeWidth=0.6))
+        if pdfmetrics.stringWidth(title, "Body", 9) < x(stop) - x(start) - 4:
+            label(x((start + stop) / 2), top + 5, title)
+
+    for i, row in enumerate(legend):
+        cursor = (WIDTH - sum(item[2] for item in row) - gap * (len(row) - 1)) / 2
+        y = 8 + (len(legend) - i - 1) * 15
+        for title, color, width in row:
+            drawing.add(Line(cursor, y, cursor + 14, y, strokeColor=color, strokeWidth=2))
+            label(cursor + 19, y - 3, title, "start")
+            cursor += width + gap
+    for i, line in enumerate(series):
+        color = colors[i % len(colors)]
+        segments = []
+        previous = None
+        for seconds, value in line["data"]:
+            if previous is None or seconds - previous > block["interval"] * 1.5:
+                segments.append([])
+            y = bottom + (top - bottom) * value / (4 * step)
+            segments[-1].extend([x(seconds), y])
+            previous = seconds
+        for points in segments:
+            if len(points) == 2:
+                drawing.add(Circle(*points, 1.6, strokeColor=None, fillColor=color))
+            else:
+                drawing.add(PolyLine(points, strokeColor=color, strokeWidth=1.35, strokeLineJoin=1))
+    return drawing
+
+
 def chart(block):
+    if block["chart"] == "time_series":
+        return time_series(block)
     if block["chart"] != "bar":
         raise ValueError(f"Неизвестный вид диаграммы: {block['chart']}")
     values = block["data"]
@@ -111,19 +179,31 @@ def chart(block):
 
 
 def table(block):
-    rows = [[paragraph(cell, 10, SLATE, True) for cell in block["columns"]]]
-    for row in block["rows"]:
+    highlights = block.get("highlightColumns", [])
+    rows = [[paragraph(cell, 10, TEAL if j in highlights else SLATE, True)
+             for j, cell in enumerate(block["columns"])]]
+    for i, row in enumerate(block["rows"]):
         if len(row) != len(rows[0]):
             raise ValueError("Число значений в строке не совпадает с числом столбцов")
-        rows.append([paragraph(cell, 10.5) for cell in row])
+        is_total = block.get("totalRow", False) and i == len(block["rows"]) - 1
+        rows.append([paragraph(cell, 10.5, bold=is_total) for cell in row])
     weights = block.get("widths", [1] * len(rows[0]))
     if len(weights) != len(rows[0]) or any(weight <= 0 for weight in weights):
         raise ValueError("Для каждого столбца нужна положительная ширина")
     widths = [WIDTH * weight / sum(weights) for weight in weights]
-    return Table(rows, colWidths=widths, repeatRows=1, style=[
+    header = 0
+    style = []
+    if block.get("repeatTitle"):
+        rows.insert(0, [paragraph(block["title"], 14, bold=True)] + [""] * (len(widths) - 1))
+        header = 1
+        style.extend([("SPAN", (0, 0), (-1, 0)), ("LEFTPADDING", (0, 0), (0, 0), 0)])
+    if block.get("totalRow") and len(block["rows"]) > 1:
+        style.append(("NOSPLIT", (0, -2), (-1, -1)))
+    return Table(rows, colWidths=widths, repeatRows=header + 1, style=style + [
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("BACKGROUND", (0, 0), (-1, 0), HexColor("#EFF4F6")),
-        ("LINEBELOW", (0, 1), (-1, -1), 0.6, LIGHT),
+        ("BACKGROUND", (0, header), (-1, header), HexColor("#EFF4F6")),
+        *[("BACKGROUND", (j, header), (j, header), HexColor("#DDF1EC")) for j in highlights],
+        ("LINEBELOW", (0, header + 1), (-1, -1), 0.6, LIGHT),
         ("TOPPADDING", (0, 0), (-1, -1), 6),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
     ])
@@ -134,7 +214,7 @@ def section(block, base):
     if kind == "progress":
         return progress(block)
     result = []
-    if block.get("title"):
+    if block.get("title") and not block.get("repeatTitle"):
         result.append(paragraph(block["title"], 14, bold=True, keepWithNext=True, spaceAfter=7))
     if kind == "metrics":
         items = block["items"]
