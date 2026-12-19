@@ -5,7 +5,7 @@
 ```bash
 python3 -m venv target/jmeter-venv
 source target/jmeter-venv/bin/activate
-python -m pip install -r src/test/scripts/jmeter/requirements.txt
+python -m pip install -r src/test/scripts/jmeter/requirements.txt -r src/test/scripts/summary/requirements.txt
 python -m playwright install chromium --only-shell
 ```
 
@@ -29,6 +29,20 @@ export AIMS_BASE_URL=http://test-host:8080
   -Jstress.ramp_seconds=60 -Jstress.hold_seconds=10
 ```
 
+Открыть сводный PDF последнего прогона.
+
+```bash
+open target/custom-tests/stress-test/report/summary.pdf
+```
+
+Пересобрать сводный PDF без повторного запуска теста.
+
+```bash
+python3 -B src/test/stress/generate_summary.py target/custom-tests/stress-test
+```
+
+Для выбранного прогона замените `target/custom-tests/stress-test` на `target/stress/<каталог-запуска>/allure-data`.
+
 Открыть общий JMeter-отчёт и графики конкретной роли.
 
 ```bash
@@ -43,7 +57,7 @@ open "$results/roles/operator/report/index.html"
 open target/custom-tests/stress-test/report/index.html
 ```
 
-Повторно сформировать отчёты по JTL выбранного запуска.
+Повторно сформировать отчёты JMeter, Allure и сводный PDF по JTL выбранного запуска.
 
 ```bash
 python3 -B src/test/scripts/jmeter/report.py "$results" --type stress

@@ -3,7 +3,7 @@
 Usage: report.py RUN --type {performance,load,stress} [--allure-output DIR]
        [--jmeter-exit-code CODE]
 Reads raw.jtl, measured.jtl (extracted from raw.jtl for load/stress), and jmeter.exit.
-Writes HTML dashboards, PNG charts, and Allure results/report under RUN;
+Writes HTML dashboards, PNG charts, Allure results and a PDF summary under RUN;
 --allure-output sets the link to the latest Allure report.
 The type selects the plan/properties, grouping by operations or roles, and charts.
 """
@@ -271,7 +271,9 @@ def generate(run, allure_output, report_type, jmeter_exit=None):
         return 2
     print(f"JMeter: {run / 'report/index.html'}\nДетализация: {run / ('roles' if load else 'operations')}")
     print(f"Allure прогона: {run / 'allure-report/index.html'}\nПоследний Allure: {allure_output / 'report/index.html'}")
-    if report_type in ("performance", "load") and measured and (run / "report/statistics.json").is_file():
+    # Stress can stop on the very first setup request, before the dashboard exists.
+    setup_failed = is_stress and not measured and not problem and any(op["failure_count"] for op in operations.values())
+    if setup_failed or (measured and (run / "report/statistics.json").is_file()):
         subprocess.run([sys.executable, "-B", str(ROOT / report_type / "generate_summary.py"), str(output)], check=True)
         print(f"Сводный отчёт: {output / 'report/summary.pdf'}")
     if is_stress:

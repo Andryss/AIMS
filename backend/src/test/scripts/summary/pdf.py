@@ -133,6 +133,12 @@ def time_series(block, width=WIDTH, height=193):
         if title and pdfmetrics.stringWidth(title, "Body", 9) < x(stop) - x(start) - 4:
             label(x((start + stop) / 2), top + 5, title)
 
+    if "event" in block:
+        at = x(block["event"]["time"])
+        color = HexColor("#B43531")
+        drawing.add(Line(at, bottom, at, top, strokeColor=color, strokeDashArray=[2, 2], strokeWidth=1))
+        drawing.add(Circle(at, top, 2.4, strokeColor=None, fillColor=color))
+
     for i, row in enumerate(legend):
         cursor = (width - sum(item[2] for item in row) - gap * (len(row) - 1)) / 2
         y = 8 + (len(legend) - i - 1) * 15
@@ -211,8 +217,8 @@ def table(block):
         ("BACKGROUND", (0, header), (-1, header), HexColor("#EFF4F6")),
         *[("BACKGROUND", (j, header), (j, header), HexColor("#DDF1EC")) for j in highlights],
         ("LINEBELOW", (0, header + 1), (-1, -1), 0.6, LIGHT),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), block.get("verticalPadding", 6)),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), block.get("verticalPadding", 6)),
     ])
 
 
@@ -235,7 +241,7 @@ def section(block, base):
         charts = block["charts"]
         width = WIDTH / len(charts)
         cells = [[paragraph(item["title"], 10, SLATE, True, alignment=1),
-                  time_series(item, width - 10, 52)] for item in charts]
+                  time_series(item, width - 10, block.get("height", 52))] for item in charts]
         result.append(Table([cells], colWidths=[width] * len(charts), style=[
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
             ("LEFTPADDING", (0, 0), (-1, -1), 5),

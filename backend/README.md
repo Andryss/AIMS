@@ -180,7 +180,7 @@ allure open target/custom-tests/security-test/report
 
 ## Стрессовое тестирование
 
-[Постепенный рост нагрузки до отказов и отчёты JMeter/Allure](src/test/stress/README.md).
+[Рост нагрузки до первой ошибки и сводный PDF по результатам JMeter и Allure](src/test/stress/README.md).
 
 ## Объемное тестирование
 

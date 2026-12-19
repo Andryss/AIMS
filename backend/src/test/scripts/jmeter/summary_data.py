@@ -37,6 +37,24 @@ def timeline(axis, title, data, periods=None):
             "periods": periods or []}
 
 
+def active_users(axis, threads, periods):
+    """JMeter records the active thread count when a request finishes."""
+    points = []
+    for t, count in sorted(threads):
+        if t > axis["maxX"]:
+            break
+        if not points or points[-1][1] != count:
+            if points:
+                points.append((t, points[-1][1]))
+            points.append((t, count))
+    if not points:
+        raise ValueError("Нет данных об активных потоках JMeter")
+    points.append((axis["maxX"], points[-1][1]))
+    chart = timeline(axis, "Активные пользователи", {"Потоки": points}, periods)
+    chart["interval"] = chart["duration"]
+    return chart
+
+
 def response_times(source, axis, periods=None):
     graph = graph_data(source, "responseTimePercentilesOverTime")
     data = {s["label"]: s["data"] for s in graph["series"]}
