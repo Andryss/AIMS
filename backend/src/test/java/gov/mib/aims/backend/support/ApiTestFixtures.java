@@ -9,6 +9,7 @@ import gov.mib.aims.backend.generated.model.SetIncidentResponsibleRequest;
 import gov.mib.aims.backend.generated.model.SignInRequest;
 import gov.mib.aims.backend.generated.model.SaveEquipmentMovementRequest;
 import gov.mib.aims.backend.generated.model.EquipmentMovementOperationApi;
+import gov.mib.aims.backend.generated.model.EquipmentTypeApi;
 import gov.mib.aims.backend.generated.model.EquipmentMovementStatusApi;
 import gov.mib.aims.backend.generated.model.ChangeEquipmentMovementStatusRequest;
 import gov.mib.aims.backend.repository.AppUserRepository;
@@ -83,14 +84,18 @@ public final class ApiTestFixtures {
         return objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asLong();
     }
 
-    /**
-     * Создает выдачу или возврат по инциденту.
-     */
-    public long createEquipmentMovement(String token, Long incidentId, Long responsibleUserId,
-                                         EquipmentMovementOperationApi operation, Long sourceId,
-                                         List<Long> equipmentIds) throws Exception {
-        var request = new SaveEquipmentMovementRequest().incidentId(incidentId).responsibleUserId(responsibleUserId)
-                .operation(operation).sourceIssueMovementId(sourceId).equipmentIds(equipmentIds);
+    public long createEquipmentIssue(String token, Long incidentId, int quantity) throws Exception {
+        return createMovement(token, new SaveEquipmentMovementRequest().incidentId(incidentId)
+                .operation(EquipmentMovementOperationApi.ISSUE).equipmentType(EquipmentTypeApi.NEURALYZER)
+                .quantity(quantity));
+    }
+
+    public long createEquipmentReturn(String token, Long incidentId, Long sourceId, List<Long> ids) throws Exception {
+        return createMovement(token, new SaveEquipmentMovementRequest().incidentId(incidentId)
+                .operation(EquipmentMovementOperationApi.RETURN).sourceIssueMovementId(sourceId).equipmentIds(ids));
+    }
+
+    private long createMovement(String token, SaveEquipmentMovementRequest request) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/v1/equipment-movements")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token).contentType(APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
@@ -103,10 +108,16 @@ public final class ApiTestFixtures {
      */
     public void changeEquipmentMovementStatus(String token, Long id, EquipmentMovementStatusApi target)
             throws Exception {
+        changeEquipmentMovementStatus(token, id, target, null, null);
+    }
+
+    public void changeEquipmentMovementStatus(String token, Long id, EquipmentMovementStatusApi target,
+                                              Long recipientUserId, List<Long> equipmentIds) throws Exception {
         mockMvc.perform(patch("/api/v1/equipment-movements/" + id + "/status")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token).contentType(APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new ChangeEquipmentMovementStatusRequest()
-                                .status(target).comment("Причина"))))
+                                .status(target).recipientUserId(recipientUserId)
+                                .equipmentIds(equipmentIds).comment("Причина"))))
                 .andExpect(status().isOk());
     }
 

@@ -1,18 +1,14 @@
-import { formatUserLabel } from '../utils/users';
 import React, { FormEvent, useEffect, useState } from 'react';
 import * as api from '../api/client';
-import { EQUIPMENT_PAGE_SIZE, outstandingEquipment } from '../equipmentLabels';
+import { EQUIPMENT_TYPE_LABELS, outstandingEquipment } from '../equipmentLabels';
 import { useMutation } from '../hooks/useMutation';
-import { useUsersMap } from '../hooks/useUsersMap';
-import { EquipmentListResponse, EquipmentMovementResponse, EquipmentResponse, SaveEquipmentMovementRequest, UserSummary } from '../types';
+import { EquipmentType, EquipmentMovementResponse, EquipmentResponse, SaveEquipmentMovementRequest } from '../types';
 
-import { EmployeeSearch } from './EmployeeSearch';
-import { UserChip } from './UserChip';
 import { Button } from './ui/Button';
 import { FormField } from './ui/FormField';
 import { Modal } from './ui/Modal';
 import { LoadingBlock } from './ui/LoadingBlock';
-import { Pagination } from './ui/Pagination';
+import { EquipmentPicker } from './EquipmentPicker';
 
 interface EquipmentMovementEditorModalProps {
   token: string;
@@ -28,36 +24,26 @@ export function EquipmentMovementEditorModal({ token, open, incidentId, movement
   sourceIssue = null, onClose, onSaved }: EquipmentMovementEditorModalProps) {
   const returning = movement?.operation === 'RETURN' || sourceIssue != null;
   const [source, setSource] = useState<EquipmentMovementResponse | null>(sourceIssue);
-  const [responsible, setResponsible] = useState<UserSummary | null>(null);
   const [selected, setSelected] = useState<Map<number, EquipmentResponse>>(new Map());
   const [comment, setComment] = useState('');
-  const [input, setInput] = useState('');
-  const [q, setQ] = useState('');
-  const [page, setPage] = useState(0);
-  const [result, setResult] = useState<EquipmentListResponse | null>(null);
+  const [type, setType] = useState<EquipmentType | ''>('');
+  const [quantity, setQuantity] = useState('1');
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const mutation = useMutation(JSON.stringify([token, open, incidentId, movement?.id, sourceIssue?.id]));
   const { busy: submitting, error, setError } = mutation;
   const [revision, setRevision] = useState(0);
-  const users = useUsersMap(token, [responsible?.id, source?.responsibleUserId]);
   const sourceId = sourceIssue?.id ?? movement?.sourceIssueMovementId;
 
   useEffect(() => {
     if (!open) { return; }
-    const holderId = sourceIssue?.responsibleUserId ?? movement?.responsibleUserId;
-    setResponsible(holderId ? { id: holderId, login: `#${holderId}` } : null);
     setSelected(new Map(movement?.equipment.map((item) => [item.id, item]) ?? []));
     setComment(movement?.comment ?? '');
     setSource(sourceIssue);
-    setInput(''); setQ(''); setPage(0);
-    setResult(null); setError(null); setLoadError(null);
+    setType(movement?.equipmentType ?? '');
+    setQuantity(String(movement?.quantity ?? 1));
+    setError(null); setLoadError(null); setLoading(false);
   }, [open, token, incidentId, movement, sourceIssue, setError]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => { setQ(input.trim()); setPage(0); }, 300);
-    return () => window.clearTimeout(timer);
-  }, [input]);
 
   useEffect(() => {
     if (!open || !returning || !sourceId) { return; }
@@ -74,58 +60,34 @@ export function EquipmentMovementEditorModal({ token, open, incidentId, movement
     return () => { cancelled = true; };
   }, [token, open, returning, sourceId, revision]);
 
-  useEffect(() => {
-    if (!open || returning) { return; }
-    setResult(null);
-    setLoadError(null);
-    setLoading(false);
-    if (input.trim().length < 2 || input.trim() !== q) { return; }
-    let cancelled = false;
-    setLoading(true);
-
-    api.listEquipment(token, { q, status: 'AVAILABLE', page, size: EQUIPMENT_PAGE_SIZE })
-      .then((response) => { if (!cancelled) { setResult(response); } })
-      .catch((err: unknown) => {
-        if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Не удалось загрузить оборудование'); }
-      }).finally(() => { if (!cancelled) { setLoading(false); } });
-
-    return () => { cancelled = true; };
-  }, [token, open, returning, input, q, page, revision]);
-
   if (!open) { return null; }
 
-  const available = returning ? (source ? outstandingEquipment(source.equipment, source.id) : []) : result?.items ?? [];
-  const searching = input.trim().length >= 2 && input.trim() === q;
-  const matches = returning ? available.filter((item) =>
-    `${item.model} ${item.serialNumber}`.toLowerCase().includes(q.toLowerCase())) : available;
-  const candidates = (returning ? matches.slice(page * EQUIPMENT_PAGE_SIZE, (page + 1) * EQUIPMENT_PAGE_SIZE) : matches)
-    .filter((item) => !selected.has(item.id));
-  const holderId = returning ? source?.responsibleUserId : responsible?.id;
+  const available = source ? outstandingEquipment(source.equipment, source.id) : [];
   const close = () => { if (!mutation.isBusy()) { onClose(); } };
-  const add = (item: EquipmentResponse) => setSelected((previous) => new Map(previous).set(item.id, item));
-  const remove = (id: number) => setSelected((previous) => {
-    const next = new Map(previous);
-    next.delete(id);
-    return next;
-  });
-
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (mutation.isBusy()) { return; }
-    if (!holderId || selected.size === 0) {
-      setError('Укажите ответственного и выберите оборудование');
-      return;
+    let payload: SaveEquipmentMovementRequest;
+    if (returning) {
+      if (!source || !selected.size) {
+        setError('Выберите оборудование');
+        return;
+      }
+      if (Array.from(selected.keys()).some((id) => !available.some((item) => item.id === id))) {
+        setError('Выбранное оборудование больше не числится по этой выдаче. Обновите доступность');
+        return;
+      }
+      payload = { operation: 'RETURN', incidentId: source.incidentId, sourceIssueMovementId: source.id,
+        equipmentIds: Array.from(selected.keys()) };
+    } else {
+      const count = Number(quantity);
+      if (!type || !Number.isInteger(count) || count < 1 || count > 2147483647) {
+        setError('Укажите тип оборудования и целое положительное количество');
+        return;
+      }
+      payload = { operation: 'ISSUE', incidentId, equipmentType: type, quantity: count };
     }
-    if (returning && (!source || Array.from(selected.keys()).some((id) => !available.some((item) => item.id === id)))) {
-      setError('Выбранное оборудование больше не числится по этой выдаче. Обновите доступность');
-      return;
-    }
-
-    const payload: SaveEquipmentMovementRequest = {
-      operation: returning ? 'RETURN' : 'ISSUE', incidentId: returning ? source!.incidentId : incidentId,
-      responsibleUserId: holderId, sourceIssueMovementId: returning ? source!.id : null,
-      equipmentIds: Array.from(selected.keys()), ...(comment.trim() ? { comment: comment.trim() } : {}),
-    };
+    if (comment.trim()) { payload.comment = comment.trim(); }
     const session = mutation.start();
     if (!session) { return; }
 
@@ -143,54 +105,32 @@ export function EquipmentMovementEditorModal({ token, open, incidentId, movement
     }
   };
 
-  const selectedUser = responsible ? { id: responsible.id,
-    login: responsible.login.startsWith('#') ? formatUserLabel(responsible.id, users) : responsible.login } : null;
-
   return (
     <Modal open={open} title={movement ? 'Редактировать заявку' : returning ? 'Заявка на возврат' : 'Заявка на выдачу'} onClose={close} busy={submitting} className="modal--equipment">
       <p>Инцидент #{returning ? source?.incidentId ?? incidentId : incidentId}
         {returning && sourceId ? ` · По выдаче #${sourceId}` : ''}</p>
       {error && <div className="alert alert--error" role="alert">{error}</div>}
-      <form className="form" onSubmit={submit}>
-        {returning ? <div className="field"><span className="field__label">Ответственный</span>
-          <UserChip login={formatUserLabel(source?.responsibleUserId, users)} /></div>
-          : <EmployeeSearch token={token} label="Ответственный" required value={selectedUser}
-            onChange={setResponsible} disabled={submitting} />}
-        <div className="field">
-          <input className="field__control" type="search" aria-label="Поиск оборудования"
-            placeholder="Найти по модели или серийному номеру" value={input} disabled={submitting}
-            onChange={(event) => { setInput(event.target.value); setPage(0); }} />
-        </div>
-        {loadError && <div className="alert alert--error" role="alert">{loadError}</div>}
-        {loading && <LoadingBlock label="Загрузка доступного оборудования…" inline />}
-        {input.trim().length < 2 && <p className="field__help">Введите минимум 2 символа для поиска оборудования</p>}
-        {searching && !loading && !loadError && candidates.length > 0 && (
-          <ul className="equipment-search-results" aria-label="Найденное оборудование">
-            {candidates.map((item) => <li key={item.id}>
-              <Button variant="ghost" aria-label={`Добавить ${item.serialNumber}`} disabled={submitting}
-                onClick={() => add(item)}>{item.model} · {item.serialNumber}</Button>
-            </li>)}
-          </ul>
-        )}
-        {searching && !loading && !loadError && candidates.length === 0 && <p className="field__help">
-          {matches.length > 0 ? 'Найденное оборудование уже выбрано' : 'Доступное оборудование не найдено'}
-        </p>}
-        {searching && !loadError && (returning ? matches.length > EQUIPMENT_PAGE_SIZE : result && result.totalPages > 1) && (
-          <Pagination page={page} totalPages={returning ? Math.ceil(matches.length / EQUIPMENT_PAGE_SIZE) : result!.totalPages}
-            totalElements={returning ? matches.length : result!.totalElements} loading={loading || submitting} onChange={setPage} />
-        )}
-        <section aria-label="Выбранное оборудование" className="equipment-selection">
-          <h3>Выбрано: {selected.size}</h3>
-          {selected.size === 0 && <p className="field__help">Добавьте оборудование из результатов поиска</p>}
-          {Array.from(selected.values()).map((item) => <div key={item.id} className="equipment-selection__item">
-            <span>{item.model} · {item.serialNumber}</span>
-            <Button variant="ghost" size="sm" disabled={submitting} aria-label={`Убрать ${item.serialNumber}`}
-              onClick={() => remove(item.id)}>×</Button>
-          </div>)}
-        </section>
-        {(error || loadError) && <Button variant="outline" onClick={() => setRevision((value) => value + 1)} disabled={loading || submitting}>
-          Обновить доступность
-        </Button>}
+      <form className="form" onSubmit={submit} noValidate>
+        {returning ? <>
+          {loadError && <div className="alert alert--error" role="alert">{loadError}</div>}
+          {loading && <LoadingBlock label="Загрузка оборудования…" inline />}
+          <EquipmentPicker token={token} available={available} selected={selected}
+            setSelected={setSelected} submitting={loading || submitting} />
+          {(loadError || error) && <Button variant="outline" disabled={loading || submitting}
+            onClick={() => setRevision((value) => value + 1)}>Обновить доступность</Button>}
+        </> : <>
+          <FormField label="Тип оборудования" required>
+            <select required disabled={submitting} value={type}
+              onChange={(event) => setType(event.target.value as EquipmentType | '')}>
+              <option value="">Выберите тип</option>
+              {Object.entries(EQUIPMENT_TYPE_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          </FormField>
+          <FormField label="Количество" required>
+            <input type="number" min={1} max={2147483647} step={1} required disabled={submitting}
+              value={quantity} onChange={(event) => setQuantity(event.target.value)} />
+          </FormField>
+        </>}
         <FormField label="Комментарий">
           <textarea value={comment} maxLength={4000} rows={3} disabled={submitting}
             onChange={(event) => setComment(event.target.value)} />

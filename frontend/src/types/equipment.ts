@@ -40,21 +40,22 @@ export type EquipmentHistoryEntry = HistoryEntry<{
 
 export type EquipmentHistoryListResponse = Page<EquipmentHistoryEntry>;
 
-export interface SaveEquipmentMovementRequest {
-  operation: EquipmentMovementOperation;
+export type SaveEquipmentMovementRequest = {
   incidentId: number;
-  responsibleUserId: number;
-  sourceIssueMovementId?: number | null;
-  equipmentIds: number[];
   comment?: string;
-}
+} & (
+  | { operation: 'ISSUE'; equipmentType: EquipmentType; quantity: number }
+  | { operation: 'RETURN'; sourceIssueMovementId: number; equipmentIds: number[] }
+);
 
 export interface EquipmentMovementResponse {
   id: number;
   operation: EquipmentMovementOperation;
   status: EquipmentMovementStatus;
   incidentId: number;
-  responsibleUserId: number;
+  equipmentType: EquipmentType;
+  quantity: number;
+  responsibleUserId?: number | null;
   sourceIssueMovementId?: number | null;
   createdByUserId: number;
   comment?: string | null;
@@ -74,6 +75,8 @@ export interface EquipmentMovementListQuery extends PageQuery {
 export type EquipmentMovementListResponse = Page<EquipmentMovementResponse>;
 
 export interface ChangeEquipmentMovementStatusRequest {
+  recipientUserId?: number;
+  equipmentIds?: number[];
   status: EquipmentMovementStatus;
   comment?: string;
 }

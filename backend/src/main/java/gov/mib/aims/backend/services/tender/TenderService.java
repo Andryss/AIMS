@@ -33,7 +33,7 @@ public interface TenderService {
      * Ищет тендеры с пагинацией.
      */
     TenderListResponse list(String q, TenderStatusApi status, EquipmentTypeApi type,
-                            Long incidentId, int page, int size);
+                            Long incidentId, Long movementId, int page, int size);
 
     /**
      * Начинает сбор предложений либо отменяет тендер.

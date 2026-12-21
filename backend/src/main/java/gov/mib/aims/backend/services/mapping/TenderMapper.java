@@ -31,6 +31,7 @@ public class TenderMapper {
     public TenderResponse toResponse(TenderEntity entity, Long winnerParticipantId) {
         return new TenderResponse().id(entity.getId()).winnerParticipantId(winnerParticipantId)
                 .equipmentType(EquipmentTypeApi.valueOf(entity.getEquipmentType().name()))
+                .equipmentMovementId(entity.getEquipmentMovementId())
                 .quantity(entity.getQuantity()).conditions(entity.getConditions()).incidentId(entity.getIncidentId())
                 .status(TenderStatusApi.valueOf(entity.getStatus().name())).createdByUserId(entity.getCreatedByUserId())
                 .createdAt(chronoService.toOffsetDateTime(entity.getCreatedAt()))

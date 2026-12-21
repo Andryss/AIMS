@@ -249,12 +249,11 @@ components:
         - REJECTED
 
     SaveEquipmentMovementRequest:
+      description: Для выдачи укажите equipmentType и quantity, для возврата — sourceIssueMovementId и equipmentIds.
       type: object
       required:
         - operation
         - incidentId
-        - responsibleUserId
-        - equipmentIds
       properties:
         operation:
           $ref: "#/components/schemas/EquipmentMovementOperationApi"
@@ -262,17 +261,19 @@ components:
           type: integer
           format: int64
           minimum: 1
-        responsibleUserId:
+        equipmentType:
+          $ref: "./equipment.yaml#/components/schemas/EquipmentTypeApi"
+        quantity:
           type: integer
-          format: int64
+          format: int32
           minimum: 1
+          description: Запрошенное количество экземпляров для выдачи
         sourceIssueMovementId:
           type: integer
           format: int64
           minimum: 1
         equipmentIds:
           type: array
-          minItems: 1
           items:
             type: integer
             format: int64
@@ -288,7 +289,8 @@ components:
         - operation
         - status
         - incidentId
-        - responsibleUserId
+        - equipmentType
+        - quantity
         - createdByUserId
         - createdAt
         - equipment
@@ -306,9 +308,17 @@ components:
           format: int64
           minimum: 1
         responsibleUserId:
+          description: Фактический получатель оборудования по выполненной выдаче
           type: integer
           format: int64
           minimum: 1
+        equipmentType:
+          $ref: "./equipment.yaml#/components/schemas/EquipmentTypeApi"
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Количество экземпляров в заявке на выдачу или возврат
         sourceIssueMovementId:
           type: integer
           format: int64
@@ -415,6 +425,18 @@ components:
       properties:
         status:
           $ref: "#/components/schemas/EquipmentMovementStatusApi"
+        equipmentIds:
+          description: Экземпляры, выбранные завхозом при выполнении выдачи
+          type: array
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+        recipientUserId:
+          description: Сотрудник, получающий оборудование. Обязателен только при выполнении выдачи.
+          type: integer
+          format: int64
+          minimum: 1
         comment:
           type: string
           maxLength: 4000

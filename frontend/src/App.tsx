@@ -131,7 +131,8 @@ function App() {
           {canReadTenders && <>
             <Route path="/tenders" element={<TendersTab token={accessToken} canCreate={canCreateTenders} />} />
             <Route path="/tenders/:id" element={<TenderDetailPage token={accessToken} permissions={profile.permissions}
-              currentUserId={currentUserId} canReadIncidents={access.canReadIncidents} canReadEquipment={canReadEquipment} />} />
+              currentUserId={currentUserId} canReadIncidents={access.canReadIncidents} canReadEquipment={canReadEquipment}
+              canReadMovements={canReadMovements} />} />
           </>}
           {canReadEquipment && <>
             <Route path="/equipment" element={<EquipmentTab token={accessToken} canWrite={canWriteEquipment} canCreateTenders={canReadTenders && canCreateTenders} />} />
@@ -142,7 +143,7 @@ function App() {
             <Route path="/equipment-movements" element={<EquipmentMovementsTab token={accessToken} />} />
             <Route path="/equipment-movements/:id" element={<EquipmentMovementDetailPage token={accessToken}
               canCreate={canCreateMovements} canProcess={canProcessMovements} currentUserId={currentUserId}
-              canReadEquipment={canReadEquipment} />} />
+              canReadEquipment={canReadEquipment} canReadTenders={canReadTenders} canCreateTenders={canCreateTenders} />} />
           </>}
           {showKnowledgeBaseTab && (
             <Route path="/aliens" element={<AlienKnowledgeBaseTab token={accessToken} canWrite={canWriteAliens} />} />

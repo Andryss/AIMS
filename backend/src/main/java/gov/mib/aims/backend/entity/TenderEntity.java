@@ -44,6 +44,9 @@ public class TenderEntity {
     @Column(name = "incident_id")
     private Long incidentId;
 
+    @Column(name = "equipment_movement_id")
+    private Long equipmentMovementId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TenderStatus status;

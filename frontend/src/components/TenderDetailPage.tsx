@@ -22,7 +22,7 @@ import { HistoryTab } from './ui/HistoryTab';
 import { LoadingBlock } from './ui/LoadingBlock';
 
 interface TenderDetailPageProps {
-  token: string; permissions: string[]; currentUserId?: number; canReadIncidents?: boolean; canReadEquipment?: boolean;
+  token: string; permissions: string[]; currentUserId?: number; canReadIncidents?: boolean; canReadEquipment?: boolean; canReadMovements?: boolean;
 }
 
 export function TenderDetailPage(props: TenderDetailPageProps) {
@@ -32,7 +32,7 @@ export function TenderDetailPage(props: TenderDetailPageProps) {
     : <Card><div className="alert alert--error" role="alert">Некорректный идентификатор тендера</div></Card>;
 }
 
-function TenderCard({ token, permissions, currentUserId, id, canReadIncidents = true, canReadEquipment = true }:
+function TenderCard({ token, permissions, currentUserId, id, canReadIncidents = true, canReadEquipment = true, canReadMovements }:
   TenderDetailPageProps & { id: number }) {
   const location = useLocation();
   const [tender, setTender] = useState<TenderResponse | null>(null);
@@ -98,6 +98,10 @@ function TenderCard({ token, permissions, currentUserId, id, canReadIncidents = 
           <div className="data-list__row"><dt>Тип оборудования</dt><dd>{EQUIPMENT_TYPE_LABELS[tender.equipmentType]}</dd></div>
           <div className="data-list__row"><dt>Количество оборудования</dt><dd>{tender.quantity}</dd></div>
           <div className="data-list__row"><dt>Условия закупки</dt><dd className="text-pre-wrap">{tender.conditions || '—'}</dd></div>
+          {tender.equipmentMovementId && <div className="data-list__row"><dt>Заявка на выдачу</dt><dd>
+            {canReadMovements ? <Link to={`/equipment-movements/${tender.equipmentMovementId}`}>
+              Заявка #{tender.equipmentMovementId}</Link> : `Заявка #${tender.equipmentMovementId}`}
+          </dd></div>}
           <div className="data-list__row"><dt>Инцидент-основание</dt><dd>{tender.incidentId != null
             ? canReadIncidents ? <Link to={`/incidents/${tender.incidentId}`}>Инцидент #{tender.incidentId}</Link> : `Инцидент #${tender.incidentId}` : '—'}</dd></div>
           <div className="data-list__row"><dt>Автор</dt><dd><UserChip login={formatUserLabel(tender.createdByUserId, users)} size={24} /></dd></div>

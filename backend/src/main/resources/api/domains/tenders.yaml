@@ -29,6 +29,13 @@ pathItems:
             type: integer
             format: int64
             minimum: 1
+        - name: equipmentMovementId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
         - $ref: "../common.yaml#/components/parameters/Page"
         - $ref: "../common.yaml#/components/parameters/Size"
       responses:
@@ -472,6 +479,11 @@ components:
         conditions:
           type: string
           maxLength: 4000
+        equipmentMovementId:
+          description: Заявка на выдачу, послужившая основанием закупки
+          type: integer
+          format: int64
+          minimum: 1
         incidentId:
           type: integer
           format: int64
@@ -501,6 +513,11 @@ components:
         conditions:
           type: string
           maxLength: 4000
+        equipmentMovementId:
+          description: Заявка на выдачу, послужившая основанием закупки
+          type: integer
+          format: int64
+          minimum: 1
         incidentId:
           type: integer
           format: int64

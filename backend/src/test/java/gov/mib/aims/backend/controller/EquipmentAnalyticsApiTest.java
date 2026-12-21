@@ -8,7 +8,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Map;
 
 import static org.hamcrest.Matchers.hasItem;
@@ -37,7 +36,7 @@ class EquipmentAnalyticsApiTest extends BaseApiTest {
         long incident = data.incident();
         long owner = appUserRepository.findByLogin("agent").orElseThrow().getId();
         long movement = data.create("equipment-movements", Map.of("operation", "ISSUE", "incidentId", incident,
-                "responsibleUserId", owner, "equipmentIds", List.of(equipment)));
+                "equipmentType", "NEURALYZER", "quantity", 1));
         var snapshot = data.snapshot("EQUIPMENT", equipment);
         data.clearHistory("EQUIPMENT", equipment);
         data.history("EQUIPMENT", equipment, FROM.minusSeconds(1), snapshot);
@@ -52,7 +51,7 @@ class EquipmentAnalyticsApiTest extends BaseApiTest {
         data.history("EQUIPMENT", equipment, TO.plusSeconds(1), snapshot);
         var move = data.snapshot("EQUIPMENT_MOVEMENT", movement);
         data.clearHistory("EQUIPMENT_MOVEMENT", movement);
-        ((ObjectNode) move.get("movement")).put("status", "COMPLETED");
+        ((ObjectNode) move.get("movement")).put("status", "COMPLETED").put("responsibleUserId", owner);
         data.history("EQUIPMENT_MOVEMENT", movement, FROM, move);
         ((ObjectNode) move.get("movement")).put("responsibleUserId", 999999);
         data.history("EQUIPMENT_MOVEMENT", movement, TO.plusSeconds(1), move);
@@ -89,31 +88,40 @@ class EquipmentAnalyticsApiTest extends BaseApiTest {
     }
 
     @Test
-    void countsOneOpenRequestAcrossMultipleEquipmentTypes() throws Exception {
-        long first = equipment("NEURALYZER", "SN-1");
-        long second = equipment("NEUTRALIZER", "SN-2");
-        var one = data.snapshot("EQUIPMENT", first);
-        var two = data.snapshot("EQUIPMENT", second);
-        data.clearHistory("EQUIPMENT", first);
-        data.clearHistory("EQUIPMENT", second);
-        data.history("EQUIPMENT", first, FROM.minusSeconds(1), one);
-        data.history("EQUIPMENT", second, FROM.minusSeconds(1), two);
-        long owner = appUserRepository.findByLogin("agent").orElseThrow().getId();
-        long movement = data.create("equipment-movements", Map.of("operation", "ISSUE",
-                "incidentId", data.incident(), "responsibleUserId", owner, "equipmentIds", List.of(first, second)));
-        var snapshot = data.snapshot("EQUIPMENT_MOVEMENT", movement);
-        data.clearHistory("EQUIPMENT_MOVEMENT", movement);
-        data.history("EQUIPMENT_MOVEMENT", movement, FROM, snapshot);
-        ((ObjectNode) snapshot.get("movement")).put("status", "CANCELLED");
-        data.history("EQUIPMENT_MOVEMENT", movement, TO, snapshot);
+    void groupsOpenRequestsByTypeAtCutoff() throws Exception {
+        long incident = data.incident();
+        for (String type : new String[]{"NEURALYZER", "NEUTRALIZER"}) {
+            long movement = data.create("equipment-movements", Map.of("operation", "ISSUE",
+                    "incidentId", incident, "equipmentType", type, "quantity", 2));
+            var snapshot = data.snapshot("EQUIPMENT_MOVEMENT", movement);
+            data.clearHistory("EQUIPMENT_MOVEMENT", movement);
+            data.history("EQUIPMENT_MOVEMENT", movement, FROM, snapshot);
+            ((ObjectNode) snapshot.get("movement")).put("status", "CANCELLED");
+            data.history("EQUIPMENT_MOVEMENT", movement, TO, snapshot);
+        }
 
-        report("open-requests").andExpect(status().isOk()).andExpect(jsonPath("$.totalCount").value(1))
+        report("open-requests").andExpect(status().isOk()).andExpect(jsonPath("$.totalCount").value(2))
                 .andExpect(jsonPath("$.items.length()").value(2))
-                .andExpect(jsonPath("$.items[0].requestCount").value(1));
+                .andExpect(jsonPath("$.items[0].requestCount").value(1))
+                .andExpect(jsonPath("$.items[0].unitCount").value(2));
+        mockMvc.perform(get(URL + "/open-requests").param("from", FROM.toString()).param("to", TO.toString())
+                .param("equipmentType", "NEUTRALIZER").header(HttpHeaders.AUTHORIZATION, token()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalCount").value(1))
+                .andExpect(jsonPath("$.items[0].equipmentType").value("NEUTRALIZER"));
         mockMvc.perform(get(URL + "/open-requests").param("from", FROM.toString()).param("to", TO.toString())
                 .param("responsibleUserId", "999999").header(HttpHeaders.AUTHORIZATION, token()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalCount").value(0));
-        report("total-at-to").andExpect(status().isOk()).andExpect(jsonPath("$.count").value(2));
+    }
+
+    @Test
+    void countsDemandEvenWithEmptyWarehouse() throws Exception {
+        long id = data.create("equipment-movements", Map.of("operation", "ISSUE",
+                "incidentId", data.incident(), "equipmentType", "NEURALYZER", "quantity", 5));
+        var snapshot = data.snapshot("EQUIPMENT_MOVEMENT", id);
+        data.clearHistory("EQUIPMENT_MOVEMENT", id);
+        data.history("EQUIPMENT_MOVEMENT", id, FROM, snapshot);
+        report("open-requests").andExpect(status().isOk()).andExpect(jsonPath("$.totalCount").value(1))
+                .andExpect(jsonPath("$.items[0].unitCount").value(5));
     }
 
     @Test
@@ -134,10 +142,9 @@ class EquipmentAnalyticsApiTest extends BaseApiTest {
     @Test
     void countsRepeatedCyclesAndDeduplicatesTheSameMovementEvent() throws Exception {
         long id = equipment("NEURALYZER", "SN-CYCLES");
-        long owner = appUserRepository.findByLogin("agent").orElseThrow().getId();
         long incident = data.incident();
         Map<String, Object> body = Map.of("operation", "ISSUE", "incidentId", incident,
-                "responsibleUserId", owner, "equipmentIds", List.of(id));
+                "equipmentType", "NEURALYZER", "quantity", 1);
         long first = data.create("equipment-movements", body);
         long returned = data.create("equipment-movements", body);
         long second = data.create("equipment-movements", body);

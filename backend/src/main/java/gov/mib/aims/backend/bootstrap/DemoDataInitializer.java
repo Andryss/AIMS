@@ -310,20 +310,21 @@ public class DemoDataInitializer implements ApplicationRunner {
 
         var issued = asUser("storekeeper", () -> movementService.create(new SaveEquipmentMovementRequest()
                 .operation(EquipmentMovementOperationApi.ISSUE).incidentId(incidentId)
-                .responsibleUserId(userId("agent"))
-                .addEquipmentIdsItem(first.getId()).comment("Демо: выдача оборудования оперативной группе.")));
+                .equipmentType(first.getType()).quantity(1)
+                .comment("Демо: выдача оборудования оперативной группе.")));
         asUser("storekeeper", () -> movementService.changeStatus(issued.getId(),
                 new ChangeEquipmentMovementStatusRequest().status(EquipmentMovementStatusApi.PROCESSING)));
         asUser("storekeeper", () -> movementService.changeStatus(issued.getId(),
-                new ChangeEquipmentMovementStatusRequest().status(EquipmentMovementStatusApi.COMPLETED)));
+                new ChangeEquipmentMovementStatusRequest().status(EquipmentMovementStatusApi.COMPLETED)
+                        .recipientUserId(userId("agent")).addEquipmentIdsItem(first.getId())));
         asUser("agent", () -> movementService.create(new SaveEquipmentMovementRequest()
                 .operation(EquipmentMovementOperationApi.ISSUE).incidentId(incidentId)
-                .responsibleUserId(userId("agent"))
-                .addEquipmentIdsItem(second.getId()).comment("Демо: дополнительный экземпляр, ожидает выдачи.")));
+                .equipmentType(second.getType()).quantity(1)
+                .comment("Демо: дополнительный экземпляр, ожидает выдачи.")));
         var cancelled = asUser("storekeeper", () -> movementService.create(new SaveEquipmentMovementRequest()
                 .operation(EquipmentMovementOperationApi.ISSUE).incidentId(incidentId)
-                .responsibleUserId(userId("agent"))
-                .addEquipmentIdsItem(third.getId()).comment("Демо: отменённая выдача.")));
+                .equipmentType(third.getType()).quantity(1)
+                .comment("Демо: отменённая выдача.")));
         asUser("storekeeper", () -> movementService.changeStatus(cancelled.getId(),
                 new ChangeEquipmentMovementStatusRequest().status(EquipmentMovementStatusApi.CANCELLED)
                         .comment("Оборудование осталось в резерве склада.")));

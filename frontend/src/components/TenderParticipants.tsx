@@ -13,6 +13,7 @@ import { TenderParticipantListResponse, TenderParticipantResponse, TenderRespons
 import { TenderParticipantEditorModal } from './TenderParticipantEditorModal';
 import { UserChip } from './UserChip';
 import { Button } from './ui/Button';
+import { EditIcon } from './ui/EditIcon';
 import { EmptyState } from './ui/EmptyState';
 import { LoadingBlock } from './ui/LoadingBlock';
 import { Pagination } from './ui/Pagination';
@@ -92,7 +93,8 @@ export function TenderParticipants({ token, tender, canManage, onChanged, onCoun
           <td><UserChip login={formatUserLabel(item.createdByUserId, users)} size={24} /></td>
           <td>{formatDateTime(item.createdAt)}</td>
           {writable && <td><div className="page-actions">
-            <Button variant="ghost" onClick={() => { setEditing(item); setEditorOpen(true); }}>Редактировать предложение</Button>
+            <Button variant="ghost" className="icon-button" aria-label="Редактировать предложение" title="Редактировать предложение"
+              onClick={() => { setEditing(item); setEditorOpen(true); }}><EditIcon /></Button>
             <Button variant="outline" disabled={saving} onClick={() => { setSelected(item); setError(null); mutation.setError(null); }}>Выбрать победителя</Button>
           </div></td>}
         </tr>)}</tbody>

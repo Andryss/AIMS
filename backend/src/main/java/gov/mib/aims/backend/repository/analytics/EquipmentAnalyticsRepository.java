@@ -50,18 +50,17 @@ public interface EquipmentAnalyticsRepository extends Repository<EquipmentEntity
                         OR CAST(m.s->>'responsibleUserId' AS bigint) = :responsibleUserId)
                     AND (CAST(:incidentId AS bigint) IS NULL OR CAST(m.s->>'incidentId' AS bigint) = :incidentId)
             ), open_movements AS (
-                SELECT * FROM latest WHERE entity_type = 'EQUIPMENT_MOVEMENT'
+                SELECT s->>'operation' AS operation, s->>'equipmentType' AS type,
+                    CAST(s->>'quantity' AS integer) AS units
+                FROM latest WHERE entity_type = 'EQUIPMENT_MOVEMENT'
                     AND s->>'status' IN ('PENDING', 'PROCESSING')
+                    AND (CAST(:equipmentType AS text) IS NULL OR s->>'equipmentType' = :equipmentType)
                     AND (CAST(:responsibleUserId AS bigint) IS NULL
                         OR CAST(s->>'responsibleUserId' AS bigint) = :responsibleUserId)
                     AND (CAST(:incidentId AS bigint) IS NULL OR CAST(s->>'incidentId' AS bigint) = :incidentId)
-            ), request_items AS (
-                SELECT m.entity_id, m.s->>'operation' AS operation, e.s->>'type' AS type
-                FROM open_movements m CROSS JOIN LATERAL jsonb_array_elements(m.s->'equipment') item
-                    JOIN stock e ON e.entity_id = CAST(item->>'id' AS bigint)
             ), request_groups AS (
-                SELECT type, operation, count(DISTINCT entity_id) AS request_count, count(*) AS units
-                FROM request_items GROUP BY type, operation
+                SELECT type, operation, count(*) AS request_count, sum(units) AS units
+                FROM open_movements GROUP BY type, operation
             ), deliveries AS (
                 SELECT s FROM latest WHERE entity_type = 'TENDER' AND s->>'status' = 'AWAITING_DELIVERY'
                     AND (CAST(:equipmentType AS text) IS NULL OR s->>'equipmentType' = :equipmentType)
@@ -220,7 +219,7 @@ public interface EquipmentAnalyticsRepository extends Repository<EquipmentEntity
                 , 'items', coalesce((SELECT jsonb_agg(jsonb_build_object(
                     'equipmentType', type, 'operation', operation, 'requestCount', request_count, 'unitCount', units)
                     ORDER BY type, operation) FROM request_groups), '[]')
-                , 'totalCount', (SELECT count(DISTINCT entity_id) FROM request_items)
+                , 'totalCount', (SELECT count(*) FROM open_movements)
             ) AS text)
             """, nativeQuery = true)
     String openRequests(@Param("from") Instant from, @Param("to") Instant to,

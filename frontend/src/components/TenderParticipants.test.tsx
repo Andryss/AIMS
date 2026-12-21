@@ -13,6 +13,16 @@ beforeEach(() => {
   (api.batchUsers as jest.Mock).mockResolvedValue({ items: [{ id: 2, login: 'manager' }] });
 });
 
+it('opens the selected proposal from the edit icon', async () => {
+  render(<TenderParticipants token="tok" tender={mockTender({ status: 'COLLECTING_OFFERS' })}
+    canManage onChanged={jest.fn()} />);
+  const edit = await screen.findByRole('button', { name: 'Редактировать предложение' });
+  expect(edit).toHaveAttribute('title', 'Редактировать предложение');
+  expect(edit).not.toHaveTextContent('Редактировать предложение');
+  await userEvent.click(edit);
+  expect(screen.getByLabelText(/Предложение/)).toHaveValue('Поставка за пять дней');
+});
+
 it('requires confirmation, blocks duplicate winner selection and preserves errors', async () => {
   (api.selectTenderWinner as jest.Mock).mockRejectedValue(new Error('Тендер уже изменён'));
   render(<TenderParticipants token="tok" tender={mockTender({ status: 'COLLECTING_OFFERS' })}

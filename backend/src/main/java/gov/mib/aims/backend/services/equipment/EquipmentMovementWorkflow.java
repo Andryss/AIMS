@@ -11,14 +11,15 @@ import gov.mib.aims.backend.model.EquipmentMovementOperation;
 import gov.mib.aims.backend.model.EquipmentMovementStatus;
 import gov.mib.aims.backend.model.EquipmentStatus;
 import gov.mib.aims.backend.model.Role;
+import gov.mib.aims.backend.repository.AppUserRepository;
 import gov.mib.aims.backend.repository.EquipmentMovementItemRepository;
-import gov.mib.aims.backend.repository.EquipmentRepository;
 import gov.mib.aims.backend.services.ChronoService;
 import gov.mib.aims.backend.services.auth.CurrentUserService;
 import gov.mib.aims.backend.services.history.EntityHistoryService;
 import gov.mib.aims.backend.services.mapping.EquipmentMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Objects;
@@ -31,8 +32,9 @@ import java.util.Objects;
 public class EquipmentMovementWorkflow {
 
     private final CurrentUserService currentUserService;
+    private final AppUserRepository userRepository;
     private final EquipmentMovementItemRepository itemRepository;
-    private final EquipmentRepository equipmentRepository;
+    private final EquipmentMovementItems items;
     private final EntityHistoryService historyService;
     private final EquipmentMapper equipmentMapper;
     private final ChronoService chronoService;
@@ -41,7 +43,7 @@ public class EquipmentMovementWorkflow {
      * Проверяет переход и права, затем применяет изменение в транзакции сервиса.
      */
     public EquipmentMovementEntity changeStatus(EquipmentMovementEntity movement, EquipmentMovementStatus target,
-                                                String comment) {
+                                                String comment, Long recipientUserId, List<Long> equipmentIds) {
         EquipmentMovementStatus from = movement.getStatus();
         boolean termination = target == EquipmentMovementStatus.CANCELLED || target == EquipmentMovementStatus.REJECTED;
         boolean allowed = (from == EquipmentMovementStatus.PENDING
@@ -54,7 +56,24 @@ public class EquipmentMovementWorkflow {
 
         assertActor(movement, target);
         assertComment(target, comment);
-        return applyStatus(movement, target);
+        if (target == EquipmentMovementStatus.COMPLETED
+                && movement.getOperation() == EquipmentMovementOperation.ISSUE) {
+            if (recipientUserId == null) {
+                throw Errors.validationError("Выберите получателя оборудования");
+            }
+            if (!userRepository.existsById(recipientUserId)) {
+                throw Errors.userNotFound();
+            }
+            movement.setResponsibleUserId(recipientUserId);
+        } else if (recipientUserId != null || !CollectionUtils.isEmpty(equipmentIds)) {
+            throw Errors.validationError("Получатель и экземпляры указываются только при выполнении выдачи");
+        }
+        if (target == EquipmentMovementStatus.COMPLETED) {
+            complete(movement, equipmentIds);
+        } else {
+            movement.setStatus(target);
+        }
+        return movement;
     }
 
     private void assertActor(EquipmentMovementEntity movement, EquipmentMovementStatus target) {
@@ -72,22 +91,22 @@ public class EquipmentMovementWorkflow {
         }
     }
 
-    private EquipmentMovementEntity applyStatus(EquipmentMovementEntity movement, EquipmentMovementStatus target) {
-        if (target == EquipmentMovementStatus.COMPLETED) {
-            complete(movement);
-        } else {
-            movement.setStatus(target);
-        }
-
-        return movement;
-    }
-
-    private void complete(EquipmentMovementEntity movement) {
-        List<Long> ids = itemRepository.findAllByMovementIdInOrderByIdAsc(List.of(movement.getId())).stream()
-                .map(EquipmentMovementItemEntity::getEquipmentItemId).toList();
-        List<EquipmentEntity> equipment = equipmentRepository.findAllByIdForUpdate(ids);
-
+    private void complete(EquipmentMovementEntity movement, List<Long> selected) {
         boolean issue = movement.getOperation() == EquipmentMovementOperation.ISSUE;
+        List<Long> ids;
+        if (issue) {
+            if (selected == null || selected.size() != movement.getQuantity()) {
+                throw Errors.validationError("Количество экземпляров должно соответствовать заявке");
+            }
+            ids = selected;
+        } else {
+            ids = itemRepository.findAllByMovementIdInOrderByIdAsc(List.of(movement.getId())).stream()
+                    .map(EquipmentMovementItemEntity::getEquipmentItemId).toList();
+        }
+        List<EquipmentEntity> equipment = items.lock(ids);
+        if (issue && equipment.stream().anyMatch(item -> item.getType() != movement.getEquipmentType())) {
+            throw Errors.validationError("Тип выбранного оборудования должен соответствовать заявке");
+        }
 
         for (EquipmentEntity item : equipment) {
             if (issue ? item.getStatus() != EquipmentStatus.AVAILABLE
@@ -99,6 +118,9 @@ public class EquipmentMovementWorkflow {
             }
         }
 
+        if (issue) {
+            items.save(movement.getId(), ids);
+        }
         movement.setStatus(EquipmentMovementStatus.COMPLETED);
         movement.setCompletedAt(chronoService.now());
 

@@ -46,7 +46,7 @@ export function EquipmentMovementsTab({ token }: { token: string }) {
         <FormField label="Инцидент"><input type="number" min={1} placeholder="Номер инцидента"
           value={incidentId ?? ''} onChange={(event) => filter('incidentId', positiveId(event.target.value)
             ? event.target.value : '')} /></FormField>
-        <EmployeeSearch token={token} label="Ответственный"
+        <EmployeeSearch token={token} label="Получатель"
           value={responsibleUserId ? { id: responsibleUserId, login: formatUserLabel(responsibleUserId, users) } : null}
           onChange={(user) => filter('responsibleUserId', user ? String(user.id) : '')} />
       </div>

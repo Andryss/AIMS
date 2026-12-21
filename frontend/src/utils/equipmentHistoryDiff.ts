@@ -28,7 +28,9 @@ function movementFields(movement: EquipmentMovementResponse): Fields {
     'Операция': MOVEMENT_OPERATION_LABELS[movement.operation],
     'Статус': MOVEMENT_STATUS_LABELS[movement.status],
     'Инцидент': { kind: 'incident', id: movement.incidentId },
-    'Ответственный': { kind: 'user', id: movement.responsibleUserId },
+    'Тип оборудования': EQUIPMENT_TYPE_LABELS[movement.equipmentType],
+    'Количество': String(movement.quantity),
+    'Получатель': { kind: 'user', id: movement.responsibleUserId ?? null },
     'Исходная выдача': { kind: 'movement', id: movement.sourceIssueMovementId ?? null },
     'Оборудование': { kind: 'equipment', items: [...movement.equipment].sort((a, b) => a.id - b.id)
       .map(({ id, model, serialNumber }) => ({ id, model, serialNumber })) },

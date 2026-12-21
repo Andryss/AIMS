@@ -5,7 +5,6 @@ import gov.mib.aims.backend.generated.model.CreateIncidentRequest;
 import gov.mib.aims.backend.generated.model.IncidentEventTypeApi;
 import gov.mib.aims.backend.generated.model.IncidentStatusApi;
 import gov.mib.aims.backend.generated.model.SignInRequest;
-import gov.mib.aims.backend.generated.model.EquipmentMovementOperationApi;
 import gov.mib.aims.backend.generated.model.EquipmentMovementStatusApi;
 import gov.mib.aims.backend.services.dbqueue.processor.NotifyAnalystsIncidentReadyPayload;
 import gov.mib.aims.backend.services.dbqueue.processor.NotifyAnalystsIncidentReadyProcessor;
@@ -63,10 +62,7 @@ class IncidentsApiTest extends BaseApiTest {
     void cannotCompleteIncidentWithPendingMovement(String state) throws Exception {
         long incident = executingIncident();
         String warehouse = fixtures.signInAndGetToken("storekeeper", "storekeeper");
-        long equipment = fixtures.registerEquipment(warehouse, "GUARD-001");
-        long holder = appUserRepository.findByLogin("agent").orElseThrow().getId();
-        long movement = fixtures.createEquipmentMovement(warehouse, incident, holder,
-                EquipmentMovementOperationApi.ISSUE, null, List.of(equipment));
+        long movement = fixtures.createEquipmentIssue(warehouse, incident, 1);
         if (state.equals("PROCESSING")) {
             fixtures.changeEquipmentMovementStatus(warehouse, movement, EquipmentMovementStatusApi.PROCESSING);
         }
@@ -84,10 +80,7 @@ class IncidentsApiTest extends BaseApiTest {
     void cancelledAndRejectedMovementsDoNotBlockCompletion(String target) throws Exception {
         long incident = executingIncident();
         String warehouse = fixtures.signInAndGetToken("storekeeper", "storekeeper");
-        long equipment = fixtures.registerEquipment(warehouse, "GUARD-001");
-        long holder = appUserRepository.findByLogin("agent").orElseThrow().getId();
-        long movement = fixtures.createEquipmentMovement(warehouse, incident, holder,
-                EquipmentMovementOperationApi.ISSUE, null, List.of(equipment));
+        long movement = fixtures.createEquipmentIssue(warehouse, incident, 1);
         fixtures.changeEquipmentMovementStatus(warehouse, movement, EquipmentMovementStatusApi.valueOf(target));
         completeIncident(incident, 200);
     }
@@ -99,22 +92,19 @@ class IncidentsApiTest extends BaseApiTest {
         long first = fixtures.registerEquipment(warehouse, "GUARD-001");
         long second = fixtures.registerEquipment(warehouse, "GUARD-002");
         long holder = appUserRepository.findByLogin("agent").orElseThrow().getId();
-        long issue = fixtures.createEquipmentMovement(warehouse, incident, holder,
-                EquipmentMovementOperationApi.ISSUE, null, List.of(first, second));
-        completeMovement(warehouse, issue);
+        long issue = fixtures.createEquipmentIssue(warehouse, incident, 2);
+        completeMovement(warehouse, issue, holder, List.of(first, second));
         completeIncident(incident, 409);
-        long firstReturn = fixtures.createEquipmentMovement(warehouse, incident, holder,
-                EquipmentMovementOperationApi.RETURN, issue, List.of(first));
-        completeMovement(warehouse, firstReturn);
+        long firstReturn = fixtures.createEquipmentReturn(warehouse, incident, issue, List.of(first));
+        completeMovement(warehouse, firstReturn, null, null);
         completeIncident(incident, 409);
-        long secondReturn = fixtures.createEquipmentMovement(warehouse, incident, holder,
-                EquipmentMovementOperationApi.RETURN, issue, List.of(second));
-        completeMovement(warehouse, secondReturn);
+        long secondReturn = fixtures.createEquipmentReturn(warehouse, incident, issue, List.of(second));
+        completeMovement(warehouse, secondReturn, null, null);
         completeIncident(incident, 200);
         mockMvc.perform(post("/api/v1/equipment-movements")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + warehouse).contentType(APPLICATION_JSON)
                         .content("{\"operation\":\"ISSUE\",\"incidentId\":" + incident
-                                + ",\"responsibleUserId\":" + holder + ",\"equipmentIds\":[" + first + "]}"))
+                                + ",\"equipmentType\":\"NEURALYZER\",\"quantity\":1}"))
                 .andExpect(status().isConflict());
     }
 
@@ -141,9 +131,9 @@ class IncidentsApiTest extends BaseApiTest {
                 .andExpect(status().is(expected));
     }
 
-    private void completeMovement(String token, long id) throws Exception {
+    private void completeMovement(String token, long id, Long recipientUserId, List<Long> ids) throws Exception {
         fixtures.changeEquipmentMovementStatus(token, id, EquipmentMovementStatusApi.PROCESSING);
-        fixtures.changeEquipmentMovementStatus(token, id, EquipmentMovementStatusApi.COMPLETED);
+        fixtures.changeEquipmentMovementStatus(token, id, EquipmentMovementStatusApi.COMPLETED, recipientUserId, ids);
     }
 
     @Test

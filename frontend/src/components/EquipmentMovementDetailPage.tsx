@@ -6,10 +6,11 @@ import { EditIcon } from './ui/EditIcon';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import * as api from '../api/client';
-import { EQUIPMENT_STATUS_LABELS, MOVEMENT_OPERATION_LABELS, outstandingEquipment } from '../equipmentLabels';
+import { EQUIPMENT_TYPE_LABELS, EQUIPMENT_STATUS_LABELS, MOVEMENT_OPERATION_LABELS, outstandingEquipment } from '../equipmentLabels';
 import { useUsersMap } from '../hooks/useUsersMap';
 import { EquipmentMovementResponse, IncidentResponse } from '../types';
 
+import { MovementStock, MovementTenders } from './EquipmentMovementSupply';
 import { EquipmentMovementEditorModal } from './EquipmentMovementEditorModal';
 import { EquipmentMovementHistory } from './EquipmentMovementHistory';
 import { EquipmentMovementStatusSelect } from './EquipmentMovementStatusSelect';
@@ -24,10 +25,12 @@ interface EquipmentMovementDetailPageProps {
   canProcess: boolean;
   currentUserId?: number;
   canReadEquipment: boolean;
+  canReadTenders?: boolean;
+  canCreateTenders?: boolean;
 }
 
 export function EquipmentMovementDetailPage({ token, canCreate, canProcess, currentUserId,
-  canReadEquipment }: EquipmentMovementDetailPageProps) {
+  canReadEquipment, canReadTenders, canCreateTenders }: EquipmentMovementDetailPageProps) {
   const { id } = useParams<{ id: string }>();
   const movementId = positiveId(id);
   const activeRoute = useRef<{ id?: number; token: string } | null>(null);
@@ -74,8 +77,10 @@ export function EquipmentMovementDetailPage({ token, canCreate, canProcess, curr
   }, [token, movementId]);
 
   const incidentActive = incident != null && incident.status !== 'EXECUTION_COMPLETED';
-  const canEdit = canCreate && incidentActive && movement?.status === 'PENDING'
-    && (movement.createdByUserId === currentUserId || canProcess);
+  const canEdit = canCreate && incidentActive && (
+    (movement?.status === 'PENDING' && (movement.createdByUserId === currentUserId || canProcess))
+    || (movement?.status === 'PROCESSING' && canProcess)
+  );
   const remaining = movement ? outstandingEquipment(movement.equipment, movement.id) : [];
   const canReturn = canCreate && incidentActive && movement?.operation === 'ISSUE'
     && movement.status === 'COMPLETED' && remaining.length > 0;
@@ -99,7 +104,7 @@ export function EquipmentMovementDetailPage({ token, canCreate, canProcess, curr
         <section className="section">
           <dl className="data-list">
             <div className="data-list__row"><dt>Статус</dt><dd>
-              <EquipmentMovementStatusSelect key={movement.id} token={token} movement={movement} canCreate={canCreate}
+              <EquipmentMovementStatusSelect key={`${movement.id}:${revision}`} token={token} movement={movement} canCreate={canCreate}
                 canProcess={canProcess} currentUserId={currentUserId} disabled={!incidentActive}
                 onChanged={(updated) => {
                   if (!isCurrentRoute()) { return; }
@@ -107,11 +112,16 @@ export function EquipmentMovementDetailPage({ token, canCreate, canProcess, curr
                   setRevision((value) => value + 1);
                 }} />
             </dd></div>
+            <div className="data-list__row"><dt>Тип оборудования</dt>
+              <dd>{EQUIPMENT_TYPE_LABELS[movement.equipmentType]}</dd></div>
+            <div className="data-list__row"><dt>{movement.operation === 'ISSUE' ? 'Запрошено' : 'К возврату'}</dt>
+              <dd>{movement.quantity}</dd></div>
             <div className="data-list__row"><dt>Инцидент</dt><dd><Link to={`/incidents/${movement.incidentId}`}>
               Инцидент #{movement.incidentId}</Link>{incident ? ` — ${incident.location}` : ''}</dd></div>
-            <div className="data-list__row"><dt>Ответственный</dt><dd>
-              <UserChip login={formatUserLabel(movement.responsibleUserId, users)} />
-            </dd></div>
+            {movement.responsibleUserId != null && (movement.operation === 'RETURN' || movement.status === 'COMPLETED') &&
+              <div className="data-list__row"><dt>Получатель</dt><dd>
+                <UserChip login={formatUserLabel(movement.responsibleUserId, users)} />
+              </dd></div>}
             <div className="data-list__row"><dt>Автор</dt><dd>
               <UserChip login={formatUserLabel(movement.createdByUserId, users)} />
             </dd></div>
@@ -125,7 +135,15 @@ export function EquipmentMovementDetailPage({ token, canCreate, canProcess, curr
               {movement.comment}</dd></div>}
           </dl>
         </section>
-        <section className="section"><h3>Оборудование · {movement.equipment.length}</h3>
+        {movement.operation === 'ISSUE' && canReadEquipment
+          && (movement.status === 'PENDING' || movement.status === 'PROCESSING') &&
+          <MovementStock key={`stock:${movement.id}:${revision}`} token={token} movementId={movement.id}
+            type={movement.equipmentType} quantity={movement.quantity} incidentId={movement.incidentId}
+            canPurchase={Boolean(incidentActive && canProcess && canReadTenders && canCreateTenders
+              && movement.status === 'PROCESSING')} onSaved={() => setRevision((value) => value + 1)} />}
+        {canReadTenders && movement.operation === 'ISSUE' &&
+          <MovementTenders key={`tenders:${movement.id}:${revision}`} token={token} movementId={movement.id} />}
+        {movement.equipment.length > 0 && <section className="section"><h3>Оборудование · {movement.equipment.length}</h3>
           <div className="data-table-wrapper"><table className="data-table">
             <thead><tr><th>Модель</th><th>Серийный номер</th><th>Текущее состояние</th></tr></thead>
             <tbody>{movement.equipment.map((item) => <tr key={item.id}>
@@ -137,7 +155,7 @@ export function EquipmentMovementDetailPage({ token, canCreate, canProcess, curr
           {movement.operation === 'ISSUE' && movement.status === 'COMPLETED' && <p>
             Не возвращено по этой выдаче: {remaining.length}
           </p>}
-        </section>
+        </section>}
         <HistoryTab>
           <EquipmentMovementHistory key={movement.id} token={token} movementId={movement.id} revision={revision} />
         </HistoryTab>

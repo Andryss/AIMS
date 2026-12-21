@@ -30,8 +30,10 @@ public interface TenderRepository extends JpaRepository<TenderEntity, Long> {
               AND (CAST(:status AS text) IS NULL OR status = :status)
               AND (CAST(:type AS text) IS NULL OR equipment_type = :type)
               AND (CAST(:incident AS bigint) IS NULL OR incident_id = :incident)
+              AND (CAST(:movement AS bigint) IS NULL OR equipment_movement_id = :movement)
             ORDER BY created_at DESC, id DESC
             """, nativeQuery = true)
     Page<TenderEntity> search(@Param("q") String q, @Param("status") String status,
-                             @Param("type") String type, @Param("incident") Long incidentId, Pageable pageable);
+                             @Param("type") String type, @Param("incident") Long incidentId,
+                             @Param("movement") Long movementId, Pageable pageable);
 }

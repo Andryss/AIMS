@@ -12,10 +12,13 @@ import gov.mib.aims.backend.generated.model.TenderListResponse;
 import gov.mib.aims.backend.generated.model.TenderResponse;
 import gov.mib.aims.backend.generated.model.TenderStatusApi;
 import gov.mib.aims.backend.model.EntityType;
+import gov.mib.aims.backend.model.EquipmentMovementOperation;
+import gov.mib.aims.backend.model.EquipmentMovementStatus;
 import gov.mib.aims.backend.model.EquipmentType;
 import gov.mib.aims.backend.model.Permission;
 import gov.mib.aims.backend.model.TenderParticipantStatus;
 import gov.mib.aims.backend.model.TenderStatus;
+import gov.mib.aims.backend.repository.EquipmentMovementRepository;
 import gov.mib.aims.backend.repository.IncidentRepository;
 import gov.mib.aims.backend.repository.TenderParticipantRepository;
 import gov.mib.aims.backend.repository.TenderRepository;
@@ -44,6 +47,7 @@ public class TenderServiceImpl implements TenderService {
 
     private final TenderRepository repository;
     private final IncidentRepository incidentRepository;
+    private final EquipmentMovementRepository movementRepository;
     private final HistoryReader historyReader;
     private final TenderHistoryService historyService;
     private final TenderParticipantRepository participantRepository;
@@ -55,14 +59,31 @@ public class TenderServiceImpl implements TenderService {
     @Override
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public TenderResponse create(SaveTenderRequest request) {
-        if (request.getIncidentId() != null && !incidentRepository.existsById(request.getIncidentId())) {
-            throw Errors.incidentNotFound();
-        }
-
         TenderEntity entity = new TenderEntity();
         entity.setStatus(TenderStatus.NEED);
         entity.setCreatedByUserId(currentUserService.getCurrentUserId());
         entity.setIncidentId(request.getIncidentId());
+        if (request.getEquipmentMovementId() != null) {
+            if (!currentUserService.hasPermission(Permission.EQUIPMENT_MOVEMENT_PROCESS)) {
+                throw Errors.accessDenied();
+            }
+            if (request.getIncidentId() == null) {
+                throw Errors.validationError("Укажите инцидент исходной заявки");
+            }
+            // Тот же порядок блокировок, что при изменении заявки и выдаче оборудования.
+            incidentRepository.findByIdForUpdate(request.getIncidentId()).orElseThrow(Errors::incidentNotFound);
+            var movement = movementRepository.findByIdForUpdate(request.getEquipmentMovementId())
+                    .orElseThrow(Errors::equipmentMovementNotFound);
+            if (movement.getOperation() != EquipmentMovementOperation.ISSUE
+                    || movement.getStatus() != EquipmentMovementStatus.PROCESSING
+                    || !movement.getIncidentId().equals(request.getIncidentId())
+                    || movement.getEquipmentType() != EquipmentType.valueOf(request.getEquipmentType().name())) {
+                throw Errors.validationError("Укажите обрабатываемую заявку на выдачу того же типа по этому инциденту");
+            }
+            entity.setEquipmentMovementId(movement.getId());
+        } else if (request.getIncidentId() != null && !incidentRepository.existsById(request.getIncidentId())) {
+            throw Errors.incidentNotFound();
+        }
         applyRequest(entity, request);
 
         return save(entity, null);
@@ -97,6 +118,10 @@ public class TenderServiceImpl implements TenderService {
         }
 
         EquipmentType requestedType = EquipmentType.valueOf(request.getEquipmentType().name());
+        if (!Objects.equals(entity.getEquipmentMovementId(), request.getEquipmentMovementId())
+                || entity.getEquipmentMovementId() != null && entity.getEquipmentType() != requestedType) {
+            throw Errors.validationError("Нельзя менять заявку-основание или тип оборудования связанного тендера");
+        }
         boolean changedTypeOrQuantity = entity.getEquipmentType() != requestedType
                 || !entity.getQuantity().equals(request.getQuantity());
         if (changedTypeOrQuantity && participantRepository.existsByTenderId(id)) {
@@ -111,10 +136,10 @@ public class TenderServiceImpl implements TenderService {
     @Override
     @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public TenderListResponse list(String q, TenderStatusApi status, EquipmentTypeApi type,
-                                   Long incidentId, int page, int size) {
+                                   Long incidentId, Long movementId, int page, int size) {
         String query = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
         var result = repository.search(query, status == null ? null : status.name(),
-                type == null ? null : type.name(), incidentId, PageParameters.of(page, size).toPageable());
+                type == null ? null : type.name(), incidentId, movementId, PageParameters.of(page, size).toPageable());
 
         var ids = result.getContent().stream().map(TenderEntity::getId).toList();
         var winners = participantRepository.findByTenderIdInAndStatus(ids, TenderParticipantStatus.WINNER).stream()

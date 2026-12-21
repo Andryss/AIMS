@@ -6,7 +6,9 @@ create table equipment_movement (
     operation text not null,
     status text not null,
     incident_id bigint not null references incident(id),
-    responsible_user_id bigint not null references app_user(id),
+    equipment_type text not null,
+    quantity integer not null check (quantity > 0),
+    responsible_user_id bigint references app_user(id),
     source_issue_movement_id bigint references equipment_movement(id),
     created_by_user_id bigint not null references app_user(id),
     comment text,
@@ -18,3 +20,5 @@ create index equipment_movement_incident_status_idx on equipment_movement (incid
 create index equipment_movement_created_idx on equipment_movement (created_at desc, id desc);
 
 comment on table equipment_movement is 'Requests for equipment issue and return linked to incidents';
+comment on column equipment_movement.responsible_user_id is
+    'User ID of the equipment recipient. Returns inherit the recipient from the original issue.';

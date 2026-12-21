@@ -112,13 +112,15 @@ export const mockEquipmentMovement = (
   operation: 'ISSUE',
   status: 'PENDING',
   incidentId: 1,
-  responsibleUserId: 3,
+  equipmentType: 'NEURALYZER',
+  quantity: 1,
+  responsibleUserId: null,
   sourceIssueMovementId: null,
   createdByUserId: 1,
   comment: 'Обследование склада',
   createdAt: '2026-11-02T12:00:00Z',
   completedAt: null,
-  equipment: [mockEquipment()],
+  equipment: [],
   ...overrides,
 });
 

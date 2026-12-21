@@ -20,7 +20,8 @@ beforeEach(() => {
 
 function open(path = '/tenders/4', granted = permissions) {
   render(<MemoryRouter initialEntries={[path]}><Link to="/tenders/5">Другой тендер</Link><Routes>
-    <Route path="/tenders/:id" element={<TenderDetailPage token="tok" permissions={granted} currentUserId={2} />} />
+    <Route path="/tenders/:id" element={<TenderDetailPage token="tok" permissions={granted} currentUserId={2}
+      canReadMovements={granted.includes('EQUIPMENT_MOVEMENT_READ')} />} />
   </Routes></MemoryRouter>);
 }
 
@@ -125,4 +126,12 @@ it('groups tender actions in the header and labels the status row', async () => 
   expect(actions.getByRole('button', { name: 'Принять поставку' })).toBeInTheDocument();
   expect(actions.getByRole('link', { name: /К списку/ })).toBeInTheDocument();
   expect(screen.getByText('Статус', { exact: true }).tagName).toBe('DT');
+});
+
+it.each([true, false])('shows the source request with navigation matching movement access=%s', async (canRead) => {
+  (api.getTender as jest.Mock).mockResolvedValue(mockTender({ equipmentMovementId: 7, incidentId: 1 }));
+  open('/tenders/4', canRead ? [...permissions, 'EQUIPMENT_MOVEMENT_READ'] : permissions);
+  expect(await screen.findByText('Заявка #7')).toBeInTheDocument();
+  const link = screen.queryByRole('link', { name: 'Заявка #7' });
+  expect(link?.getAttribute('href')).toBe(canRead ? '/equipment-movements/7' : undefined);
 });

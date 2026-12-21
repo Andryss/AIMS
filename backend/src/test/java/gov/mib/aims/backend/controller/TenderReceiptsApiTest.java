@@ -1,6 +1,5 @@
 package gov.mib.aims.backend.controller;
 
-import gov.mib.aims.backend.generated.model.EquipmentMovementOperationApi;
 import gov.mib.aims.backend.generated.model.EquipmentMovementStatusApi;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -9,6 +8,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -277,18 +277,21 @@ class TenderReceiptsApiTest extends BaseApiTest {
     void issueAndReturnPreserveTenderSourceAndReceiptSnapshot() throws Exception {
         String rawAdmin = fixtures.signInAndGetToken("admin", "admin");
         String admin = "Bearer " + rawAdmin;
-        long tender = awaiting(admin, "NEURALYZER");
-        var result = receive(tender, admin, RECEIPT).andExpect(status().isOk()).andReturn();
-        long equipment = objectMapper.readTree(result.getResponse().getContentAsString())
-                .get("equipment").get(0).get("id").asLong();
         long incident = fixtures.createIncident(rawAdmin, fixtures.uploadFile(rawAdmin));
         long agent = appUserRepository.findByLogin("agent").orElseThrow().getId();
-        long issue = fixtures.createEquipmentMovement(rawAdmin, incident, agent,
-                EquipmentMovementOperationApi.ISSUE, null, List.of(equipment));
+        long stock = fixtures.registerEquipment(rawAdmin, "STOCK-1");
+        long issue = fixtures.createEquipmentIssue(rawAdmin, incident, 3);
         fixtures.changeEquipmentMovementStatus(rawAdmin, issue, EquipmentMovementStatusApi.PROCESSING);
-        fixtures.changeEquipmentMovementStatus(rawAdmin, issue, EquipmentMovementStatusApi.COMPLETED);
-        long returned = fixtures.createEquipmentMovement(rawAdmin, incident, agent,
-                EquipmentMovementOperationApi.RETURN, issue, List.of(equipment));
+        long tender = awaiting(admin, "NEURALYZER", incident, issue);
+        var result = receive(tender, admin, RECEIPT).andExpect(status().isOk()).andReturn();
+        var delivery = objectMapper.readTree(result.getResponse().getContentAsString()).get("equipment");
+        long equipment = delivery.get(0).get("id").asLong();
+        mockMvc.perform(get(URL + "/" + tender).header(HttpHeaders.AUTHORIZATION, admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.equipmentMovementId").value(issue))
+                .andExpect(jsonPath("$.status").value("COMPLETED"));
+        fixtures.changeEquipmentMovementStatus(rawAdmin, issue, EquipmentMovementStatusApi.COMPLETED, agent,
+                List.of(stock, equipment, delivery.get(1).get("id").asLong()));
+        long returned = fixtures.createEquipmentReturn(rawAdmin, incident, issue, List.of(equipment));
         fixtures.changeEquipmentMovementStatus(rawAdmin, returned, EquipmentMovementStatusApi.PROCESSING);
         fixtures.changeEquipmentMovementStatus(rawAdmin, returned, EquipmentMovementStatusApi.COMPLETED);
 
@@ -322,8 +325,19 @@ class TenderReceiptsApiTest extends BaseApiTest {
     }
 
     private long awaiting(String token, String type) throws Exception {
+        return awaiting(token, type, null, null);
+    }
+
+    private long awaiting(String token, String type, Long incident, Long movement) throws Exception {
+        var request = new HashMap<String, Object>();
+        request.put("equipmentType", type);
+        request.put("quantity", 2);
+        if (movement != null) {
+            request.put("incidentId", incident);
+            request.put("equipmentMovementId", movement);
+        }
         var created = mockMvc.perform(post(URL).header(HttpHeaders.AUTHORIZATION, token)
-                .contentType(APPLICATION_JSON).content("{\"equipmentType\":\"" + type + "\",\"quantity\":2}"))
+                .contentType(APPLICATION_JSON).content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated()).andReturn();
         long tender = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
         mockMvc.perform(patch(URL + "/" + tender + "/status").header(HttpHeaders.AUTHORIZATION, token)

@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as api from '../api/client';
-import { mockEquipmentMovement } from '../test/testData';
+import { mockEquipment, mockEquipmentMovement } from '../test/testData';
 import { EquipmentMovementStatus } from '../types';
 import { EquipmentMovementStatusSelect } from './EquipmentMovementStatusSelect';
 
@@ -39,4 +39,34 @@ it.each(['CANCELLED', 'REJECTED'] as EquipmentMovementStatus[])('requires a reas
   await waitFor(() => expect(api.changeEquipmentMovementStatus).toHaveBeenCalledWith('tok', 7,
     { status: target, comment: 'Не требуется' }));
   expect(onChanged).toHaveBeenCalled();
+});
+
+it('records the actual recipient only when the storekeeper confirms an issue', async () => {
+  const onChanged = jest.fn();
+  (api.listEquipment as jest.Mock).mockResolvedValue({ items: [mockEquipment()], totalPages: 1 });
+  (api.searchUsers as jest.Mock).mockResolvedValue({ items: [{ id: 3, login: 'agent' }] });
+  (api.changeEquipmentMovementStatus as jest.Mock).mockResolvedValue(mockEquipmentMovement({ status: 'COMPLETED' }));
+  render(<EquipmentMovementStatusSelect token="tok" movement={mockEquipmentMovement({ status: 'PROCESSING', equipmentType: 'NEURALYZER', quantity: 1, equipment: [] })}
+    canCreate canProcess currentUserId={9} onChanged={onChanged} />);
+  await userEvent.selectOptions(screen.getByRole('combobox'), 'COMPLETED');
+  expect(screen.getByRole('button', { name: 'Выдать' })).toBeDisabled();
+  fireEvent.change(screen.getByLabelText(/Получатель/), { target: { value: 'ag' } });
+  await userEvent.click(await screen.findByRole('button', { name: 'agent' }));
+  expect(screen.getByRole('button', { name: 'Выдать' })).toBeDisabled();
+  await userEvent.click(await screen.findByRole('button', { name: 'Добавить SN-001' }));
+  expect(api.listEquipment).toHaveBeenCalledWith('tok', expect.objectContaining({ type: 'NEURALYZER', status: 'AVAILABLE' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Выдать' }));
+  await waitFor(() => expect(onChanged).toHaveBeenCalled());
+  expect(api.changeEquipmentMovementStatus).toHaveBeenCalledWith('tok', 7, { status: 'COMPLETED', recipientUserId: 3, equipmentIds: [1] });
+});
+
+it('completes returns using the original issue without choosing a recipient', async () => {
+  const onChanged = jest.fn();
+  const movement = mockEquipmentMovement({ status: 'PROCESSING', operation: 'RETURN', sourceIssueMovementId: 1 });
+  (api.changeEquipmentMovementStatus as jest.Mock).mockResolvedValue({ ...movement, status: 'COMPLETED' });
+  render(<EquipmentMovementStatusSelect token="tok" movement={movement}
+    canCreate canProcess currentUserId={9} onChanged={onChanged} />);
+  await userEvent.selectOptions(screen.getByRole('combobox'), 'COMPLETED');
+  await waitFor(() => expect(onChanged).toHaveBeenCalled());
+  expect(api.changeEquipmentMovementStatus).toHaveBeenCalledWith('tok', 7, { status: 'COMPLETED' });
 });

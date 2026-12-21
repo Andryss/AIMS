@@ -25,7 +25,7 @@ public interface EquipmentMovementService {
     EquipmentMovementResponse create(SaveEquipmentMovementRequest request);
 
     /**
-     * Исправляет заявку, еще не принятую в обработку.
+     * Изменяет заявку в ожидании или в обработке с сохранением текущего статуса.
      */
     EquipmentMovementResponse update(Long id, SaveEquipmentMovementRequest request);
 

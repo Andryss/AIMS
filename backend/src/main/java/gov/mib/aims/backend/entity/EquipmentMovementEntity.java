@@ -2,6 +2,7 @@ package gov.mib.aims.backend.entity;
 
 import gov.mib.aims.backend.model.EquipmentMovementOperation;
 import gov.mib.aims.backend.model.EquipmentMovementStatus;
+import gov.mib.aims.backend.model.EquipmentType;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Column;
@@ -19,7 +20,7 @@ import org.hibernate.generator.EventType;
 import java.time.Instant;
 
 /**
- * Заявка на передачу конкретных экземпляров оборудования.
+ * Заявка на выдачу оборудования или возврат выданных экземпляров.
  */
 @Entity
 @Table(name = "equipment_movement")
@@ -43,7 +44,14 @@ public class EquipmentMovementEntity {
     @Column(name = "incident_id", nullable = false, updatable = false)
     private Long incidentId;
 
-    @Column(name = "responsible_user_id", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "equipment_type", nullable = false)
+    private EquipmentType equipmentType;
+
+    @Column(nullable = false)
+    private Integer quantity;
+
+    @Column(name = "responsible_user_id")
     private Long responsibleUserId;
 
     @Column(name = "source_issue_movement_id", updatable = false)

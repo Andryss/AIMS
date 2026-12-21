@@ -9,6 +9,7 @@ import gov.mib.aims.backend.generated.model.EquipmentMovementOperationApi;
 import gov.mib.aims.backend.generated.model.EquipmentMovementResponse;
 import gov.mib.aims.backend.generated.model.EquipmentMovementStatusApi;
 import gov.mib.aims.backend.generated.model.EquipmentResponse;
+import gov.mib.aims.backend.generated.model.EquipmentTypeApi;
 import gov.mib.aims.backend.model.HistoryRecord;
 import gov.mib.aims.backend.services.ChronoService;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +34,8 @@ public class EquipmentMovementMapper {
         return new EquipmentMovementResponse().id(entity.getId())
                 .operation(EquipmentMovementOperationApi.valueOf(entity.getOperation().name()))
                 .status(EquipmentMovementStatusApi.valueOf(entity.getStatus().name()))
+                .equipmentType(EquipmentTypeApi.valueOf(entity.getEquipmentType().name()))
+                .quantity(entity.getQuantity())
                 .incidentId(entity.getIncidentId()).responsibleUserId(entity.getResponsibleUserId())
                 .sourceIssueMovementId(entity.getSourceIssueMovementId()).createdByUserId(entity.getCreatedByUserId())
                 .comment(entity.getComment()).createdAt(chronoService.toOffsetDateTime(entity.getCreatedAt()))

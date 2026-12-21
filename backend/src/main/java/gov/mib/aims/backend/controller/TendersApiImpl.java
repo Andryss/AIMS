@@ -39,10 +39,11 @@ public class TendersApiImpl implements TendersApi {
     @Override
     @PreAuthorize("hasAuthority('TENDER_READ')")
     public TenderListResponse listTenders(String q, TenderStatusApi status, EquipmentTypeApi equipmentType,
-                                           Long incidentId, Integer page, Integer size) {
+                                           Long incidentId, Long equipmentMovementId,
+                                           Integer page, Integer size) {
         log.info("GET /api/v1/tenders");
 
-        return service.list(q, status, equipmentType, incidentId, page, size);
+        return service.list(q, status, equipmentType, incidentId, equipmentMovementId, page, size);
     }
 
     @Override

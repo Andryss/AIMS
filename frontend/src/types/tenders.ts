@@ -10,6 +10,7 @@ export interface SaveTenderRequest {
   quantity: number;
   conditions?: string | null;
   incidentId?: number | null;
+  equipmentMovementId?: number | null;
 }
 
 export interface TenderResponse extends SaveTenderRequest {
@@ -27,6 +28,7 @@ export interface TenderListQuery extends PageQuery {
   status?: TenderStatus;
   equipmentType?: EquipmentType;
   incidentId?: number;
+  equipmentMovementId?: number;
 }
 
 export type TenderListResponse = Page<TenderResponse>;

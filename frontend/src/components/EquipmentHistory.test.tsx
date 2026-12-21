@@ -56,8 +56,7 @@ it('compares the first equipment entry of a later page with its preceding snapsh
 
 it('shows request changes without repeating unchanged fields or equipment metadata', async () => {
   const updated: EquipmentMovementHistoryEntry = { ...created, id: 2, snapshot: {
-    movement: mockEquipmentMovement({ responsibleUserId: 4, comment: 'Новый комментарий',
-      equipment: [mockEquipment({ id: 2, serialNumber: 'SN-002' })] }),
+    movement: mockEquipmentMovement({ equipmentType: 'NEUTRALIZER', quantity: 2, comment: 'Новый комментарий' }),
   } };
   const processed: EquipmentMovementHistoryEntry = { ...updated, id: 3, snapshot: {
     movement: { ...updated.snapshot.movement, status: 'PROCESSING' },
@@ -74,12 +73,10 @@ it('shows request changes without repeating unchanged fields or equipment metada
   const processing = entries.find((entry) => within(entry).queryByText('В ожидании → Обрабатывается'))!;
   const rejection = entries.find((entry) => within(entry).queryByText('Причина: Выдача не нужна'))!;
   expect(within(update).getByText('Обследование склада → Новый комментарий')).toBeInTheDocument();
-  expect(await within(update).findByRole('img', { name: 'Аватар agent' })).toBeInTheDocument();
-  expect(within(update).getByRole('img', { name: 'Аватар agent2' })).toBeInTheDocument();
-  expect(within(update).getByText(/SN-001/)).toBeInTheDocument();
-  expect(within(update).getByText(/SN-002/)).toBeInTheDocument();
+  expect(within(update).getByText('Нейралайзер → Нейтрализатор')).toBeInTheDocument();
+  expect(within(update).getByText('1 → 2')).toBeInTheDocument();
   expect(within(processing).queryByText('Оборудование:')).not.toBeInTheDocument();
-  expect(within(processing).queryByText('Ответственный:')).not.toBeInTheDocument();
+  expect(within(processing).queryByText('Получатель:')).not.toBeInTheDocument();
   expect(within(rejection).getByText('Причина: Выдача не нужна')).toBeInTheDocument();
 });
 

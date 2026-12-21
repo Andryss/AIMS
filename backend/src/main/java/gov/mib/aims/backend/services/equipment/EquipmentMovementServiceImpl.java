@@ -2,7 +2,6 @@ package gov.mib.aims.backend.services.equipment;
 
 import gov.mib.aims.backend.entity.EquipmentEntity;
 import gov.mib.aims.backend.entity.EquipmentMovementEntity;
-import gov.mib.aims.backend.entity.EquipmentMovementItemEntity;
 import gov.mib.aims.backend.exception.Errors;
 import gov.mib.aims.backend.generated.model.ChangeEquipmentMovementStatusRequest;
 import gov.mib.aims.backend.generated.model.EquipmentMovementHistoryListResponse;
@@ -16,12 +15,11 @@ import gov.mib.aims.backend.model.EntityType;
 import gov.mib.aims.backend.model.EquipmentMovementOperation;
 import gov.mib.aims.backend.model.EquipmentMovementStatus;
 import gov.mib.aims.backend.model.EquipmentStatus;
+import gov.mib.aims.backend.model.EquipmentType;
 import gov.mib.aims.backend.model.IncidentStatus;
 import gov.mib.aims.backend.model.Role;
-import gov.mib.aims.backend.repository.AppUserRepository;
 import gov.mib.aims.backend.repository.EquipmentMovementItemRepository;
 import gov.mib.aims.backend.repository.EquipmentMovementRepository;
-import gov.mib.aims.backend.repository.EquipmentRepository;
 import gov.mib.aims.backend.repository.IncidentRepository;
 import gov.mib.aims.backend.services.auth.CurrentUserService;
 import gov.mib.aims.backend.services.history.EntityHistoryService;
@@ -33,8 +31,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 
@@ -47,9 +45,8 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
 
     private final EquipmentMovementRepository movementRepository;
     private final EquipmentMovementItemRepository itemRepository;
-    private final EquipmentRepository equipmentRepository;
+    private final EquipmentMovementItems items;
     private final IncidentRepository incidentRepository;
-    private final AppUserRepository userRepository;
     private final CurrentUserService currentUserService;
     private final HistoryReader historyReader;
     private final EntityHistoryService historyService;
@@ -73,8 +70,6 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public EquipmentMovementResponse create(SaveEquipmentMovementRequest request) {
         assertIncidentOpen(request.getIncidentId());
-        validate(request);
-
         EquipmentMovementEntity entity = new EquipmentMovementEntity();
         entity.setOperation(EquipmentMovementOperation.valueOf(request.getOperation().name()));
         entity.setStatus(EquipmentMovementStatus.PENDING);
@@ -84,7 +79,9 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
         applyChanges(entity, request);
 
         movementRepository.saveAndFlush(entity);
-        saveItems(entity.getId(), request.getEquipmentIds());
+        if (entity.getOperation() == EquipmentMovementOperation.RETURN) {
+            items.save(entity.getId(), request.getEquipmentIds());
+        }
 
         return recordChange(entity, null);
     }
@@ -93,10 +90,7 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public EquipmentMovementResponse update(Long id, SaveEquipmentMovementRequest request) {
         EquipmentMovementEntity entity = getMutableMovement(id);
-        assertAuthorOrStorekeeper(entity);
-        if (entity.getStatus() != EquipmentMovementStatus.PENDING) {
-            throw Errors.validationError("Изменять можно только заявку в ожидании");
-        }
+        assertEditable(entity);
 
         if (!entity.getIncidentId().equals(request.getIncidentId())
                 || !entity.getOperation().name().equals(request.getOperation().name())
@@ -104,18 +98,37 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
             throw Errors.validationError("Операция, инцидент и исходная выдача заявки не изменяются");
         }
 
-        validate(request);
-
         applyChanges(entity, request);
 
-        itemRepository.deleteByMovementId(id);
-        saveItems(id, request.getEquipmentIds());
+        if (entity.getOperation() == EquipmentMovementOperation.RETURN) {
+            itemRepository.deleteByMovementId(id);
+            items.save(id, request.getEquipmentIds());
+        }
 
         return recordChange(entity, null);
     }
 
     private void applyChanges(EquipmentMovementEntity entity, SaveEquipmentMovementRequest request) {
-        entity.setResponsibleUserId(request.getResponsibleUserId());
+        if (request.getOperation() == EquipmentMovementOperationApi.ISSUE) {
+            if (request.getEquipmentType() == null || request.getQuantity() == null || request.getQuantity() < 1) {
+                throw Errors.validationError("Укажите тип оборудования и целое положительное количество");
+            }
+            if (request.getSourceIssueMovementId() != null
+                    || !CollectionUtils.isEmpty(request.getEquipmentIds())) {
+                throw Errors.validationError("При создании заявки на выдачу укажите только тип и количество");
+            }
+            entity.setEquipmentType(EquipmentType.valueOf(request.getEquipmentType().name()));
+            entity.setQuantity(request.getQuantity());
+        } else {
+            if (request.getEquipmentType() != null || request.getQuantity() != null) {
+                throw Errors.validationError("Для возврата укажите экземпляры из исходной выдачи");
+            }
+            List<EquipmentEntity> equipment = items.lock(request.getEquipmentIds());
+            EquipmentMovementEntity issue = validateReturn(request, equipment);
+            entity.setEquipmentType(issue.getEquipmentType());
+            entity.setQuantity(equipment.size());
+            entity.setResponsibleUserId(issue.getResponsibleUserId());
+        }
         entity.setComment(TextNormalizer.optional(request.getComment()));
     }
 
@@ -124,50 +137,14 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
     public EquipmentMovementResponse changeStatus(Long id, ChangeEquipmentMovementStatusRequest request) {
         EquipmentMovementEntity entity = getMutableMovement(id);
         String comment = TextNormalizer.optional(request.getComment());
-        workflow.changeStatus(entity, EquipmentMovementStatus.valueOf(request.getStatus().name()), comment);
+        workflow.changeStatus(entity, EquipmentMovementStatus.valueOf(request.getStatus().name()), comment,
+                request.getRecipientUserId(), request.getEquipmentIds());
 
         return recordChange(entity, comment);
     }
 
-    private void saveItems(Long movementId, List<Long> equipmentIds) {
-        itemRepository.saveAll(equipmentIds.stream().map(id -> {
-            EquipmentMovementItemEntity item = new EquipmentMovementItemEntity();
-            item.setMovementId(movementId);
-            item.setEquipmentItemId(id);
-
-            return item;
-        }).toList());
-    }
-
-    private void validate(SaveEquipmentMovementRequest request) {
-        List<Long> ids = request.getEquipmentIds();
-        if (ids.isEmpty() || ids.contains(null) || new HashSet<>(ids).size() != ids.size()) {
-            throw Errors.validationError("Выберите непустой список разных экземпляров оборудования");
-        }
-
-        if (!userRepository.existsById(request.getResponsibleUserId())) {
-            throw Errors.userNotFound();
-        }
-
-        List<EquipmentEntity> equipment = equipmentRepository.findAllByIdForUpdate(ids);
-        if (equipment.size() != ids.size()) {
-            throw Errors.equipmentNotFound();
-        }
-
-        if (request.getOperation() == EquipmentMovementOperationApi.ISSUE) {
-            if (request.getSourceIssueMovementId() != null) {
-                throw Errors.validationError("Исходная выдача указывается только для возврата");
-            }
-
-            if (equipment.stream().anyMatch(item -> item.getStatus() != EquipmentStatus.AVAILABLE)) {
-                throw Errors.equipmentConflict("Выбранное оборудование уже выдано");
-            }
-        } else {
-            validateReturn(request, equipment);
-        }
-    }
-
-    private void validateReturn(SaveEquipmentMovementRequest request, List<EquipmentEntity> equipment) {
+    private EquipmentMovementEntity validateReturn(SaveEquipmentMovementRequest request,
+                                                    List<EquipmentEntity> equipment) {
         if (request.getSourceIssueMovementId() == null) {
             throw Errors.validationError("Для возврата требуется исходная выдача");
         }
@@ -176,9 +153,8 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
                 .orElseThrow(Errors::equipmentMovementNotFound);
         if (issue.getOperation() != EquipmentMovementOperation.ISSUE
                 || issue.getStatus() != EquipmentMovementStatus.COMPLETED
-                || !issue.getIncidentId().equals(request.getIncidentId())
-                || !issue.getResponsibleUserId().equals(request.getResponsibleUserId())) {
-            throw Errors.validationError("Возврат должен соответствовать выполненной выдаче и ее ответственному");
+                || !issue.getIncidentId().equals(request.getIncidentId())) {
+            throw Errors.validationError("Возврат должен соответствовать выполненной выдаче по этому инциденту");
         }
 
         if (equipment.stream().anyMatch(item -> item.getStatus() != EquipmentStatus.ISSUED
@@ -186,6 +162,7 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
                 || !Objects.equals(item.getHolderUserId(), issue.getResponsibleUserId()))) {
             throw Errors.equipmentConflict("Выбранное оборудование не числится по исходной выдаче");
         }
+        return issue;
     }
 
     private void assertIncidentOpen(Long id) {
@@ -204,10 +181,14 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
         return movementRepository.findByIdForUpdate(id).orElseThrow(Errors::equipmentMovementNotFound);
     }
 
-    private void assertAuthorOrStorekeeper(EquipmentMovementEntity entity) {
-        if (!entity.getCreatedByUserId().equals(currentUserService.getCurrentUserId())
-                && !currentUserService.hasAnyRole(Role.STOREKEEPER, Role.ADMIN)) {
+    private void assertEditable(EquipmentMovementEntity entity) {
+        boolean processing = entity.getStatus() == EquipmentMovementStatus.PROCESSING;
+        boolean author = entity.getCreatedByUserId().equals(currentUserService.getCurrentUserId());
+        if ((processing || !author) && !currentUserService.hasAnyRole(Role.STOREKEEPER, Role.ADMIN)) {
             throw Errors.accessDenied();
+        }
+        if (!processing && entity.getStatus() != EquipmentMovementStatus.PENDING) {
+            throw Errors.validationError("Изменять можно только заявки в статусе «В ожидании» или «Обрабатывается»");
         }
     }
 
