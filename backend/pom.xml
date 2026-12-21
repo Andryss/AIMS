@@ -436,11 +436,7 @@
                         <artifactId>maven-surefire-plugin</artifactId>
                         <configuration>
                             <failIfNoTests>true</failIfNoTests>
-                            <includes>
-                                <include>**/IncidentStatusWorkflowTest.java</include>
-                                <include>**/IncidentServiceImplTest.java</include>
-                                <include>**/CleanupServiceImplTest.java</include>
-                            </includes>
+                            <groups>functional</groups>
                             <argLine>@{argLine} "-javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</argLine>
                             <reportsDirectory>${functional.output}/logs/surefire</reportsDirectory>
                             <systemPropertyVariables>

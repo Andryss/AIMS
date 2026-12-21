@@ -5,6 +5,11 @@ import gov.mib.aims.backend.entity.CleanupReportEntity;
 import gov.mib.aims.backend.entity.IncidentEntity;
 import gov.mib.aims.backend.exception.BaseException;
 import gov.mib.aims.backend.generated.model.CreateCleanupReportRequest;
+import gov.mib.aims.backend.generated.model.ChangeCleanupStatusRequest;
+import gov.mib.aims.backend.generated.model.CleanupStatusApi;
+import gov.mib.aims.backend.generated.model.IncidentResponse;
+import gov.mib.aims.backend.exception.Errors;
+import static org.mockito.Mockito.inOrder;
 import gov.mib.aims.backend.generated.model.CleanupReportResponse;
 import gov.mib.aims.backend.model.CleanupStatus;
 import gov.mib.aims.backend.model.IncidentStatus;
@@ -153,6 +158,90 @@ class CleanupServiceImplTest extends BaseFunctionalTest {
 
         // Проверки отказа и отсутствия побочных изменений.
         assertRejected(error, 400, "cleanup.not_allowed");
+    }
+
+    @Test
+    @DisplayName("Чтение отчёта проверяет инцидент и возвращает сохранённый отчёт")
+    void readsExistingReport() {
+        // Подготовка существующего инцидента и отчёта.
+        when(incidents.existsById(42L)).thenReturn(true);
+        var report = CleanupReportEntity.builder().id(900L).incidentId(42L).description("Убрано").build();
+        when(reports.findByIncidentId(42L)).thenReturn(Optional.of(report));
+        var mapped = new CleanupReportResponse().id(900L);
+        when(mapper.toReportResponse(report)).thenReturn(mapped);
+        snapshot("Сохранённый отчёт", report);
+        // Действие.
+        var result = Allure.step("Прочитать отчёт очистки", () -> service.getReport(42L));
+        // Проверка полученного отчёта и отсутствия записи.
+        equal("Сравнить ответ отчёта с ожидаемым результатом", mapped, result);
+        verify(mapper).toReportResponse(report);
+        verify(reports, never()).save(any());
+        verifyNoInteractions(history, workflow);
+    }
+
+    @Test
+    @DisplayName("Отсутствующий инцидент и отсутствующий отчёт возвращают разные причины отказа")
+    void rejectsMissingReportOrIncident() {
+        // Подготовка существующего инцидента без отчёта.
+        when(incidents.existsById(42L)).thenReturn(true);
+        // Действие.
+        var reportError = Allure.step("Прочитать отсутствующий отчёт", () -> assertThrows(BaseException.class,
+                () -> service.getReport(42L)));
+        var incidentError = Allure.step("Прочитать отчёт отсутствующего инцидента", () -> assertThrows(BaseException.class,
+                () -> service.getReport(99L)));
+        // Проверка причин и отсутствия лишних обращений.
+        equal("Проверить причину отказа при отсутствии отчёта", "cleanup_report.not_found", reportError.getMessage());
+        equal("Проверить причину отказа при отсутствии инцидента", "incident.not_found", incidentError.getMessage());
+        verify(reports, never()).findByIncidentId(99L);
+        verifyNoInteractions(mapper, history, workflow);
+    }
+
+    @Test
+    @DisplayName("Смена очистки сохраняет инцидент до истории и действий перехода")
+    void changesCleanupStatus() {
+        // Подготовка исполняемого инцидента и изменённого состояния.
+        prepare(IncidentStatus.EXECUTING);
+        var changed = incident(IncidentStatus.EXECUTING);
+        changed.setCleanupStatus(CleanupStatus.COMPLETED);
+        changed.setUpdatedAt(NOW);
+        var saved = incident(IncidentStatus.EXECUTING);
+        saved.setCleanupStatus(CleanupStatus.COMPLETED);
+        saved.setUpdatedAt(NOW.plusSeconds(1));
+        var change = new ChangeCleanupStatusRequest().status(CleanupStatusApi.COMPLETED);
+        when(mapper.toModelCleanupStatus(CleanupStatusApi.COMPLETED)).thenReturn(CleanupStatus.COMPLETED);
+        when(workflow.changeStatus(entity, CleanupStatus.COMPLETED)).thenReturn(changed);
+        when(incidents.save(changed)).thenReturn(saved);
+        var mapped = new IncidentResponse().id(42L);
+        when(incidentMapper.toResponse(saved)).thenReturn(mapped);
+        snapshot("Состояние после сохранения", saved);
+        // Действие.
+        var result = act("Завершить очистку инцидента", () -> service.changeCleanupStatus(42L, change));
+        // Проверка результата, сохранённого статуса и порядка побочных эффектов.
+        equal("Сравнить ответ смены очистки с ожидаемым результатом", mapped, result);
+        equal("Сравнить статус сохраняемого инцидента с ожидаемым результатом", CleanupStatus.COMPLETED, changed.getCleanupStatus());
+        var order = inOrder(workflow, incidents, history);
+        order.verify(workflow).changeStatus(entity, CleanupStatus.COMPLETED);
+        order.verify(incidents).save(changed);
+        order.verify(history).record(saved);
+        order.verify(workflow).afterSave(saved, CleanupStatus.EXECUTION);
+        verify(incidentMapper).toResponse(saved);
+    }
+
+    @Test
+    @DisplayName("Отказ workflow очистки предотвращает сохранение и уведомления")
+    void rejectsCleanupStatusChange() {
+        // Подготовка исходного состояния и отказа предусловия.
+        prepare(IncidentStatus.EXECUTING);
+        var change = new ChangeCleanupStatusRequest().status(CleanupStatusApi.COMPLETED);
+        when(mapper.toModelCleanupStatus(CleanupStatusApi.COMPLETED)).thenReturn(CleanupStatus.COMPLETED);
+        when(workflow.changeStatus(entity, CleanupStatus.COMPLETED)).thenThrow(Errors.validationError("Отчёт отсутствует"));
+        // Действие.
+        var error = act("Завершить очистку без отчёта", () -> assertThrows(BaseException.class,
+                () -> service.changeCleanupStatus(42L, change)));
+        // Проверка отказа и отсутствия записи/действий после сохранения.
+        assertRejected(error, 400, "validation.error");
+        verify(workflow, never()).afterSave(any(), any());
+        verifyNoInteractions(incidentMapper);
     }
 
     private void prepare(IncidentStatus status) {

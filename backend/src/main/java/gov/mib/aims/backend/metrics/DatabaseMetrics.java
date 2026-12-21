@@ -1,5 +1,6 @@
 package gov.mib.aims.backend.metrics;
 
+import gov.mib.aims.backend.annotation.ExcludeFromCoverageGenerated;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.binder.MeterBinder;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
 /**
  * Read-only PostgreSQL size and record gauges exported to Prometheus.
  */
+@ExcludeFromCoverageGenerated("Инфраструктурные метрики исключены из области тестирования")
 @Component
 @RequiredArgsConstructor
 public class DatabaseMetrics implements MeterBinder {

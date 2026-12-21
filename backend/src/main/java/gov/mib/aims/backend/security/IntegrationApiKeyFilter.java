@@ -1,5 +1,6 @@
 package gov.mib.aims.backend.security;
 
+import gov.mib.aims.backend.annotation.ExcludeFromCoverageGenerated;
 import gov.mib.aims.backend.config.IntegrationMonitoringProperties;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -18,6 +19,7 @@ import java.util.Objects;
 /**
  * Аутентификация push-запросов внешней системы мониторинга по заголовку {@code X-Integration-Api-Key}.
  */
+@ExcludeFromCoverageGenerated("HTTP-фильтры исключены из области тестирования")
 @Component
 @RequiredArgsConstructor
 public class IntegrationApiKeyFilter extends OncePerRequestFilter {

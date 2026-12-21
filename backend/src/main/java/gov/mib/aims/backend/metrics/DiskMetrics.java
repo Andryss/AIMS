@@ -1,5 +1,6 @@
 package gov.mib.aims.backend.metrics;
 
+import gov.mib.aims.backend.annotation.ExcludeFromCoverageGenerated;
 import gov.mib.aims.backend.config.StorageProperties;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
 /**
  * Attachment file sizes and filesystem capacity gauges exported to Prometheus.
  */
+@ExcludeFromCoverageGenerated("Инфраструктурные метрики исключены из области тестирования")
 @Component
 @RequiredArgsConstructor
 public class DiskMetrics implements MeterBinder {

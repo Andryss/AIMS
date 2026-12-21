@@ -64,7 +64,7 @@ def build_sections(cases, timing, xml):
     if packages:
         sections.append({
             "type": "chart", "chart": "bar", "title": "Покрытие строк по пакетам с функциональными тестами",
-            "unit": " %", "maximum": 100, "data": packages,
+            "unit": " %", "maximum": 100, "data": packages, "widths": [0.48, 0.35, 0.17],
         })
     return sections
 

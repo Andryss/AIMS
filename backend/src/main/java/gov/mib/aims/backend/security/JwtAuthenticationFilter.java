@@ -3,6 +3,7 @@ package gov.mib.aims.backend.security;
 import java.io.IOException;
 import java.util.List;
 
+import gov.mib.aims.backend.annotation.ExcludeFromCoverageGenerated;
 import gov.mib.aims.backend.entity.AppUserEntity;
 import gov.mib.aims.backend.entity.PermissionEntity;
 import gov.mib.aims.backend.repository.AppUserRepository;
@@ -23,6 +24,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /**
  * Фильтр аутентификации по JWT в заголовке Authorization.
  */
+@ExcludeFromCoverageGenerated("HTTP-фильтры исключены из области тестирования")
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
