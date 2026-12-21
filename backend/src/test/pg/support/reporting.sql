@@ -155,3 +155,18 @@ BEGIN
         $query$, format('%I.%I', 'public', table_name)), expected);
 END;
 $$;
+
+-- Проверяет обязательный bigint id с собственной последовательностью.
+CREATE FUNCTION test_support.serial_id_is(title text, table_name text)
+RETURNS SETOF text LANGUAGE plpgsql AS $$
+BEGIN
+    RETURN QUERY SELECT * FROM test_support.query_is(title, format($query$
+        SELECT data_type AS type, is_nullable = 'YES' AS nullable,
+               column_default LIKE 'nextval(%%' AS generated,
+               pg_get_serial_sequence(%L, 'id') IS NOT NULL AS owned_sequence
+          FROM information_schema.columns
+         WHERE table_schema = 'public' AND table_name = %L AND column_name = 'id'
+        $query$, format('public.%I', table_name), table_name),
+        '[{"type":"bigint", "nullable":false, "generated":true, "owned_sequence":true}]'::jsonb);
+END;
+$$;

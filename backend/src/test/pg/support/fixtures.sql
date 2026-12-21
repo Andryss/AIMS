@@ -55,3 +55,62 @@ LANGUAGE sql AS $$
     )
     RETURNING id;
 $$;
+
+-- Создаёт роль для назначения пользователю или привязки разрешения.
+CREATE FUNCTION test_support.create_role(name text DEFAULT 'DB_AGENT') RETURNS bigint
+LANGUAGE sql AS $$
+    INSERT INTO public.role (name) VALUES (name) RETURNING id;
+$$;
+
+-- Создаёт разрешение и возвращает его id.
+CREATE FUNCTION test_support.create_permission(code text DEFAULT 'DB_READ') RETURNS bigint
+LANGUAGE sql AS $$
+    INSERT INTO public.permission (code) VALUES (code) RETURNING id;
+$$;
+
+-- Создаёт запись базы знаний для привязки к инциденту или заявке.
+CREATE FUNCTION test_support.create_alien(name text DEFAULT 'Орион', classification_key text DEFAULT NULL)
+RETURNS bigint LANGUAGE sql AS $$
+    INSERT INTO public.alien (name, description, threat_level, classification_key)
+    VALUES (name, 'Наблюдение', 1, classification_key)
+    RETURNING id;
+$$;
+
+-- Создаёт событие мониторинга без привязанного инцидента.
+CREATE FUNCTION test_support.create_monitoring_alert(external_event_id text DEFAULT 'db-event')
+RETURNS bigint LANGUAGE sql AS $$
+    INSERT INTO public.monitoring_alert (
+        external_event_id, source_system, status, event_type, location, detected_at, description, raw_payload
+    )
+    VALUES (external_event_id, 'Radar', 'NEW', 'UNIDENTIFIED_SIGHTING', 'Сектор 7', localtimestamp, 'Сигнал', '{}')
+    RETURNING id;
+$$;
+
+-- Создаёт заявку на выдачу оборудования для инцидента.
+CREATE FUNCTION test_support.create_equipment_movement(
+    incident_id bigint, created_by_user_id bigint, quantity integer DEFAULT 1
+) RETURNS bigint LANGUAGE sql AS $$
+    INSERT INTO public.equipment_movement (
+        operation, status, incident_id, equipment_type, quantity, created_by_user_id
+    )
+    VALUES ('ISSUE', 'PENDING', incident_id, 'NEURALYZER', quantity, created_by_user_id)
+    RETURNING id;
+$$;
+
+-- Создаёт тендер с необязательной привязкой к заявке на оборудование.
+CREATE FUNCTION test_support.create_tender(
+    created_by_user_id bigint, incident_id bigint DEFAULT NULL, equipment_movement_id bigint DEFAULT NULL
+) RETURNS bigint LANGUAGE sql AS $$
+    INSERT INTO public.tender (equipment_type, quantity, incident_id, equipment_movement_id, status, created_by_user_id)
+    VALUES ('NEURALYZER', 1, incident_id, equipment_movement_id, 'NEED', created_by_user_id)
+    RETURNING id;
+$$;
+
+-- Создаёт складской экземпляр оборудования и возвращает его id.
+CREATE FUNCTION test_support.create_equipment_item(
+    serial_number text DEFAULT 'DB-SN-1', source_tender_id bigint DEFAULT NULL
+) RETURNS bigint LANGUAGE sql AS $$
+    INSERT INTO public.equipment_item (type, model, serial_number, status, source_tender_id)
+    VALUES ('NEURALYZER', 'M1', serial_number, 'AVAILABLE', source_tender_id)
+    RETURNING id;
+$$;

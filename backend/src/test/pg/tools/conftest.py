@@ -23,7 +23,7 @@ def pytest_sessionstart(session):
                 'PostgreSQL', version(),
                 'Database.tables', (SELECT count(*) FROM information_schema.tables
                                     WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
-                                      AND table_name NOT IN ('databasechangelog', 'databasechangeloglock')),
+                                      AND table_name NOT IN ('databasechangelog', 'databasechangeloglock', 'queue_tasks')),
                 'pgTAP', (SELECT extversion FROM pg_extension WHERE extname = 'pgtap'),
                 'Timezone', current_setting('TimeZone'),
                 'Encoding', current_setting('server_encoding'));

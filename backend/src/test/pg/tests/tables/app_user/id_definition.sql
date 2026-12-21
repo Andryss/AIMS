@@ -10,29 +10,9 @@ SELECT plan(1);
 
 -- Проверка схемы
 
-SELECT * FROM test_support.query_is(
+SELECT * FROM test_support.serial_id_is(
     'Тип, обязательность, генерация и привязка последовательности соответствуют ожиданию',
-    $$
-        SELECT
-            data_type AS type,
-            is_nullable = 'YES' AS nullable,
-            column_default LIKE 'nextval(%' AS generated,
-            pg_get_serial_sequence('public.app_user', 'id') IS NOT NULL AS owned_sequence
-        FROM
-            information_schema.columns
-        WHERE
-            table_schema = 'public'
-            AND table_name = 'app_user'
-            AND column_name = 'id'
-    $$,
-    '[
-        {
-            "type": "bigint",
-            "nullable": false,
-            "generated": true,
-            "owned_sequence": true
-        }
-    ]'::jsonb
+    'app_user'
 );
 
 -- Завершение и откат тестовых данных

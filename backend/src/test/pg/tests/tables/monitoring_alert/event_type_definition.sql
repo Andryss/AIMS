@@ -1,0 +1,24 @@
+-- @name monitoring_alert.event_type имеет ожидаемые свойства
+-- @parent_suite Тестирование базы данных
+-- @suite Тестирование таблицы monitoring_alert
+-- @feature Мониторинг инцидентов
+-- @object public.monitoring_alert
+
+BEGIN;
+SET LOCAL search_path = public, test_support;
+SELECT plan(1);
+
+-- Проверка схемы
+
+SELECT * FROM test_support.column_is(
+    'Тип, допустимость NULL и значение по умолчанию',
+    'monitoring_alert',
+    'event_type',
+    'text',
+    false,
+    NULL
+);
+
+-- Завершение и откат тестовых данных
+SELECT * FROM finish();
+ROLLBACK;

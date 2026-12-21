@@ -54,6 +54,7 @@ def build_summary(cases, environment, table_count):
         sections.append({
             "type": "table", "title": "Выполненные сценарии по таблицам",
             "columns": ["Таблица", *OPERATIONS.values()],
+            "widths": [2, 1, 1, 1, 1], "repeatTitle": True,
             "rows": [
                 [name] + [counts[key] for key in OPERATIONS]
                 for name, counts in sorted(by_table.items())
