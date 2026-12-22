@@ -232,6 +232,7 @@ export function IncidentAssignments({ token, incident, canAssign, usersMap, user
     <div className="data-list__row">
       <dt>Ответственный</dt>
       <dd
+        aria-busy={assignmentLoading}
         className={
           canEditAssignment && !responsibleEditing
             ? 'executors-field executors-field--clickable'
@@ -302,6 +303,7 @@ export function IncidentAssignments({ token, incident, canAssign, usersMap, user
     <div className="data-list__row">
       <dt>Исполнители</dt>
     <dd
+      aria-busy={assignmentLoading}
       className={
         canEditAssignment && !executorsEditing
           ? 'executors-field executors-field--clickable'

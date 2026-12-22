@@ -51,7 +51,7 @@ export function DetentionRequestHistory({ token, requestId, revision, canReadInc
     return canReadIncidents ? <Link to={`/incidents/${item.id}`}>Инцидент #{item.id}</Link> : `Инцидент #${item.id}`;
   };
 
-  return <section aria-label="История заявки на заключение" aria-busy={loading}>
+  return <section id="detention-history" aria-label="История заявки на заключение" aria-busy={loading}>
     {error && <div className="alert alert--error" role="alert">{error}</div>}
     {loading && <LoadingBlock label="Загрузка истории…" inline />}
     {!loading && !error && result?.items.length === 0 && <EmptyState title="История пока пуста" />}
@@ -63,7 +63,7 @@ export function DetentionRequestHistory({ token, requestId, revision, canReadInc
       </>}>
         {(entry, previous) => <>
           <HistoryDiffList rows={buildDetentionHistoryDiff(entry.snapshot, previous?.snapshot)} renderValue={value} />
-          {entry.snapshot.transitionComment && <p className="text-pre-wrap">{entry.snapshot.transitionComment}</p>}
+          {entry.snapshot.transitionComment && <p className="text-pre-wrap detention-history-comment">{entry.snapshot.transitionComment}</p>}
         </>}
       </HistoryTimeline>
       <Pagination page={page} totalPages={result.totalPages} totalElements={result.totalElements} loading={loading} onChange={setPage} />

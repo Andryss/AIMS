@@ -51,7 +51,7 @@ export function IncidentAnalyticsDashboard({ token, query, permissions }: Incide
         <DurationPercentiles value={data.percentiles} />
       }</AnalyticsWidget>
     </div>
-    <h3 className="analytics-section-title">Состояние на {formatDateTime(query.to)}</h3>
+    <h3 id="analytics-state-at" className="analytics-section-title">Состояние на {formatDateTime(query.to)}</h3>
     <div className="analytics-summary-grid">
       <AnalyticsSummary {...props} title="Всего инцидентов" load={api.getIncidentTotalAtTo} />
       <AnalyticsSummary {...props} title="Завершено на дату" load={api.getIncidentCompletedAtTo} />

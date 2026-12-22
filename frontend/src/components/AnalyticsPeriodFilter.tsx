@@ -45,11 +45,11 @@ export function AnalyticsPeriodFilter({ from, to, onChange, onValidityChange, pe
 
   return <>
     <div className="analytics-period">
-      <FormField label="От"><input type="datetime-local" step="0.001" value={start}
+      <FormField label="От" htmlFor="analytics-from"><input type="datetime-local" step="0.001" value={start}
         max={toLocalDateTimeInput(new Date().toISOString())} onChange={(event) => {
           onValidityChange(false); setStart(event.target.value);
         }} /></FormField>
-      <FormField label="До"><input type="datetime-local" step="0.001" value={end}
+      <FormField label="До" htmlFor="analytics-to"><input type="datetime-local" step="0.001" value={end}
         max={toLocalDateTimeInput(new Date().toISOString())} onChange={(event) => {
           onValidityChange(false); setEnd(event.target.value);
         }} /></FormField>

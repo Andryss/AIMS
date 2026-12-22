@@ -102,16 +102,16 @@ export function AlienEditorModal({ token, open, alien, onClose, onSaved }: Alien
   return (
     <Modal open={open} title={alien ? 'Редактировать вид' : 'Добавить вид'} onClose={close} busy={submitting}>
       {error && <div className="alert alert--error" role="alert" aria-live="polite">{error}</div>}
-      <form className="form" aria-label={alien ? 'Редактировать вид' : 'Добавить вид'} onSubmit={handleSubmit}>
-        <FormField label="Название" required>
+      <form id="alien-editor" className="form" aria-label={alien ? 'Редактировать вид' : 'Добавить вид'} onSubmit={handleSubmit}>
+        <FormField label="Название" htmlFor="alien-name-input" required>
           <input value={name} onChange={(event) => setName(event.target.value)}
             maxLength={200} disabled={submitting} required />
         </FormField>
-        <FormField label="Описание" required>
+        <FormField label="Описание" htmlFor="alien-description-input" required>
           <textarea value={description} onChange={(event) => setDescription(event.target.value)}
             maxLength={4000} rows={5} disabled={submitting} required />
         </FormField>
-        <FormField label="Уровень угрозы" required help="От 1 до 10">
+        <FormField label="Уровень угрозы" htmlFor="alien-threat-input" required help="От 1 до 10">
           <input type="number" min={1} max={10} step={1} value={threatLevel}
             onChange={(event) => setThreatLevel(event.target.value)} disabled={submitting} required />
         </FormField>
@@ -122,7 +122,7 @@ export function AlienEditorModal({ token, open, alien, onClose, onSaved }: Alien
           onChange={(next) => { setFiles(next); setPhotosChanged(true); }} />
         <div className="modal-actions">
           <Button variant="secondary" onClick={close} disabled={submitting}>Отмена</Button>
-          <Button type="submit" loading={submitting}>Сохранить</Button>
+          <Button id="alien-save" type="submit" loading={submitting}>Сохранить</Button>
         </div>
       </form>
     </Modal>

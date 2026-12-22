@@ -70,10 +70,10 @@ function DetentionCard({ token, permissions, currentUserId, canReadIncidents = f
   };
   const editable = request != null && canEditDetentionRequest(request, permissions, currentUserId);
 
-  return <Card  aria-busy={loading}>
-    <CardHeader><h2>{request ? `Заявка на заключение #${request.id}` : 'Заявка на заключение'}</h2>
+  return <Card id="detention-details" aria-busy={loading}>
+    <CardHeader><h2 id="detention-title">{request ? `Заявка на заключение #${request.id}` : 'Заявка на заключение'}</h2>
       <div className="card__actions" role="group" aria-label="Действия заявки">
-        {editable && <Button variant="ghost" className="icon-button" aria-label="Редактировать заявку" title="Редактировать заявку"
+        {editable && <Button id="detention-edit" variant="ghost" className="icon-button" aria-label="Редактировать заявку" title="Редактировать заявку"
           disabled={changingStatus}
           onClick={() => setEditorOpen(true)}><EditIcon /></Button>}
         {fromIncidentId && canReadIncidents ? <Button variant="outline" to={`/incidents/${fromIncidentId}`}>← К инциденту</Button>
@@ -84,23 +84,23 @@ function DetentionCard({ token, permissions, currentUserId, canReadIncidents = f
     {error && <div className="alert alert--error" role="alert">{error}</div>}
     {!loading && request && <>
       <section className="section"><dl className="data-list">
-        <div className="data-list__row"><dt>Статус</dt><dd><DetentionRequestStatusSelect key={request.status} token={token}
+        <div className="data-list__row"><dt>Статус</dt><dd id="detention-status"><DetentionRequestStatusSelect key={request.status} token={token}
           request={request} permissions={permissions} currentUserId={currentUserId} disabled={editorOpen}
           onSavingChange={setChangingStatus} onChanged={changed} /></dd></div>
-        <div className="data-list__row"><dt>Субъект</dt><dd>{request.subjectName}</dd></div>
-        <div className="data-list__row"><dt>Описание субъекта</dt><dd className="text-pre-wrap">{request.subjectDescription}</dd></div>
-        <div className="data-list__row"><dt>Вид</dt><dd>{alienId != null ? canReadAliens
+        <div className="data-list__row"><dt>Субъект</dt><dd id="detention-subject">{request.subjectName}</dd></div>
+        <div className="data-list__row"><dt>Описание субъекта</dt><dd id="detention-description" className="text-pre-wrap">{request.subjectDescription}</dd></div>
+        <div className="data-list__row"><dt>Вид</dt><dd id="detention-alien">{alienId != null ? canReadAliens
           ? <Link to={`/aliens/${alienId}`}>{alienName || `Вид #${alienId}`}</Link> : `Вид #${alienId}` : '—'}</dd></div>
-        <div className="data-list__row"><dt>Срок, суток</dt><dd>{request.durationDays}</dd></div>
-        <div className="data-list__row"><dt>Инцидент-основание</dt><dd>{canReadIncidents
+        <div className="data-list__row"><dt>Срок, суток</dt><dd id="detention-days">{request.durationDays}</dd></div>
+        <div className="data-list__row"><dt>Инцидент-основание</dt><dd id="detention-incident">{canReadIncidents
           ? <Link to={`/incidents/${request.incidentId}`}>Инцидент #{request.incidentId}</Link> : `Инцидент #${request.incidentId}`}</dd></div>
-        <div className="data-list__row"><dt>Автор</dt><dd><UserChip login={formatUserLabel(request.createdByUserId, users)} size={24} /></dd></div>
-        <div className="data-list__row"><dt>Рассмотрел</dt><dd>{request.reviewedByUserId != null
+        <div className="data-list__row"><dt>Автор</dt><dd id="detention-author"><UserChip login={formatUserLabel(request.createdByUserId, users)} size={24} /></dd></div>
+        <div className="data-list__row"><dt>Рассмотрел</dt><dd id="detention-reviewer">{request.reviewedByUserId != null
           ? <UserChip login={formatUserLabel(request.reviewedByUserId, users)} size={24} /> : '—'}</dd></div>
-        <div className="data-list__row"><dt>Создана</dt><dd>{formatDateTime(request.createdAt)}</dd></div>
-        <div className="data-list__row"><dt>Дата прибытия</dt><dd>{request.admittedAt ? formatDateTime(request.admittedAt) : '—'}</dd></div>
-        <div className="data-list__row"><dt>Плановое освобождение</dt><dd>{request.plannedReleaseAt ? formatDateTime(request.plannedReleaseAt) : '—'}</dd></div>
-        <div className="data-list__row"><dt>Фактическое освобождение</dt><dd>{request.releasedAt ? formatDateTime(request.releasedAt) : '—'}</dd></div>
+        <div className="data-list__row"><dt>Создана</dt><dd id="detention-created">{formatDateTime(request.createdAt)}</dd></div>
+        <div className="data-list__row"><dt>Дата прибытия</dt><dd id="detention-admitted">{request.admittedAt ? formatDateTime(request.admittedAt) : '—'}</dd></div>
+        <div className="data-list__row"><dt>Плановое освобождение</dt><dd id="detention-planned-release">{request.plannedReleaseAt ? formatDateTime(request.plannedReleaseAt) : '—'}</dd></div>
+        <div className="data-list__row"><dt>Фактическое освобождение</dt><dd id="detention-released">{request.releasedAt ? formatDateTime(request.releasedAt) : '—'}</dd></div>
       </dl>
         {isDetentionOverdue(request) && <div className="alert alert--error" role="status">Срок заключения истёк</div>}
       </section>

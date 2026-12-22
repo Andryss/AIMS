@@ -24,7 +24,7 @@ export function DetentionRequestsTab({ token, canReadIncidents = true }: { token
     errorMessage: 'Не удалось загрузить заявки', onPageCorrection: (nextPage) => setPage(nextPage, { replace: true }),
   });
   const { input, setInput } = useDebouncedQuery(q, (query) => changeFilter('q', query));
-  return <Card  aria-busy={loading}>
+  return <Card id="detention-requests-page" aria-busy={loading}>
     <CardHeader><h2>Заявки на заключение</h2></CardHeader>
     <div className="filter-bar">
       <div className="field filter-search-field"><input type="search" className="field__control" aria-label="Поиск заявок"
@@ -33,7 +33,7 @@ export function DetentionRequestsTab({ token, canReadIncidents = true }: { token
         <option value="">Все статусы</option>
         {Object.entries(DETENTION_STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></FormField>
-      <FormField label="Инцидент-основание"><input type="number" min={1} step={1} value={incidentId ?? ''}
+      <FormField label="Инцидент-основание" htmlFor="detention-filter-incident"><input type="number" min={1} step={1} value={incidentId ?? ''}
         onChange={(event) => changeFilter('incidentId', String(positiveId(event.target.value) ?? ''))} /></FormField>
     </div>
     {error && <div className="alert alert--error" role="alert">{error}</div>}

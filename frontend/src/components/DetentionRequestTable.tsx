@@ -23,7 +23,7 @@ export function DetentionRequestTable({ token, items, search = '', fromIncidentI
     <tbody>{items.map((item) => {
       const path = `/detention-requests/${item.id}${search}`;
       const state = fromIncidentId ? { incidentId: fromIncidentId } : undefined;
-      return <tr key={item.id} className="data-table__row" onClick={() => navigate(path, { state })}>
+      return <tr key={item.id} data-detention-id={item.id} className="data-table__row" onClick={() => navigate(path, { state })}>
         <td><Link to={path} state={state} className="entity-link" onClick={(event) => event.stopPropagation()}>Заявка #{item.id}</Link></td>
         <td>{item.subjectName}</td><td>{canReadIncidents ? <Link to={`/incidents/${item.incidentId}`}
           onClick={(event) => event.stopPropagation()}>Инцидент #{item.incidentId}</Link> : `Инцидент #${item.incidentId}`}</td>

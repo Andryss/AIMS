@@ -22,8 +22,11 @@ import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.ActiveProfiles;
 
 import javax.sql.DataSource;
@@ -31,6 +34,7 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.time.Clock;
 import java.time.ZoneId;
 import java.util.EnumSet;
 import java.util.List;
@@ -47,11 +51,21 @@ import java.util.stream.Stream;
         type = AutoConfigureEmbeddedDatabase.DatabaseType.POSTGRES,
         provider = AutoConfigureEmbeddedDatabase.DatabaseProvider.ZONKY
 )
-@Import(E2EFixtures.class)
+@Import({E2EFixtures.class, BaseE2ETest.BrowserClockConfiguration.class})
 @ExtendWith({AllureJupiter.class, AllureRunMetadataExtension.class})
 @Tag("e2e")
 @ParentSuite("Тестирование бизнес-цикла")
 public abstract class BaseE2ETest {
+
+    /** Сервер и настоящий браузер используют текущее время для периодов и сроков. */
+    @TestConfiguration
+    static class BrowserClockConfiguration {
+        @Bean
+        @Primary
+        Clock e2eClock() {
+            return Clock.systemUTC();
+        }
+    }
 
     private static final List<E2EBrowser> BROWSERS = List.of(E2EBrowser.values());
     private static final EnumSet<E2EBrowser> STARTED_BROWSERS = EnumSet.noneOf(E2EBrowser.class);

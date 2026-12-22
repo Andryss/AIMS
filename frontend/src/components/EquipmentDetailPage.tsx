@@ -60,7 +60,7 @@ export function EquipmentDetailPage({ token, canWrite, canReadMovements, canRead
   }, [token, equipmentId]);
 
   return (
-    <Card  aria-busy={loading}>
+    <Card id="equipment-detail-page" aria-busy={loading}>
       <CardHeader>
         <h2>{equipment?.model ?? 'Карточка оборудования'}</h2>
         <div className="card__actions" role="group" aria-label="Действия оборудования">

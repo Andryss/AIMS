@@ -61,9 +61,9 @@ export function AlienDetailPage({ token, canWrite, canBrowseList = true }: Alien
   };
 
   return (
-    <Card  aria-busy={loading}>
+    <Card id="alien-details" aria-busy={loading}>
       <CardHeader>
-        <h2>{alien?.name ?? 'Карточка вида'}</h2>
+        <h2 id="alien-title">{alien?.name ?? 'Карточка вида'}</h2>
         <div className="card__actions" role="group" aria-label="Действия вида">
           {!loading && alien && canWrite && (
             <Button variant="ghost" className="icon-button" aria-label="Редактировать вид"
@@ -79,9 +79,9 @@ export function AlienDetailPage({ token, canWrite, canBrowseList = true }: Alien
       {!loading && alien && (
         <section className="section">
           <dl className="data-list">
-            <div className="data-list__row"><dt>ID</dt><dd>#{alien.id}</dd></div>
-            <div className="data-list__row"><dt>Уровень угрозы</dt><dd>{alien.threatLevel}</dd></div>
-            <div className="data-list__row"><dt>Описание</dt><dd className="text-pre-wrap">{alien.description}</dd></div>
+            <div className="data-list__row"><dt>ID</dt><dd id="alien-id">#{alien.id}</dd></div>
+            <div className="data-list__row"><dt>Уровень угрозы</dt><dd id="alien-threat">{alien.threatLevel}</dd></div>
+            <div className="data-list__row"><dt>Описание</dt><dd id="alien-description" className="text-pre-wrap">{alien.description}</dd></div>
           </dl>
           {(alien.photoFileIds?.length ?? 0) > 0 && <section className="section">
             <h3>Фотографии</h3>

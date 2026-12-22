@@ -76,7 +76,7 @@ function TenderCard({ token, permissions, currentUserId, id, canReadIncidents = 
   const receivable = tender?.status === 'AWAITING_DELIVERY' && tender.winnerParticipantId != null
     && permissions.includes('TENDER_RECEIVE');
 
-  return <Card  aria-busy={loading}>
+  return <Card id="tender-detail-page" aria-busy={loading}>
     <CardHeader>
       <h2>{tender ? `Тендер #${tender.id}` : 'Карточка тендера'}</h2>
       <div className="card__actions" role="group" aria-label="Действия тендера">

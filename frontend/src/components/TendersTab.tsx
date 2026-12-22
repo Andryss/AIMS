@@ -40,7 +40,7 @@ export function TendersTab({ token, canCreate }: TendersTabProps) {
   const users = useUsersMap(token, result?.items.map((item) => item.createdByUserId) ?? []);
 
   return (
-    <Card  aria-busy={loading}>
+    <Card id="tenders-page" aria-busy={loading}>
       <CardHeader>
         <h2>Тендеры</h2>
         {canCreate && <Button onClick={() => setEditorOpen(true)}>Создать тендер</Button>}

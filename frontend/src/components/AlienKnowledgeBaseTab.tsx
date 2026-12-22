@@ -31,13 +31,13 @@ export function AlienKnowledgeBaseTab({ token, canWrite }: AlienKnowledgeBaseTab
   });
   const { input: searchInput, setInput: setSearchInput } = useDebouncedQuery(q, (query) => setFilter('q', query));
   return (
-    <Card  aria-busy={loading}>
+    <Card id="alien-knowledge-base" aria-busy={loading}>
       <CardHeader>
         <h2>База знаний</h2>
-        {canWrite && <Button onClick={() => setEditorOpen(true)}>Добавить вид</Button>}
+        {canWrite && <Button id="alien-create" onClick={() => setEditorOpen(true)}>Добавить вид</Button>}
       </CardHeader>
       <div className="field knowledge-base__search">
-        <input type="search" className="field__control" aria-label="Поиск по базе знаний"
+        <input id="alien-knowledge-search" type="search" className="field__control" aria-label="Поиск по базе знаний"
           value={searchInput} onChange={(event) => setSearchInput(event.target.value)}
           placeholder="Название или описание вида" />
       </div>
@@ -56,7 +56,7 @@ export function AlienKnowledgeBaseTab({ token, canWrite }: AlienKnowledgeBaseTab
               {result.items.map((alien) => {
                 const path = `/aliens/${alien.id}?${params.toString()}`;
                 return (
-                  <tr key={alien.id} className="data-table__row" onClick={() => navigate(path)}>
+                  <tr key={alien.id} data-alien-id={alien.id} className="data-table__row" onClick={() => navigate(path)}>
                     <td>#{alien.id}</td>
                     <td><Link to={path} className="entity-link"
                       onClick={(event) => event.stopPropagation()}>{alien.name}</Link></td>

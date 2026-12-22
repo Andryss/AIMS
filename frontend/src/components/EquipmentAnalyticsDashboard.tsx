@@ -46,7 +46,7 @@ export function EquipmentAnalyticsDashboard({ token, query, permissions }: Equip
         { key: 'received', label: 'Поступило' }, { key: 'issued', label: 'Выдано' }, { key: 'returned', label: 'Возвращено' },
       ]} />
     }</AnalyticsWidget>
-    <h3 className="analytics-section-title">Состояние на {formatDateTime(query.to)}</h3>
+    <h3 id="analytics-state-at" className="analytics-section-title">Состояние на {formatDateTime(query.to)}</h3>
     <div className="analytics-summary-grid">
       <AnalyticsSummary {...stock} title="Всего оборудования" load={api.getEquipmentTotalAtTo} />
       <AnalyticsSummary {...stock} title="На складе" load={api.getEquipmentAvailableAtTo} />

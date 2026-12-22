@@ -103,17 +103,17 @@ export function IncidentThreatAssessment({ token, incident, canCalculate, alienT
     setProposal({ scope, calculation: null, level: incident.threatLevel ?? MIN_THREAT_LEVEL });
   };
 
-  if (!active) { return <span>{incident.threatLevel ?? '—'}</span>; }
+  if (!active) { return <span id="incident-threat-saved">{incident.threatLevel ?? '—'}</span>; }
   const manual = draft && !draft.calculation;
-  const editor = draft && <span className="incident-threat__result">
+  const editor = draft && <span id="incident-threat-result" className="incident-threat__result">
     <Button size="sm" variant="outline" aria-label="Уменьшить угрозу" className="incident-threat__step"
       disabled={busy || disabled || draft.level <= MIN_THREAT_LEVEL} onClick={() => adjust(-1)}>−</Button>
-    <output className="incident-threat__level" aria-label="Уровень угрозы" aria-live="polite">{draft.level}</output>
+    <output id="incident-threat-proposal" className="incident-threat__level" aria-label="Уровень угрозы" aria-live="polite">{draft.level}</output>
     {draft.calculation && <ThreatCalculationDetails calculation={draft.calculation} eventType={incident.eventType}
       disabled={busy || disabled} />}
     <Button size="sm" variant="outline" aria-label="Увеличить угрозу" className="incident-threat__step"
       disabled={busy || disabled || draft.level >= MAX_THREAT_LEVEL} onClick={() => adjust(1)}>+</Button>
-    <Button size="sm" variant="outline" loading={saving} disabled={disabled} onClick={accept}>Принять</Button>
+    <Button size="sm" variant="outline" id="incident-threat-accept" loading={saving} disabled={disabled} onClick={accept}>Принять</Button>
     <Button size="sm" variant="ghost" disabled={saving || disabled}
       onClick={() => { setProposal(null); setError(null); }}>Отклонить</Button>
   </span>;
@@ -121,10 +121,10 @@ export function IncidentThreatAssessment({ token, incident, canCalculate, alienT
   return <div className="incident-threat">
     <div className="incident-threat__actions">
       {manual ? editor : <>
-        <span>{incident.threatLevel ?? '—'}</span>
+        <span id="incident-threat-saved">{incident.threatLevel ?? '—'}</span>
         <Button size="sm" variant="outline" aria-label="Изменить угрозу" disabled={busy || disabled} onClick={edit}>Изменить</Button>
       </>}
-      <button type="button" className="btn btn--outline icon-button incident-threat__calculate"
+      <button id="incident-threat-calculate" type="button" className="btn btn--outline icon-button incident-threat__calculate"
         aria-label="Рассчитать угрозу" title="Рассчитать угрозу" disabled={busy || disabled}
         aria-busy={calculating || undefined} onClick={calculate}>
         {calculating ? <span className="spinner spinner--sm" aria-hidden="true" /> : <SparkleIcon />}

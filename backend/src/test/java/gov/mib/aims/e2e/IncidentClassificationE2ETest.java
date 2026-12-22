@@ -36,6 +36,7 @@ class IncidentClassificationE2ETest extends BaseE2ETest {
     @DisplayName("UC2 Аналитик выбирает вид и отправляет инцидент на выполнение")
     @Description("Аналитик выбирает вид из справочника и отправляет инцидент на выполнение.")
     void shouldClassifyIncidentAndSendForExecution(@Param("Браузер") E2EBrowser browser) {
+        Allure.parameter("Связанные требования", "3.1.1.2, 3.1.1.6, 3.1.2.1, 3.1.2.3, 3.1.2.4");
         // Подготовка окружения и исходных данных.
         startBrowser(browser);
         Account operator = fixtures.account("operator", "operator");

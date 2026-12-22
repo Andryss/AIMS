@@ -23,9 +23,17 @@ public class LoginPage {
 
     /** Подготавливает авторизованную сессию перед шагами прецедента. */
     public IncidentsPage signIn(Account account) {
+        authenticate(account);
+        return new IncidentsPage(driver, baseUrl);
+    }
+
+    /** Выполняет вход независимо от доступного роли стартового раздела. */
+    public void authenticate(Account account) {
         open();
         fill(account);
-        return signIn();
+        driver.findElement(By.id("login-submit")).click();
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(
+                By.cssSelector(".app-header__profile"), account.login()));
     }
 
     /** Открывает форму входа. */

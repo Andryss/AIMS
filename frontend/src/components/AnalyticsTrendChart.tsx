@@ -80,7 +80,7 @@ export function AnalyticsTrendChart({ buckets, series, label, bucketUnit }: {
     <details><summary>Значения графика</summary><div className="data-table-wrapper"><table className="data-table">
       <caption className="visually-hidden">{label}</caption>
       <thead><tr><th>От</th><th>До</th>{series.map((item) => <th key={item.key}>{item.label}</th>)}</tr></thead>
-      <tbody>{buckets.map((bucket) => <tr key={bucket.from}><td>{formatDateTime(bucket.from)}</td><td>{formatDateTime(bucket.to)}</td>
+      <tbody>{buckets.map((bucket) => <tr key={bucket.from} data-from={bucket.from} data-to={bucket.to}><td>{formatDateTime(bucket.from)}</td><td>{formatDateTime(bucket.to)}</td>
         {series.map((item) => <td key={item.key}>{formatAnalyticsNumber(bucket.values[item.key] ?? 0)}</td>)}</tr>)}</tbody>
     </table></div></details>
   </figure>;

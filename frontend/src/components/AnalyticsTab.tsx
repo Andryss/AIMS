@@ -66,7 +66,7 @@ function AnalyticsContent({ token, permissions }: AnalyticsTabProps) {
     const next = new URLSearchParams(previous); next.set('dashboard', value); return next;
   });
 
-  return <Card className="analytics">
+  return <Card id="analytics-page" className="analytics">
     <CardHeader><h2>Аналитика</h2></CardHeader>
     <AnalyticsPeriodFilter from={from} to={to} onChange={changePeriod} onValidityChange={setValidDraft} periodError={error} />
     <div className="tabs__bar analytics-tabs" role="tablist" aria-label="Раздел аналитики">

@@ -95,14 +95,14 @@ export function DetentionRequestEditorModal({ token, open, incidentId, initialAl
   return (
     <Modal open={open} title={request ? 'Редактировать заявку на заключение' : 'Создать заявку на заключение'} onClose={close} busy={saving}>
       {error && <div className="alert alert--error" role="alert">{error}</div>}
-      <form className="form" onSubmit={submit}>
-        <FormField label="Инцидент-основание"><input value={`Инцидент #${incidentId}`} disabled /></FormField>
-        <FormField label="Имя или обозначение" required><input required maxLength={200} value={name} disabled={saving}
+      <form id="detention-editor-form" className="form" onSubmit={submit}>
+        <FormField label="Инцидент-основание" htmlFor="detention-editor-incident"><input value={`Инцидент #${incidentId}`} disabled /></FormField>
+        <FormField label="Имя или обозначение" htmlFor="detention-editor-name" required><input required maxLength={200} value={name} disabled={saving}
           onChange={(event) => setName(event.target.value)} /></FormField>
-        <FormField label="Описание субъекта" required><textarea required rows={4} maxLength={4000} value={description}
+        <FormField label="Описание субъекта" htmlFor="detention-editor-description" required><textarea required rows={4} maxLength={4000} value={description}
           disabled={saving} onChange={(event) => setDescription(event.target.value)} /></FormField>
         <div className="field"><span className="field__label">Вид</span>
-          {alienId != null && <CardHeader><span>{alienName || `Вид #${alienId}`}</span>
+          {alienId != null && <CardHeader><span id="detention-editor-alien-name">{alienName || `Вид #${alienId}`}</span>
             {canReadAliens && <Button variant="ghost" disabled={saving} aria-label="Убрать вид"
               onClick={() => { setAlienId(undefined); setAlienName(''); }}>×</Button>}</CardHeader>}
           {canReadAliens && <input type="search" className="field__control" aria-label="Поиск вида" placeholder="Найти вид в базе знаний"
@@ -113,12 +113,12 @@ export function DetentionRequestEditorModal({ token, open, incidentId, initialAl
           {aliens.map((alien) => <Button key={alien.id} variant="ghost" disabled={saving} aria-label={`Выбрать ${alien.name}`}
             onClick={() => { setAlienId(alien.id); setAlienName(alien.name); setQuery(''); }}>{alien.name}</Button>)}
         </div>
-        <FormField label="Срок заключения, суток" required><input type="number" min={1} max={2147483647} step={1}
+        <FormField label="Срок заключения, суток" htmlFor="detention-editor-days" required><input type="number" min={1} max={2147483647} step={1}
           required value={days} disabled={saving} onChange={(event) => setDays(event.target.value)} /></FormField>
-        {changedDuration && <FormField label="Причина изменения срока" required><textarea required rows={3} maxLength={4000}
+        {changedDuration && <FormField label="Причина изменения срока" htmlFor="detention-editor-reason" required><textarea required rows={3} maxLength={4000}
           value={comment} disabled={saving} onChange={(event) => setComment(event.target.value)} /></FormField>}
         <div className="modal-actions"><Button variant="secondary" disabled={saving} onClick={close}>Отмена</Button>
-          <Button type="submit" loading={saving}>Сохранить</Button></div>
+          <Button id="detention-editor-save" type="submit" loading={saving}>Сохранить</Button></div>
       </form>
     </Modal>
   );

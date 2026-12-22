@@ -41,8 +41,8 @@ function IncidentDetentions({ token, incidentId, incidentStatus, initialAlienId,
     return () => { cancelled = true; };
   }, [token, incidentId, incidentStatus, revision, page]);
 
-  return <section className="section" aria-label="Заключение по инциденту" aria-busy={loading}>
-    {creatable && <CardHeader><Button onClick={() => setOpen(true)}>Создать заявку на заключение</Button></CardHeader>}
+  return <section id="incident-detentions" className="section" aria-label="Заключение по инциденту" aria-busy={loading}>
+    {creatable && <CardHeader><Button id="incident-detention-create" onClick={() => setOpen(true)}>Создать заявку на заключение</Button></CardHeader>}
     {loading && <LoadingBlock label="Загрузка заявок…" inline />}
     {error && <div className="alert alert--error" role="alert">{error}</div>}
     {!loading && !error && result && <>

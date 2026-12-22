@@ -32,7 +32,7 @@ export function EquipmentMovementsTab({ token }: { token: string }) {
   const users = useUsersMap(token, [responsibleUserId]);
 
   return (
-    <Card  aria-busy={loading}>
+    <Card id="equipment-movements-page" aria-busy={loading}>
       <CardHeader><h2>Движение оборудования</h2></CardHeader>
       <div className="filter-bar">
         <FormField label="Статус"><select value={status ?? ''} onChange={(event) => filter('status', event.target.value)}>

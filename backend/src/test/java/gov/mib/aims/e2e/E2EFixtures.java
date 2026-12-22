@@ -118,4 +118,32 @@ public class E2EFixtures {
         history.recordChange(EntityType.INCIDENT, incident.getId(), snapshots.toStorage(incident), author.id());
         return new PreparedIncident(incident.getId(), status, input, List.copyOf(attachmentFileIds));
     }
+
+    /** Подготавливает результаты анализа для прецедентов оперативного агента. */
+    public void completeAnalysis(long incidentId, Account analyst, AlienEntity alien) {
+        IncidentEntity incident = incidents.findById(incidentId).orElseThrow();
+        incident.setAlienId(alien.getId());
+        incident.setThreatLevel(alien.getThreatLevel().intValue());
+        incident.setStatus(IncidentStatus.READY_FOR_EXECUTION);
+        incident.setUpdatedAt(LocalDateTime.now(ZoneOffset.UTC));
+        incidents.saveAndFlush(incident);
+        history.recordChange(EntityType.INCIDENT, incidentId, snapshots.toStorage(incident), analyst.id());
+    }
+
+    /** Готовит назначения для сценария, начинающегося после подготовки операции. */
+    public void prepareOperation(long incidentId, Account responsible, Account executor, IncidentStatus status) {
+        IncidentEntity incident = incidents.findById(incidentId).orElseThrow();
+        incident.setResponsibleUserId(responsible.id());
+        incident.setExecutorUserIds(List.of(executor.id()));
+        incident.setStatus(status);
+        incident.setUpdatedAt(LocalDateTime.now(ZoneOffset.UTC));
+        incidents.saveAndFlush(incident);
+        history.recordChange(EntityType.INCIDENT, incidentId, snapshots.toStorage(incident), responsible.id());
+    }
+
+    /** Читает сохранённое состояние после действий через интерфейс. */
+    @Transactional(readOnly = true)
+    public IncidentEntity incident(long id) {
+        return incidents.findById(id).orElseThrow();
+    }
 }

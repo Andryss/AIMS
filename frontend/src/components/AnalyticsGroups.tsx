@@ -13,7 +13,7 @@ export function AnalyticsGroups({ groups, labels = {}, canReadAliens = false }: 
     const label = group.key === 'UNKNOWN' ? labels.UNKNOWN ?? 'Не определён' : group.key === 'OTHER' ? 'Остальные'
       : group.name ?? labels[group.key] ?? group.key.replace(/^LOCATION:/, '');
     const alienId = /^\d+$/.test(group.key) ? Number(group.key) : null;
-    return <li key={group.key}>
+    return <li key={group.key} data-group-key={group.key}>
       <div className="analytics-groups__label">{canReadAliens && alienId
         ? <Link to={`/aliens/${alienId}`} className="entity-link">{label}</Link> : label}
         <strong>{formatAnalyticsNumber(group.count)}</strong></div>

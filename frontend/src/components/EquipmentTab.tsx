@@ -39,7 +39,7 @@ export function EquipmentTab({ token, canWrite, canCreateTenders = false }: Equi
   const users = useUsersMap(token, [holderUserId, ...(result?.items.map((item) => item.holderUserId) ?? [])]);
 
   return (
-    <Card  aria-busy={loading}>
+    <Card id="equipment-page" aria-busy={loading}>
       <CardHeader>
         <h2>Склад</h2>
         <div className="page-actions">

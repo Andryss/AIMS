@@ -86,7 +86,7 @@ export function EquipmentMovementDetailPage({ token, canCreate, canProcess, curr
     && movement.status === 'COMPLETED' && remaining.length > 0;
 
   return (
-    <Card  aria-busy={loading}>
+    <Card id="equipment-movement-detail-page" aria-busy={loading}>
       <CardHeader>
         <h2>{movement ? `Заявка #${movement.id} — ${MOVEMENT_OPERATION_LABELS[movement.operation]}` : 'Заявка на оборудование'}</h2>
         <div className="card__actions" role="group" aria-label="Действия заявки">

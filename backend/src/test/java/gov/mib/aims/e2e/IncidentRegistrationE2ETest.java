@@ -34,6 +34,7 @@ class IncidentRegistrationE2ETest extends BaseE2ETest {
     @DisplayName("UC1 Оператор регистрирует инцидент и отправляет его на анализ")
     @Description("Оператор регистрирует инцидент с изображением и отправляет его на анализ.")
     void shouldRegisterIncidentAndSendForAnalysis(@Param("Браузер") E2EBrowser browser) {
+        Allure.parameter("Связанные требования", "3.1.1.1, 3.1.1.2, 3.1.3.1");
         // Подготовка окружения и исходных данных.
         startBrowser(browser);
         Account operator = fixtures.account("operator", "operator");

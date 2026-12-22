@@ -34,7 +34,7 @@ export function DetentionAnalyticsDashboard({ token, query, permissions }: Deten
         <DurationPercentiles value={data.percentiles} />
       }</AnalyticsWidget>
     </div>
-    <h3 className="analytics-section-title">Состояние на {formatDateTime(query.to)}</h3>
+    <h3 id="analytics-state-at" className="analytics-section-title">Состояние на {formatDateTime(query.to)}</h3>
     <div className="analytics-summary-grid">
       <AnalyticsSummary {...props} title="Ожидают прибытия" load={api.getDetentionAwaitingAtTo} />
       <AnalyticsSummary {...props} title="Под стражей" load={api.getDetentionInCustodyAtTo} />

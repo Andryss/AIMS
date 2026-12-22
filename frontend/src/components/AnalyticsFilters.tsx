@@ -38,7 +38,7 @@ export function AnalyticsFilters({ token, dashboard, params, permissions, onChan
   }, [token, alienId, readAliens, dashboard]);
 
   const select = (label: string, key: string, labels: Record<string, string>, all: string) =>
-    <FormField label={label}><select value={Object.prototype.hasOwnProperty.call(labels, value(key)) ? value(key) : ''} onChange={(event) => onChange(key, event.target.value)}>
+    <FormField label={label} htmlFor={`analytics-filter-${key}`}><select value={Object.prototype.hasOwnProperty.call(labels, value(key)) ? value(key) : ''} onChange={(event) => onChange(key, event.target.value)}>
       <option value="">{all}</option>{Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
     </select></FormField>;
 
@@ -60,7 +60,7 @@ export function AnalyticsFilters({ token, dashboard, params, permissions, onChan
         onChange={(user) => onChange('responsibleUserId', user ? String(user.id) : '')} />
         : <FormField label="ID ответственного"><input type="number" min="1" step="1" value={value('responsibleUserId')}
           onChange={(event) => onChange('responsibleUserId', event.target.value)} /></FormField>)}
-      {dashboard !== 'incidents' && <FormField label="Инцидент" help="Номер инцидента">
+      {dashboard !== 'incidents' && <FormField label="Инцидент" htmlFor="analytics-filter-incidentId" help="Номер инцидента">
         <input type="number" min="1" step="1" value={value('incidentId')} placeholder="Все инциденты"
           onChange={(event) => onChange('incidentId', event.target.value)} /></FormField>}
     </div>
