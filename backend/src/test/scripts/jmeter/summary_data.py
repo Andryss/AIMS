@@ -1,11 +1,18 @@
 """Shared metrics and time series from saved JMeter dashboards."""
 
+import hashlib
 import json
 import re
 from math import ceil
 
 
 PERCENTILES = (50, 90, 95, 99)
+
+
+def operation_directory(name):
+    if re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", name):
+        return name
+    return "operation-" + hashlib.sha256(name.encode()).hexdigest()[:16]
 
 
 def number(value):

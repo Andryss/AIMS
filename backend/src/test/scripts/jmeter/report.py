@@ -23,6 +23,7 @@ from collections import Counter
 from pathlib import Path
 
 from charts import export_charts
+from summary_data import operation_directory
 
 ROOT = Path(__file__).resolve().parents[2]
 ALLURE_OUTPUT = ROOT.parents[1] / "target/custom-tests"
@@ -35,7 +36,12 @@ def write_json(path, value):
 def operation_metadata(run, load=False, report_type=None):
     metadata = {}
     kind = report_type or ("load" if load else "performance")
-    for tree in ET.parse(ROOT / kind / f"{kind}.jmx").iter("hashTree"):
+    plan = run / "plan.jmx"
+    if not plan.is_file() and run.parent.name == "scenarios":
+        plan = run.parent.parent / "plan.jmx"
+    if not plan.is_file():
+        plan = ROOT / kind / f"{kind}.jmx"
+    for tree in ET.parse(plan).iter("hashTree"):
         children = list(tree)
         for group, content in zip(children, children[1:]):
             if group.tag != "ThreadGroup":
@@ -53,12 +59,6 @@ def operation_metadata(run, load=False, report_type=None):
     return metadata
 
 
-def operation_directory(name):
-    if re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", name):
-        return name
-    return "operation-" + hashlib.sha256(name.encode()).hexdigest()[:16]
-
-
 def samples(path):
     if path.exists():
         with path.open(encoding="utf-8-sig", newline="") as stream:
@@ -69,7 +69,7 @@ def thread_group(row):
     return re.sub(r" \d+-\d+$", "", row["threadName"])
 
 
-def select_samples(source, target, predicate):
+def select_samples(source, target, predicate, *, business_operations=False):
     target.parent.mkdir(parents=True, exist_ok=True)
     with source.open(encoding="utf-8-sig", newline="") as stream, target.open("w", encoding="utf-8", newline="") as output:
         header = stream.readline()
@@ -78,7 +78,14 @@ def select_samples(source, target, predicate):
             raise ValueError("В JTL нет заголовка.")
         writer = csv.DictWriter(output, reader.fieldnames)
         output.write(header)  # JMeter identifies quoted custom-variable column names.
-        writer.writerows(row for row in reader if predicate(row))
+        for row in reader:
+            if predicate(row):
+                # JMeter excludes its transaction marker from Total, even when
+                # only parent samples are saved. Preserve the original JTL and
+                # count each measured business action once in the dashboard.
+                if business_operations and row["responseMessage"].startswith("Number of samples in transaction"):
+                    row["responseMessage"] = "Business operation"
+                writer.writerow(row)
 
 
 def load_operations(run, load=False, verify=True):
@@ -215,10 +222,16 @@ def generate(run, allure_output, report_type, jmeter_exit=None):
         operations["execution"] = {"name": "Выполнение JMeter", "start": now, "stop": now,
                                    "measured": False, "failure_count": 0, "failures": [], "issues": ["Нет результатов JMeter."]}
     problem = problem or (f"JMeter завершился с кодом {jmeter_exit}." if jmeter_exit else "")
-    settings = {"properties_path": Path(__file__).with_name(f"{report_type}.properties")} if load else {}
+    settings = ({"properties_path": Path(__file__).with_name(f"{report_type}.properties")} if load
+                else {"samples_path": run / "dashboard.jtl"})
+    if not load and (run / "performance.properties").is_file():
+        settings["properties_path"] = run / "performance.properties"
     measured = any(op["measured"] for op in operations.values())
     if measured:
         try:
+            if not load:
+                select_samples(run / "measured.jtl", run / "dashboard.jtl", lambda row: True,
+                               business_operations=True)
             export_jmeter(run, run / "report", **settings)
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
             problem = f"Не удалось сформировать общий отчёт JMeter: {error}"
@@ -239,7 +252,7 @@ def generate(run, allure_output, report_type, jmeter_exit=None):
                     select_samples(run / "measured.jtl", source, lambda row: thread_group(row) == name)
                     statistics = export_jmeter(run, report, samples_path=source, **settings)["Total"]
                 else:
-                    statistics = export_jmeter(run, report, name)[name]
+                    statistics = export_jmeter(run, report, name, **settings)[name]
                 charts = export_charts(report, report_type)
             except (OSError, ValueError, KeyError, RuntimeError, subprocess.CalledProcessError) as exception:
                 error = f"Не удалось сформировать отчёт операции {name}: {exception}"
@@ -278,7 +291,7 @@ def generate(run, allure_output, report_type, jmeter_exit=None):
         print(f"Сводный отчёт: {output / 'report/summary.pdf'}")
     if is_stress:
         return 2 if jmeter_exit or broken else 1 if failed else 0
-    return jmeter_exit or (2 if broken else 1 if load and failed else 0)
+    return jmeter_exit or (2 if broken else 1 if failed else 0)
 
 
 if __name__ == "__main__":

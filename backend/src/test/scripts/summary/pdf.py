@@ -344,7 +344,8 @@ def section(block, base):
         charts = block["charts"]
         width = WIDTH / len(charts)
         cells = [[paragraph(item["title"], 10, SLATE, True, alignment=1),
-                  chart(item, width - 10, block.get("height", 52))] for item in charts]
+                  paragraph(item["text"], 10, SLATE, alignment=1) if "text" in item
+                  else chart(item, width - 10, block.get("height", 52))] for item in charts]
         result.append(Table([cells], colWidths=[width] * len(charts), style=[
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
             ("LEFTPADDING", (0, 0), (-1, -1), 5),

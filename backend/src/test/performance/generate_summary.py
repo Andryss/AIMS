@@ -1,4 +1,4 @@
-"""Build a performance PDF from the saved Allure and aggregate JMeter reports."""
+"""Build a performance PDF from the saved Allure and JMeter dashboards."""
 
 import argparse
 import csv
@@ -10,7 +10,7 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-from jmeter.summary_data import PERCENTILES, graph_data, number, percentiles, response_times, timeline
+from jmeter.summary_data import PERCENTILES, graph_data, number, operation_directory, percentiles, response_times, timeline
 from summary.generate import generate, read_allure
 
 
@@ -53,30 +53,28 @@ def measurements(run, operations, statistics):
                      *percentiles(values), number(int(stats["maxResTime"])), limit])
     return {
         "type": "table", "title": "Результаты измерений", "repeatTitle": True,
-        "columns": ["Операция", "Запросы", "Запр./с", *[f"P{p},\nмс" for p in PERCENTILES],
+        "columns": ["Операция", "Выполнения", "Опер./с", *[f"P{p},\nмс" for p in PERCENTILES],
                     "Макс.,\nмс", "Лимит,\nмс"],
-        "widths": [143, 59, 54, 40, 40, 40, 40, 46, 49], "rows": rows, "totalRow": True,
+        "widths": [143, 63, 50, 40, 40, 40, 40, 46, 49], "rows": rows, "totalRow": True,
         "highlightColumns": [3, 4, 5, 6],
     }
 
 
-def charts(run, operations, totals):
-    source = (run / "report/content/js/graph.js").read_text(encoding="utf-8")
-    codes = graph_data(source, "codesPerSecond")
-    origin = codes["minX"]
-    duration = (codes["maxX"] - origin) / 1000
-    periods = []
-    for case in operations.values():
-        start = max(0, (case["time"]["start"] - origin) / 1000)
-        stop = min(duration, (case["time"]["stop"] - origin) / 1000)
-        story = next((p["value"] for p in case["labels"] if p["name"] == "story"), case["name"])
-        if stop > start:
-            periods.append([start if periods else 0, stop, story])
-
-    if totals["sampleCount"] > totals["errorCount"]:
-        yield response_times(source, codes, periods)
-    yield timeline(codes, "Ответы в секунду по HTTP-кодам",
-                   {"HTTP " + s["label"]: s["data"] for s in codes["series"]}, periods)
+def charts(run, operations, statistics):
+    for name, case in operations.items():
+        response = {"title": "Время ответа на успешные запросы, мс", "text": "Нет успешных ответов"}
+        throughput = {"title": "Ответы в секунду по HTTP-кодам", "text": "Нет измерений"}
+        if name in statistics:
+            source = (run / "operations" / operation_directory(name) / "report/content/js/graph.js").read_text(encoding="utf-8")
+            codes = graph_data(source, "codesPerSecond")
+            if statistics[name]["sampleCount"] > statistics[name]["errorCount"]:
+                response = response_times(source, codes)
+            throughput = timeline(codes, throughput["title"],
+                                  {"HTTP " + s["label"]: s["data"] for s in codes["series"]})
+        else:
+            response["text"] = "Нет измерений"
+        yield {"type": "chart_row", "title": case["name"], "height": 110,
+               "charts": [response, throughput]}
 
 
 def main(output):
@@ -90,7 +88,7 @@ def main(output):
     blocks = {
         "title": "Тестирование производительности",
         "runId": env.get("Run.id"),
-        "sections": [measurements(run, operations, statistics), *charts(run, operations, statistics["Total"])],
+        "sections": [measurements(run, operations, statistics), *charts(run, operations, statistics)],
     }
     summary = output / "summary/summary.json"
     summary.parent.mkdir(parents=True, exist_ok=True)
