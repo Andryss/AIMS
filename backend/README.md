@@ -142,7 +142,7 @@ allure open target/custom-tests/e2e-test/report
 
 ## Интерфейсные E2E-тесты
 
-[Требования, подготовка окружения и отчёты Allure и PDF](src/test/e2e-interface/README.md).
+[Инструкция запуска и отчёты Allure и PDF](src/test/e2e-interface/README.md).
 Каждое требование проверяется отдельным классом с суффиксом `E2EInterfaceTest`.
 Профиль `e2e-interface` выполняет эти проверки в Chrome, Firefox и Edge отдельно от бизнес-цикла.
 
