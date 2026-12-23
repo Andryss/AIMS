@@ -17,9 +17,9 @@ import org.junit.jupiter.api.io.TempDir;
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.HasCapabilities;
 import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.OutputType;
-import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.bidi.browsingcontext.BrowsingContext;
+import org.openqa.selenium.bidi.browsingcontext.CaptureScreenshotParameters;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -33,9 +33,10 @@ import javax.sql.DataSource;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.time.Duration;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.ZoneId;
+import java.util.Base64;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
@@ -157,6 +158,10 @@ public abstract class BaseE2ETest {
     }
 
     private void attachScreenshot(String name) {
-        AllureTestDataWriter.png(name, ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES));
+        BrowsingContext context = new BrowsingContext(driver, driver.getWindowHandle());
+        CaptureScreenshotParameters parameters = new CaptureScreenshotParameters()
+                .origin(CaptureScreenshotParameters.Origin.VIEWPORT)
+                .imageFormat("image/webp", 0.75);
+        AllureTestDataWriter.webp(name, Base64.getDecoder().decode(context.captureScreenshot(parameters)));
     }
 }

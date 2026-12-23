@@ -72,10 +72,10 @@ public final class AllureTestDataWriter {
         attach(name, "text/plain", ".txt", content);
     }
 
-    /** Прикрепляет PNG к текущему шагу или тесту. */
-    public static void png(String name, byte[] content) {
-        Allure.getLifecycle().addAttachment(name, "image/png", new ByteArrayInputStream(content),
-                AttachmentOptions.withFileExtension(".png"));
+    /** Прикрепляет WebP к текущему шагу или тесту. */
+    public static void webp(String name, byte[] content) {
+        Allure.getLifecycle().addAttachment(name, "image/webp", new ByteArrayInputStream(content),
+                AttachmentOptions.withFileExtension(".webp"));
     }
 
     private static void attach(String name, String type, String extension, String content) {
