@@ -3,7 +3,6 @@ package gov.mib.aims.e2e.pages;
 import gov.mib.aims.e2e.E2EBrowser;
 import gov.mib.aims.e2e.E2EFixtures.IncidentInput;
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -17,7 +16,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 
 /** Поля регистрации и загрузка реального изображения. */
 public class IncidentCreateForm {
@@ -117,21 +115,12 @@ public class IncidentCreateForm {
 
     private FieldValidation readValidation(By locator) {
         WebElement field = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
-        // Только чтение нативной валидации: значения и отправка изменяются действиями WebDriver.
-        Map<?, ?> state = (Map<?, ?>) ((JavascriptExecutor) driver).executeScript("""
-                const field = arguments[0];
-                return {
-                    label: field.labels[0].textContent.replace('*', '').trim(),
-                    value: field.value,
-                    valid: field.validity.valid,
-                    valueMissing: field.validity.valueMissing,
-                    focused: document.activeElement === field,
-                    message: field.validationMessage
-                };
-                """, field);
-        return new FieldValidation((String) state.get("label"), (String) state.get("value"),
-                (Boolean) state.get("valid"), (Boolean) state.get("valueMissing"),
-                (Boolean) state.get("focused"), (String) state.get("message"));
+        String value = field.getDomProperty("value");
+        boolean valid = !driver.findElements(By.cssSelector("#incident-form :invalid")).contains(field);
+        // Обязательные поля этой формы — текстовые поля и дата; для них проверяем наличие значения.
+        boolean valueMissing = Boolean.parseBoolean(field.getDomProperty("required")) && value.isEmpty();
+        return new FieldValidation(field.getAccessibleName(), value, valid, valueMissing,
+                field.equals(driver.switchTo().activeElement()), field.getDomProperty("validationMessage"));
     }
 
     /** Снимок видимого поля и сообщения браузера без зависимости от языка браузера. */
