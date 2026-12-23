@@ -302,6 +302,99 @@ describe('App', () => {
     });
     afterEach(() => { jest.useRealTimers(); });
 
+    const entityCards = [
+      { type: 'EQUIPMENT', permission: 'EQUIPMENT_READ', label: 'Оборудование №7',
+        path: '/equipment/7', heading: 'Оборудование из уведомления', getCard: api.getEquipment,
+        data: () => mockEquipment({ id: 7, model: 'Оборудование из уведомления' }) },
+      { type: 'EQUIPMENT_MOVEMENT', permission: 'EQUIPMENT_MOVEMENT_READ', label: 'Заявка на оборудование №7',
+        path: '/equipment-movements/7', heading: /^Заявка #7/, getCard: api.getEquipmentMovement,
+        data: () => mockEquipmentMovement({ id: 7 }) },
+      { type: 'TENDER', permission: 'TENDER_READ', label: 'Тендер №7',
+        path: '/tenders/7', heading: 'Тендер #7', getCard: api.getTender,
+        data: () => mockTender({ id: 7 }) },
+      { type: 'DETENTION_REQUEST', permission: 'DETENTION_READ', label: 'Заявка на заключение №7',
+        path: '/detention-requests/7', heading: 'Заявка на заключение #7', getCard: api.getDetentionRequest,
+        data: () => mockDetentionRequest({ id: 7 }) },
+    ];
+
+    function prepareEntityCard(entry: typeof entityCards[number]) {
+      (entry.getCard as jest.Mock).mockResolvedValue(entry.data());
+      const page = { items: [], page: 0, size: 10, totalElements: 0, totalPages: 0 };
+      (api.listEquipmentHistory as jest.Mock).mockResolvedValue(page);
+      (api.listTenderHistory as jest.Mock).mockResolvedValue(page);
+      (api.listTenderParticipants as jest.Mock).mockResolvedValue(page);
+      (api.listDetentionRequestHistory as jest.Mock).mockResolvedValue(page);
+      (api.getAlien as jest.Mock).mockResolvedValue(mockAlien());
+    }
+
+    it.each(entityCards.flatMap((entry) => ['panel', 'toast'].map((source) => ({ ...entry, source }))))
+    ('opens the $type card from a notification in the $source', async (entry) => {
+      prepareEntityCard(entry);
+      getAuthMe.mockResolvedValue(mockProfile({ roles: ['ADMIN'], permissions: [entry.permission] }));
+      const notificationPage = { items: [{ id: 41, message: 'Новая связанная сущность', read: false,
+        relatedEntities: [`${entry.type}:7`, `${entry.type}:7`], createdAt: '2026-12-23T12:00:00Z' }],
+      page: 0, size: 20, totalElements: 1, totalPages: 1 };
+      if (entry.source === 'panel') {
+        listNotifications.mockResolvedValue(notificationPage);
+      }
+      const view = render(<MemoryRouter initialEntries={['/profile']}><App /></MemoryRouter>);
+      await act(async () => { jest.advanceTimersByTime(0); });
+      if (entry.source === 'toast') {
+        listNotifications.mockResolvedValue(notificationPage);
+        getUnreadNotificationsCount.mockResolvedValue({ count: 1 });
+        await act(async () => { jest.advanceTimersByTime(5000); });
+      } else {
+        await userEvent.click(screen.getByRole('button', { name: /^Уведомления/ }));
+      }
+      const region = screen.getByRole('region', { name: entry.source === 'panel' ? 'Уведомления' : 'Новые уведомления' });
+      expect(within(region).getAllByRole('button', { name: entry.label })).toHaveLength(1);
+      getUnreadNotificationsCount.mockResolvedValue({ count: 0 });
+      await userEvent.click(within(region).getByRole('button', { name: entry.label }));
+      await act(async () => { jest.advanceTimersByTime(0); });
+      expect(screen.getByRole('heading', { name: entry.heading })).toBeInTheDocument();
+      expect(entry.getCard).toHaveBeenCalledWith('saved-token', 7);
+      expect(api.markNotificationRead).toHaveBeenCalledTimes(1);
+      expect(api.markNotificationRead).toHaveBeenCalledWith('saved-token', 41);
+      expect(screen.queryByRole('region', { name: 'Уведомления' })).not.toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Новые уведомления' })).toBeEmptyDOMElement();
+      view.unmount();
+    });
+
+    it.each(entityCards)('hides the $type card action without its read permission', async (entry) => {
+      getAuthMe.mockResolvedValue(mockProfile({ roles: ['ADMIN'], permissions: [] }));
+      listNotifications.mockResolvedValue({ items: [{ id: 42, message: 'Уведомление без доступа к карточке',
+        read: false, relatedEntities: [`${entry.type}:7`], createdAt: '2026-12-23T12:00:00Z' }],
+      page: 0, size: 20, totalElements: 1, totalPages: 1 });
+      const view = render(<MemoryRouter initialEntries={['/profile']}><App /></MemoryRouter>);
+      await act(async () => { jest.advanceTimersByTime(0); });
+      await userEvent.click(screen.getByRole('button', { name: /^Уведомления/ }));
+      await act(async () => { jest.advanceTimersByTime(0); });
+      expect(screen.getByText('Уведомление без доступа к карточке')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: entry.label })).not.toBeInTheDocument();
+      expect(entry.getCard).not.toHaveBeenCalled();
+      view.unmount();
+    });
+
+    it.each(entityCards)('refreshes the $type card when a notification opens its current URL', async (entry) => {
+      prepareEntityCard(entry);
+      getAuthMe.mockResolvedValue(mockProfile({ roles: ['ADMIN'], permissions: [entry.permission] }));
+      const view = render(<MemoryRouter initialEntries={[entry.path]}><App /></MemoryRouter>);
+      await act(async () => { jest.advanceTimersByTime(0); });
+      expect(screen.getByRole('heading', { name: entry.heading })).toBeInTheDocument();
+      expect(entry.getCard).toHaveBeenCalledTimes(1);
+      listNotifications.mockResolvedValue({ items: [{ id: 43, message: 'Обновление открытой карточки',
+        read: false, relatedEntities: [`${entry.type}:7`], createdAt: '2026-12-23T12:00:00Z' }],
+      page: 0, size: 20, totalElements: 1, totalPages: 1 });
+      await act(async () => { jest.advanceTimersByTime(5000); });
+      await userEvent.click(within(screen.getByRole('region', { name: 'Новые уведомления' }))
+        .getByRole('button', { name: entry.label }));
+      await act(async () => { jest.advanceTimersByTime(0); });
+      expect(entry.getCard).toHaveBeenCalledTimes(2);
+      expect(entry.getCard).toHaveBeenLastCalledWith('saved-token', 7);
+      expect(screen.getByRole('heading', { name: entry.heading })).toBeInTheDocument();
+      view.unmount();
+    });
+
     it.each(['panel', 'toast'])('opens monitoring alerts and reads a notification from the %s', async (source) => {
       getAuthMe.mockResolvedValue(mockProfile({ roles: ['OPERATOR'], permissions: ['MONITORING_ALERT_READ'] }));
       (api.listMonitoringAlerts as jest.Mock).mockResolvedValue({ items: [], page: 0, size: 12,

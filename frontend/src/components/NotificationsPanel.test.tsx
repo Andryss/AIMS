@@ -18,7 +18,7 @@ let serverItems: NotificationItem[];
 function Panel({ open = true }: { open?: boolean }) {
   const notifications = useNotifications('tok');
   return <NotificationsPanel notifications={notifications} open={open}
-    onClose={onClose} onNavigateToIncident={navigate} />;
+    onClose={onClose} entityNavigation={{ INCIDENT: navigate }} />;
 }
 
 beforeEach(() => {

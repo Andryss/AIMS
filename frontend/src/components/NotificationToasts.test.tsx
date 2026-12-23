@@ -12,7 +12,7 @@ function Harness({ count = 1, allowNavigation = true }) {
   const [items, setItems] = useState(Array.from({ length: count }, (_, n) => notification(n + 1)));
   return <NotificationToasts items={items} onRead={onRead}
     onDismiss={(id) => setItems((previous) => previous.filter((n) => n.id !== id))}
-    onNavigateToIncident={allowNavigation ? navigate : undefined} />;
+    entityNavigation={{ INCIDENT: allowNavigation ? navigate : undefined }} />;
 }
 const tick = (ms: number) => act(() => { jest.advanceTimersByTime(ms); });
 beforeEach(() => {
@@ -130,7 +130,7 @@ it('does not expose incident navigation to a role without incident access', () =
 it('shows the list message and incident actions without a generic title or receipt time', () => {
   render(<NotificationToasts items={[{ ...notification(1),
     message: 'По инциденту №37 требуется повторный анализ', relatedEntities: ['INCIDENT:37', 'INCIDENT:38'] }]}
-  onRead={onRead} onDismiss={jest.fn()} onNavigateToIncident={navigate} />);
+  onRead={onRead} onDismiss={jest.fn()} entityNavigation={{ INCIDENT: navigate }} />);
   expect(screen.getByText('По инциденту №37 требуется повторный анализ')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Инцидент №37' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Инцидент №38' })).toBeInTheDocument();

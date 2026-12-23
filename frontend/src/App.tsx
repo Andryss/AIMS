@@ -24,6 +24,7 @@ import { LoginPage } from './components/LoginPage';
 import { MonitoringAlertsTab } from './components/MonitoringAlertsTab';
 import { ProfileTab } from './components/ProfileTab';
 import { LoadingBlock } from './components/ui/LoadingBlock';
+import { NotificationNavigation } from './components/NotificationContent';
 
 function App() {
   const navigate = useNavigate();
@@ -49,18 +50,19 @@ function App() {
     navigate('/');
   };
 
-  const handleNavigateToIncident = useCallback(
-    (incidentId: number) => {
-      navigate(`/incidents/${incidentId}`);
-      setNotificationsOpen(false);
-    },
-    [navigate],
-  );
-
-  const handleNavigateToMonitoringAlerts = useCallback(() => {
-    navigate('/monitoring/alerts');
+  const openNotificationPath = useCallback((path: string) => {
+    navigate(path);
     setNotificationsOpen(false);
   }, [navigate]);
+
+  const entityNavigation: NotificationNavigation = {
+    INCIDENT: access.canReadIncidents ? (id) => openNotificationPath(`/incidents/${id}`) : undefined,
+    EQUIPMENT: canReadEquipment ? (id) => openNotificationPath(`/equipment/${id}`) : undefined,
+    EQUIPMENT_MOVEMENT: canReadMovements ? (id) => openNotificationPath(`/equipment-movements/${id}`) : undefined,
+    TENDER: canReadTenders ? (id) => openNotificationPath(`/tenders/${id}`) : undefined,
+    DETENTION_REQUEST: canReadDetentions ? (id) => openNotificationPath(`/detention-requests/${id}`) : undefined,
+    MONITORING_ALERT: canReadMonitoringAlerts ? () => openNotificationPath('/monitoring/alerts') : undefined,
+  };
 
   if (!accessToken) {
     return (
@@ -95,8 +97,7 @@ function App() {
         notificationsOpen={notificationsOpen}
         onToggleNotifications={() => setNotificationsOpen((prev) => !prev)}
         onCloseNotifications={() => setNotificationsOpen(false)}
-        onNavigateToIncident={access.canReadIncidents ? handleNavigateToIncident : undefined}
-        onNavigateToMonitoringAlerts={canReadMonitoringAlerts ? handleNavigateToMonitoringAlerts : undefined}
+        entityNavigation={entityNavigation}
       />
 
       {error && (
@@ -124,24 +125,24 @@ function App() {
           {canReadDetentions && <>
             <Route path="/detention-requests" element={<DetentionRequestsTab token={accessToken}
               canReadIncidents={access.canReadIncidents} />} />
-            <Route path="/detention-requests/:id" element={<DetentionRequestDetailPage token={accessToken}
+            <Route path="/detention-requests/:id" element={<DetentionRequestDetailPage key={locationKey} token={accessToken}
               permissions={profile.permissions} currentUserId={currentUserId} canReadAliens={canReadAliens}
               canReadIncidents={access.canReadIncidents} />} />
           </>}
           {canReadTenders && <>
             <Route path="/tenders" element={<TendersTab token={accessToken} canCreate={canCreateTenders} />} />
-            <Route path="/tenders/:id" element={<TenderDetailPage token={accessToken} permissions={profile.permissions}
+            <Route path="/tenders/:id" element={<TenderDetailPage key={locationKey} token={accessToken} permissions={profile.permissions}
               currentUserId={currentUserId} canReadIncidents={access.canReadIncidents} canReadEquipment={canReadEquipment}
               canReadMovements={canReadMovements} />} />
           </>}
           {canReadEquipment && <>
             <Route path="/equipment" element={<EquipmentTab token={accessToken} canWrite={canWriteEquipment} canCreateTenders={canReadTenders && canCreateTenders} />} />
-            <Route path="/equipment/:id" element={<EquipmentDetailPage token={accessToken}
+            <Route path="/equipment/:id" element={<EquipmentDetailPage key={locationKey} token={accessToken}
               canWrite={canWriteEquipment} canReadTenders={canReadTenders} canReadMovements={canReadMovements} />} />
           </>}
           {canReadMovements && <>
             <Route path="/equipment-movements" element={<EquipmentMovementsTab token={accessToken} />} />
-            <Route path="/equipment-movements/:id" element={<EquipmentMovementDetailPage token={accessToken}
+            <Route path="/equipment-movements/:id" element={<EquipmentMovementDetailPage key={locationKey} token={accessToken}
               canCreate={canCreateMovements} canProcess={canProcessMovements} currentUserId={currentUserId}
               canReadEquipment={canReadEquipment} canReadTenders={canReadTenders} canCreateTenders={canCreateTenders} />} />
           </>}

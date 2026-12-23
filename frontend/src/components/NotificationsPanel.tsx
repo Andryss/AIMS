@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { NotificationsState } from '../hooks/useNotifications';
-import { NotificationContent } from './NotificationContent';
+import { NotificationContent, NotificationNavigation } from './NotificationContent';
 import { formatNotificationTime } from '../utils/formatNotificationTime';
 import { EmptyState } from './ui/EmptyState';
 import { LoadingBlock } from './ui/LoadingBlock';
@@ -9,16 +9,14 @@ interface NotificationsPanelProps {
   notifications: NotificationsState;
   open: boolean;
   onClose: () => void;
-  onNavigateToIncident?: (incidentId: number) => void;
-  onNavigateToMonitoringAlerts?: () => void;
+  entityNavigation?: NotificationNavigation;
 }
 
 export function NotificationsPanel({
   notifications,
   open,
   onClose,
-  onNavigateToIncident,
-  onNavigateToMonitoringAlerts,
+  entityNavigation,
 }: NotificationsPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const { items, loading, error, markingIds, refresh, markRead, dismissArrival } = notifications;
@@ -61,7 +59,7 @@ export function NotificationsPanel({
         </p>
       )}
       {!loading && !error && items.length === 0 && (
-        <EmptyState title="Нет уведомлений" hint="Здесь появятся оповещения по инцидентам." />
+        <EmptyState title="Нет уведомлений" hint="Здесь появятся новые уведомления." />
       )}
       <ul className="notifications__list">
         {items.map((item) => {
@@ -84,15 +82,12 @@ export function NotificationsPanel({
               <time className="notifications__time" dateTime={item.createdAt}>
                 {formatNotificationTime(item.createdAt)}
               </time>
-              <NotificationContent item={item} onOpenIncident={onNavigateToIncident ? (incidentId) => {
-                if (!item.read) { void markRead(item.id); }
+              <NotificationContent item={item} entityNavigation={entityNavigation} onOpen={() => {
+                if (!item.read) {
+                  void markRead(item.id);
+                }
                 dismissArrival(item.id);
-                onNavigateToIncident(incidentId);
-              } : undefined} onOpenMonitoringAlerts={onNavigateToMonitoringAlerts ? () => {
-                if (!item.read) { void markRead(item.id); }
-                dismissArrival(item.id);
-                onNavigateToMonitoringAlerts();
-              } : undefined} />
+              }} />
             </li>
           );
         })}

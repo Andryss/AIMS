@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { getNavigationItems } from '../auth/navigation';
 import { MIB_LOGO_PATH } from '../constants';
+import { NotificationNavigation } from './NotificationContent';
 import { NotificationsPanel } from './NotificationsPanel';
 import { NotificationToasts } from './NotificationToasts';
 import { UserAvatar } from './UserAvatar';
@@ -31,8 +32,7 @@ interface AppHeaderProps {
   notificationsOpen: boolean;
   onToggleNotifications: () => void;
   onCloseNotifications: () => void;
-  onNavigateToIncident?: (incidentId: number) => void;
-  onNavigateToMonitoringAlerts?: () => void;
+  entityNavigation?: NotificationNavigation;
 }
 
 export function AppHeader({
@@ -40,8 +40,7 @@ export function AppHeader({
   notificationsOpen,
   onToggleNotifications,
   onCloseNotifications,
-  onNavigateToIncident,
-  onNavigateToMonitoringAlerts,
+  entityNavigation,
 }: AppHeaderProps) {
   const { profile, access } = useAuth();
   const { unreadCount } = notifications;
@@ -78,8 +77,7 @@ export function AppHeader({
             notifications={notifications}
             open={notificationsOpen}
             onClose={onCloseNotifications}
-            onNavigateToIncident={onNavigateToIncident}
-            onNavigateToMonitoringAlerts={onNavigateToMonitoringAlerts}
+            entityNavigation={entityNavigation}
           />
         </div>
         <NavLink
@@ -94,7 +92,7 @@ export function AppHeader({
       </div>
       <NotificationToasts items={notifications.arrivals}
         onRead={notifications.markRead} onDismiss={notifications.dismissArrival}
-        onNavigateToIncident={onNavigateToIncident} onNavigateToMonitoringAlerts={onNavigateToMonitoringAlerts} />
+        entityNavigation={entityNavigation} />
     </header>
   );
 }
