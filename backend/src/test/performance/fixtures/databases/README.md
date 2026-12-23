@@ -6,7 +6,8 @@
 ./mvnw package -DskipTests
 ```
 
-Поднять отдельный PostgreSQL на порту 5433 с БД `aims` и пользователем `postgres` / `postgres`; для Docker заменить `podman` на `docker`.
+Поднять отдельный PostgreSQL на порту 5433 с БД `aims` и пользователем `postgres` / `postgres`;
+для Docker заменить `podman` на `docker`.
 
 ```bash
 container=(podman)
@@ -17,13 +18,15 @@ container=(podman)
 "${container[@]}" exec aims-performance-report-db pg_isready -h 127.0.0.1 -U postgres -d aims
 ```
 
-Выбрать дамп: `clean` — только пользователи и роли, `small` — по 100 бизнес-сущностей, `full` — по 10 000 каждого основного типа.
+Выбрать дамп: `clean` — только пользователи и роли, `small` — по 100 бизнес-сущностей,
+`full` — по 10 000 каждого основного типа.
 
 ```bash
 dump=src/test/performance/fixtures/databases/full.dump
 ```
 
-Перед каждым сценарием остановить backend (Ctrl+C), заново выбрать нужный дамп и заменить им содержимое отдельной тестовой БД.
+Перед каждым сценарием остановить backend (Ctrl+C), заново выбрать нужный дамп
+и заменить им содержимое отдельной тестовой БД.
 
 ```bash
 "${container[@]}" exec aims-performance-report-db dropdb -U postgres --if-exists --force aims
