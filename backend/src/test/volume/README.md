@@ -1,6 +1,6 @@
 # Объемное тестирование
 
-Выполнять команды из `backend` для работающего тестового стенда с
+Выполнять команды из `backend` для работающего [тестового стенда](../stand/README.md) с
 [общим окружением для тестов](../../../README.md#python-для-тестов-и-отчётов).
 Нужны JMeter 5.6.3 и Allure CLI в `PATH`; `run.sh` использует `.venv` автоматически.
 
@@ -8,7 +8,7 @@
 
 ```bash
 ${EDITOR:-vi} src/test/volume/volume.properties
-export AIMS_BASE_URL=http://test-host:8080
+export AIMS_BASE_URL=http://127.0.0.1:18080
 ```
 
 Создать 1000 инцидентов с замером после каждых пяти. Allure и PDF формируются автоматически.

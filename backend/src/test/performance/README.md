@@ -4,11 +4,11 @@
 [общим окружением для тестов](../../../README.md#python-для-тестов-и-отчётов);
 `run.sh` использует `.venv` автоматически.
 
-Подготовить [отдельную БД и backend](fixtures/databases/README.md),
+Подготовить [тестовый стенд](../stand/README.md),
 затем настроить адрес стенда, учётные данные, время и число циклов.
 
 ```bash
-export AIMS_BASE_URL=http://test-host:18080
+export AIMS_BASE_URL=http://127.0.0.1:18080
 ${EDITOR:-vi} src/test/scripts/jmeter/performance.properties
 ```
 
@@ -29,7 +29,7 @@ ${EDITOR:-vi} src/test/scripts/jmeter/performance.properties
 ```
 
 Перед каждым сценарием вручную восстановить нужный дамп и перезапустить backend по
-[инструкции стенда](fixtures/databases/README.md), затем выполнить один сценарий; выбор дампа описан внизу.
+[инструкции стенда](../stand/README.md), затем выполнить один сценарий. Выбор дампа описан внизу.
 
 ```bash
 ./src/test/performance/run.sh "$AIMS_BASE_URL" list-incidents

@@ -74,6 +74,10 @@ ssh -N -p "$AIMS_SSH_PORT" \
 
 Все команды выполняются из `backend`.
 
+### Тестовый стенд
+
+[Запуск backend и PostgreSQL, загрузка тестовых данных и проверка API](src/test/stand/README.md).
+
 ### Python для тестов и отчётов
 
 ```bash

@@ -3,8 +3,8 @@
 Выполнять команды из `backend` с [общим окружением для тестов](../../../README.md#python-для-тестов-и-отчётов).
 
 Перед каждым прогоном восстановить БД и перезапустить backend с отключённым
-демозаполнением по [инструкции стенда](../performance/fixtures/databases/README.md):
-`full.dump` для поиска порога, `small.dump` для удержания нагрузки.
+демозаполнением по [инструкции стенда](../stand/README.md).
+Для поиска порога использовать `full.dump`, для удержания нагрузки — `small.dump`.
 
 Использовать один файл `src/test/scripts/jmeter/stress.properties` для обоих
 прогонов. Настроить учётные данные и следующие параметры; для удержания уменьшить
@@ -20,7 +20,7 @@
 Сохранить каталог из строки `Results:` в `threshold`.
 
 ```bash
-export AIMS_BASE_URL=http://127.0.0.1:8080
+export AIMS_BASE_URL=http://127.0.0.1:18080
 ${EDITOR:-vi} src/test/scripts/jmeter/stress.properties
 curl --fail "$AIMS_BASE_URL/actuator/health"
 ./src/test/stress/run.sh "$AIMS_BASE_URL"
