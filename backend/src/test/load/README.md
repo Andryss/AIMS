@@ -1,74 +1,36 @@
 # Нагрузочное тестирование
 
-Выполняйте команды из `backend` с [общим окружением для тестов](../../../README.md#python-для-тестов-и-отчётов).
+Выполняйте команды из `backend` для уже работающего стенда с [общим окружением для тестов](../../../README.md#python-для-тестов-и-отчётов). Нужны `jmeter` и `allure` в `PATH`; `run.sh` использует локальную `.venv` автоматически.
 
-Настроить стенд, учётные данные ролей и число потоков.
+Указать адрес стенда, настроить учётные данные ролей, число пользователей и длительность нагрузки.
 
 ```bash
 ${EDITOR:-vi} src/test/scripts/jmeter/load.properties
+export AIMS_BASE_URL=http://test-host:8080
 ```
 
-Запустить нагрузку и сформировать отчёты из `backend`.
+Параметры нагрузки можно переопределять из командной строки через `-J<имя>=<значение>`. JMeter, Allure и PDF формируются автоматически.
 
 ```bash
-export AIMS_BASE_URL=http://test-host:8080
 ./src/test/load/run.sh "$AIMS_BASE_URL"
 ```
 
-Выполнить короткий прогон с настроенным числом пользователей.
-
-```bash
-./src/test/load/run.sh "$AIMS_BASE_URL" \
-  -Jload.ramp_seconds=5 -Jload.warmup_seconds=10 -Jload.runtime_seconds=60
-```
-
-Открыть сводный PDF последнего прогона.
-
-```bash
-open target/custom-tests/load-test/report/summary.pdf
-```
-
-Пересобрать сводный PDF без повторного запуска нагрузки.
-
-```bash
-python3 -B src/test/load/generate_summary.py target/custom-tests/load-test
-```
-
-Для выбранного прогона замените `target/custom-tests/load-test` на `target/load/<каталог-запуска>/allure-data`.
-
-Открыть общий JMeter-отчёт и графики конкретной роли.
+Сохранить каталог запуска из строки `Results:`.
 
 ```bash
 results='target/load/<каталог-запуска>'
-open "$results/report/index.html"
-open "$results/roles/operator/report/index.html"
 ```
 
-Открыть Allure с четырьмя графиками в тесте каждой роли.
+При необходимости пересобрать JMeter, Allure и PDF по сохранённым JTL без повторного запуска нагрузки.
 
 ```bash
-open target/custom-tests/load-test/report/index.html
+./src/test/load/run.sh report "$results"
 ```
 
-Повторно сформировать JMeter, Allure и PDF по JTL выбранного запуска.
+Отчёты выбранного запуска.
 
-```bash
-python3 -B src/test/scripts/jmeter/report.py "$results" --type load
-open "$results/allure-report/index.html"
-```
-
-Сформировать и открыть общий Allure всех видов тестирования.
-
-```bash
-bash src/test/scripts/report-all.sh
-open target/custom-tests/all-tests/report/index.html
-```
-
-Открыть план в GUI и раскрыть дерево через **Options → Expand All**.
-
-```bash
-(
-  cd src/test/load
-  jmeter -t load.jmx -q ../scripts/jmeter/load.properties "-Jload.base_url=$AIMS_BASE_URL"
-)
+```text
+$results/report/index.html              — JMeter
+$results/allure-report/index.html       — Allure
+$results/allure-data/report/summary.pdf — PDF
 ```
