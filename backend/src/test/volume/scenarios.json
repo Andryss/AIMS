@@ -45,6 +45,48 @@
           }
         },
         {
+          "action": "incident.comment",
+          "repeat": 2,
+          "params": {
+            "description_chars": 1024
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "READY_FOR_ANALYSIS",
+            "actor": "operator"
+          }
+        },
+        {
+          "action": "alien.create",
+          "params": {
+            "description_chars": 1024
+          }
+        },
+        {
+          "action": "alien.update",
+          "params": {
+            "description_chars": 2048
+          }
+        },
+        {
+          "action": "incident.link_alien"
+        },
+        {
+          "action": "incident.threat",
+          "params": {
+            "threat_level": 7
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "READY_FOR_EXECUTION",
+            "actor": "analyst"
+          }
+        },
+        {
           "action": "incident.verify"
         }
       ]
@@ -75,6 +117,112 @@
           "params": {
             "description_chars": 4096
           }
+        },
+        {
+          "action": "incident.comment",
+          "repeat": 5,
+          "params": {
+            "description_chars": 1024
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "READY_FOR_ANALYSIS",
+            "actor": "operator"
+          }
+        },
+        {
+          "action": "alien.create",
+          "params": {
+            "description_chars": 1024
+          }
+        },
+        {
+          "action": "alien.update",
+          "repeat": 2,
+          "params": {
+            "description_chars": 2048
+          }
+        },
+        {
+          "action": "incident.link_alien"
+        },
+        {
+          "action": "incident.threat",
+          "params": {
+            "threat_level": 7
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "READY_FOR_EXECUTION",
+            "actor": "analyst"
+          }
+        },
+        {
+          "action": "incident.assign"
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "PREPARATION_FOR_EXECUTION",
+            "actor": "agent"
+          }
+        },
+        {
+          "action": "equipment.create"
+        },
+        {
+          "action": "equipment.update"
+        },
+        {
+          "action": "equipment_request.create"
+        },
+        {
+          "action": "equipment_request.update",
+          "params": {
+            "description_chars": 1024
+          }
+        },
+        {
+          "action": "equipment_request.process"
+        },
+        {
+          "action": "equipment_request.issue"
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "PREPARED_FOR_EXECUTION",
+            "actor": "agent"
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "EXECUTING",
+            "actor": "agent"
+          }
+        },
+        {
+          "action": "detention.create",
+          "params": {
+            "description_chars": 1024
+          }
+        },
+        {
+          "action": "detention.update",
+          "params": {
+            "description_chars": 2048
+          }
+        },
+        {
+          "action": "detention.accept"
+        },
+        {
+          "action": "detention.admit"
         },
         {
           "action": "incident.verify"
@@ -114,6 +262,177 @@
           "repeat": 10,
           "params": {
             "description_chars": 16384
+          }
+        },
+        {
+          "action": "incident.comment",
+          "repeat": 10,
+          "params": {
+            "description_chars": 3072
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "READY_FOR_ANALYSIS",
+            "actor": "operator"
+          }
+        },
+        {
+          "action": "alien.create",
+          "params": {
+            "description_chars": 1024
+          }
+        },
+        {
+          "action": "alien.update",
+          "repeat": 3,
+          "params": {
+            "description_chars": 2048
+          }
+        },
+        {
+          "action": "incident.link_alien"
+        },
+        {
+          "action": "incident.threat",
+          "params": {
+            "threat_level": 7
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "READY_FOR_EXECUTION",
+            "actor": "analyst"
+          }
+        },
+        {
+          "action": "incident.assign"
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "PREPARATION_FOR_EXECUTION",
+            "actor": "agent"
+          }
+        },
+        {
+          "action": "equipment_request.create"
+        },
+        {
+          "action": "equipment_request.update",
+          "repeat": 2,
+          "params": {
+            "description_chars": 1024
+          }
+        },
+        {
+          "action": "equipment_request.process"
+        },
+        {
+          "action": "tender.create",
+          "params": {
+            "description_chars": 2048
+          }
+        },
+        {
+          "action": "tender.update",
+          "repeat": 2,
+          "params": {
+            "description_chars": 3072
+          }
+        },
+        {
+          "action": "tender.collect"
+        },
+        {
+          "action": "tender.participant",
+          "repeat": 2,
+          "params": {
+            "description_chars": 2048
+          }
+        },
+        {
+          "action": "tender.participant_update",
+          "repeat": 2,
+          "params": {
+            "description_chars": 3072
+          }
+        },
+        {
+          "action": "tender.award"
+        },
+        {
+          "action": "tender.receive"
+        },
+        {
+          "action": "equipment.update",
+          "repeat": 2
+        },
+        {
+          "action": "equipment_request.issue"
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "PREPARED_FOR_EXECUTION",
+            "actor": "agent"
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "EXECUTING",
+            "actor": "agent"
+          }
+        },
+        {
+          "action": "detention.create",
+          "params": {
+            "description_chars": 1024
+          }
+        },
+        {
+          "action": "detention.update",
+          "repeat": 2,
+          "params": {
+            "description_chars": 2048
+          }
+        },
+        {
+          "action": "detention.accept"
+        },
+        {
+          "action": "detention.admit"
+        },
+        {
+          "action": "detention.release"
+        },
+        {
+          "action": "equipment_request.return"
+        },
+        {
+          "action": "incident.cleanup",
+          "params": {
+            "description_chars": 16384,
+            "attachments": [
+              {
+                "path": "fixtures/observation.png",
+                "mime": "image/png"
+              },
+              {
+                "path": "fixtures/medium.jpg",
+                "mime": "image/jpeg"
+              }
+            ]
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "EXECUTION_COMPLETED",
+            "actor": "agent"
           }
         },
         {
@@ -161,14 +480,6 @@
               {
                 "path": "fixtures/large.png",
                 "mime": "image/png"
-              },
-              {
-                "path": "fixtures/large.jpg",
-                "mime": "image/jpeg"
-              },
-              {
-                "path": "fixtures/large.png",
-                "mime": "image/png"
               }
             ]
           }
@@ -178,6 +489,315 @@
           "repeat": 20,
           "params": {
             "description_chars": 65536
+          }
+        },
+        {
+          "action": "incident.comment",
+          "repeat": 20,
+          "params": {
+            "description_chars": 3072
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "READY_FOR_ANALYSIS",
+            "actor": "operator"
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "CLARIFICATION_REQUIRED",
+            "actor": "analyst"
+          }
+        },
+        {
+          "action": "incident.attach",
+          "params": {
+            "description_chars": 65536,
+            "attachments": [
+              {
+                "path": "fixtures/observation.png",
+                "mime": "image/png"
+              },
+              {
+                "path": "fixtures/medium.jpg",
+                "mime": "image/jpeg"
+              }
+            ]
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "READY_FOR_ANALYSIS",
+            "actor": "operator"
+          }
+        },
+        {
+          "action": "alien.create",
+          "params": {
+            "description_chars": 1024
+          }
+        },
+        {
+          "action": "alien.update",
+          "repeat": 5,
+          "params": {
+            "description_chars": 2048
+          }
+        },
+        {
+          "action": "incident.link_alien"
+        },
+        {
+          "action": "incident.threat",
+          "params": {
+            "threat_level": 7
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "READY_FOR_EXECUTION",
+            "actor": "analyst"
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "REANALYSIS_REQUIRED",
+            "actor": "agent"
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "READY_FOR_ANALYSIS",
+            "actor": "analyst"
+          }
+        },
+        {
+          "action": "incident.link_alien"
+        },
+        {
+          "action": "incident.threat",
+          "params": {
+            "threat_level": 8
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "READY_FOR_EXECUTION",
+            "actor": "analyst"
+          }
+        },
+        {
+          "action": "incident.assign"
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "PREPARATION_FOR_EXECUTION",
+            "actor": "agent"
+          }
+        },
+        {
+          "action": "equipment_request.create"
+        },
+        {
+          "action": "equipment_request.update",
+          "repeat": 5,
+          "params": {
+            "description_chars": 1024
+          }
+        },
+        {
+          "action": "equipment_request.process"
+        },
+        {
+          "action": "tender.create",
+          "params": {
+            "description_chars": 2048
+          }
+        },
+        {
+          "action": "tender.update",
+          "repeat": 5,
+          "params": {
+            "description_chars": 3072
+          }
+        },
+        {
+          "action": "tender.collect"
+        },
+        {
+          "action": "tender.participant",
+          "repeat": 5,
+          "params": {
+            "description_chars": 2048
+          }
+        },
+        {
+          "action": "tender.participant_update",
+          "repeat": 5,
+          "params": {
+            "description_chars": 3072
+          }
+        },
+        {
+          "action": "tender.award"
+        },
+        {
+          "action": "tender.receive"
+        },
+        {
+          "action": "equipment.update",
+          "repeat": 5
+        },
+        {
+          "action": "equipment_request.issue"
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "PREPARED_FOR_EXECUTION",
+            "actor": "agent"
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "EXECUTING",
+            "actor": "agent"
+          }
+        },
+        {
+          "action": "detention.create",
+          "params": {
+            "description_chars": 1024
+          }
+        },
+        {
+          "action": "detention.update",
+          "repeat": 5,
+          "params": {
+            "description_chars": 2048
+          }
+        },
+        {
+          "action": "detention.accept"
+        },
+        {
+          "action": "detention.admit"
+        },
+        {
+          "action": "detention.release"
+        },
+        {
+          "action": "equipment_request.return"
+        },
+        {
+          "action": "equipment.create",
+          "params": {
+            "context": "extra_equipment"
+          }
+        },
+        {
+          "action": "equipment.update",
+          "repeat": 5,
+          "params": {
+            "context": "extra_equipment"
+          }
+        },
+        {
+          "action": "equipment_request.create",
+          "params": {
+            "context": "extra_equipment"
+          }
+        },
+        {
+          "action": "equipment_request.update",
+          "repeat": 5,
+          "params": {
+            "description_chars": 1024,
+            "context": "extra_equipment"
+          }
+        },
+        {
+          "action": "equipment_request.process",
+          "params": {
+            "context": "extra_equipment"
+          }
+        },
+        {
+          "action": "equipment_request.issue",
+          "params": {
+            "context": "extra_equipment"
+          }
+        },
+        {
+          "action": "equipment_request.return",
+          "params": {
+            "context": "extra_equipment"
+          }
+        },
+        {
+          "action": "detention.create",
+          "params": {
+            "description_chars": 1024,
+            "context": "extra_detention"
+          }
+        },
+        {
+          "action": "detention.update",
+          "repeat": 5,
+          "params": {
+            "description_chars": 2048,
+            "context": "extra_detention"
+          }
+        },
+        {
+          "action": "detention.accept",
+          "params": {
+            "context": "extra_detention"
+          }
+        },
+        {
+          "action": "detention.admit",
+          "params": {
+            "context": "extra_detention"
+          }
+        },
+        {
+          "action": "detention.release",
+          "params": {
+            "context": "extra_detention"
+          }
+        },
+        {
+          "action": "incident.cleanup",
+          "params": {
+            "description_chars": 65536,
+            "attachments": [
+              {
+                "path": "fixtures/large.png",
+                "mime": "image/png"
+              },
+              {
+                "path": "fixtures/observation.png",
+                "mime": "image/png"
+              }
+            ]
+          }
+        },
+        {
+          "action": "incident.status",
+          "params": {
+            "status": "EXECUTION_COMPLETED",
+            "actor": "agent"
           }
         },
         {

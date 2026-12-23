@@ -1,81 +1,45 @@
 # Объемное тестирование
 
-Выполняйте команды из `backend` с [общим окружением для тестов](../../../README.md#python-для-тестов-и-отчётов).
-Для запуска нужен JMeter 5.6.3.
+Выполнять команды из `backend` для работающего тестового стенда с [общим окружением для тестов](../../../README.md#python-для-тестов-и-отчётов). Нужны JMeter 5.6.3 и Allure CLI в `PATH`; `run.sh` использует `.venv` автоматически.
 
-```bash
-jmeter --version
-allure --version
-```
-
-Настроить отдельный стенд, учётную запись OPERATOR для сценариев и ADMIN для метрик, число партий и инцидентов в партии.
+Указать адрес стенда и учётные данные.
 
 ```bash
 ${EDITOR:-vi} src/test/volume/volume.properties
-```
-
-Настроить типы и шаги сценариев. Использовать изображения JPEG/PNG до 7 МБ из `fixtures`.
-
-```bash
-${EDITOR:-vi} src/test/volume/scenarios.json
-```
-
-Запустить тест и сформировать Allure и сводный PDF.
-
-```bash
 export AIMS_BASE_URL=http://test-host:8080
-./src/test/volume/run.sh "$AIMS_BASE_URL"
 ```
 
-Выполнить короткий прогон из двух партий по два инцидента с замером после каждой партии.
+Создать 1000 инцидентов с замером после каждых пяти. Allure и PDF формируются автоматически.
+
+```bash
+./src/test/volume/run.sh "$AIMS_BASE_URL" \
+  -Jvolume.batch_size=5 -Jvolume.batches=200
+```
+
+Для короткой проверки создать четыре инцидента.
 
 ```bash
 ./src/test/volume/run.sh "$AIMS_BASE_URL" \
   -Jvolume.batch_size=2 -Jvolume.batches=2
 ```
 
-Создать 500 инцидентов с замером после каждых пяти.
-
-```bash
-./src/test/volume/run.sh "$AIMS_BASE_URL" \
-  -Jvolume.batch_size=5 -Jvolume.batches=100
-```
-
-Открыть сводный PDF и Allure последнего прогона.
-
-```bash
-open target/custom-tests/volume-test/report/summary.pdf
-open target/custom-tests/volume-test/report/index.html
-```
-
-Пересобрать сводный PDF по сохранённым результатам.
-
-```bash
-python3 -B src/test/volume/generate_summary.py target/custom-tests/volume-test
-```
-
-Для выбранного прогона замените `target/custom-tests/volume-test` на `target/volume/<каталог-запуска>/allure-data`.
-
-Повторно сформировать Allure и сводный PDF по JTL выбранного прогона.
+Сохранить каталог из строки `Results:`. При необходимости пересобрать Allure и PDF без повторного запуска теста.
 
 ```bash
 results='target/volume/<каталог-запуска>'
-python3 -B src/test/volume/report.py "$results"
-open "$results/allure-report/index.html"
+./src/test/volume/run.sh report "$results"
 ```
 
-Открыть план в GUI. Основной поток находится в `Volume test`, вспомогательные модули — в `Library`.
+Открыть последние отчёты.
 
 ```bash
-(
-  cd src/test/volume
-  jmeter -t volume.jmx -q volume.properties "-Jvolume.base_url=$AIMS_BASE_URL"
-)
+open target/custom-tests/volume-test/report/index.html
+open target/custom-tests/volume-test/report/summary.pdf
 ```
 
-Сформировать и открыть общий Allure всех видов тестирования.
+Сохранить готовые отчёты в `docs`.
 
 ```bash
-bash src/test/scripts/report-all.sh
-open target/custom-tests/all-tests/report/index.html
+mkdir -p ../docs/test-reports/volume-test
+cp target/custom-tests/volume-test/report/{index.html,summary.pdf} ../docs/test-reports/volume-test/
 ```

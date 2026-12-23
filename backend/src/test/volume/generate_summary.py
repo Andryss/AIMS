@@ -15,6 +15,14 @@ from volume_data import ACTIONS, MAX_BYTES_PER_INCIDENT, volume_summary
 SCENARIOS = {"minimal": "Минимальный", "light": "Лёгкий", "medium": "Средний",
              "heavy": "Тяжёлый", "full": "Полный"}
 UNITS = ("Б", "КБ", "МБ", "ГБ", "ТБ")
+RELATED_ENTITIES = (
+    ("Инопланетяне", ("create-alien",)),
+    ("Оборудование", ("create-equipment", "receive-tender")),
+    ("Заявки оборудования", ("create-equipment-movement", "create-equipment-return")),
+    ("Тендеры", ("create-tender",)),
+    ("Заявки на задержание", ("create-detention-request",)),
+    ("Отчёты прикрытия", ("create-incident-cleanup-report",)),
+)
 
 
 def unit_for(value):
@@ -66,6 +74,18 @@ def growth_table(summary):
     }
 
 
+def related_records_table(scenarios):
+    def row(title, values):
+        return [title, *[number(sum(values[label] for label in labels)) for _, labels in RELATED_ENTITIES]]
+
+    order = [*SCENARIOS, *sorted(scenarios.keys() - SCENARIOS.keys())]
+    return {"type": "table", "title": "Созданные связанные записи", "repeatTitle": True,
+            "columns": ["Сценарий", *[name for name, _ in RELATED_ENTITIES]],
+            "rows": [*[row(SCENARIOS.get(key, key), scenarios[key]) for key in order if key in scenarios],
+                     row("Всего", sum(scenarios.values(), Counter()))],
+            "totalRow": True, "cellPadding": 4, "verticalPadding": 4}
+
+
 def growth_chart(snapshots, name, key):
     # Older plans report database-wide incident counts. Current plans count from zero.
     first = snapshots[0]
@@ -100,6 +120,9 @@ def sections(summary):
             ]}
     if summary["scenarios"]:
         yield scenario_table(summary["scenarios"])
+        if any(values[label] for values in summary["scenarios"].values()
+               for _, labels in RELATED_ENTITIES for label in labels):
+            yield related_records_table(summary["scenarios"])
 
 
 def generate_pdf(output, summary):

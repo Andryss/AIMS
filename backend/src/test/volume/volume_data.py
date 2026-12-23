@@ -41,7 +41,7 @@ def volume_summary(run):
                 counts[label] += 1
                 if label in MEASUREMENTS:
                     snapshots.append(read_snapshot(row))
-                elif label in ACTIONS:
+                elif row.get("scenario_type"):
                     scenario = scenarios[row.get("scenario_type") or "Прочие"]
                     scenario[label] += 1
                     if label == "upload-file":
