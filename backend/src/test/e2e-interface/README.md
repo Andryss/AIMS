@@ -15,12 +15,6 @@
 ./src/test/e2e-interface/run.sh -Dtest=IncidentFieldErrorsE2EInterfaceTest
 ```
 
-Указать фактическую версию локального Edge, если она отличается от версии в `pom.xml`.
-
-```bash
-./src/test/e2e-interface/run.sh "-De2e.edge.version=<установленная-версия>"
-```
-
 Запустить через Maven без формирования отчётов.
 
 ```bash

@@ -36,7 +36,7 @@
         <selenium.version>4.55.0</selenium.version>
         <e2e.chrome.version>159.0.8154.59</e2e.chrome.version>
         <e2e.firefox.version>162.0</e2e.firefox.version>
-        <e2e.edge.version>159.0.4402.55</e2e.edge.version>
+        <e2e.edge.version>159.0.4402.72</e2e.edge.version>
     </properties>
 
     <repositories>
