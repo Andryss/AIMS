@@ -5,6 +5,6 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.3.xsd">
 
     <include file="db-changelog.xml" relativeToChangelogFile="true"/>
-    <include file="data/data-changelog.xml" relativeToChangelogFile="true"/>
+    <include file="data/test-data-changelog.xml" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

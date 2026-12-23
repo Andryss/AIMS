@@ -9,5 +9,6 @@
     </preConditions>
 
     <include file="table/table-changelog.xml" relativeToChangelogFile="true"/>
+    <include file="data/data-changelog.xml" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

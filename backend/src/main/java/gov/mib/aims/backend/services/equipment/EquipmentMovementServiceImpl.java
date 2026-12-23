@@ -22,6 +22,9 @@ import gov.mib.aims.backend.repository.EquipmentMovementItemRepository;
 import gov.mib.aims.backend.repository.EquipmentMovementRepository;
 import gov.mib.aims.backend.repository.IncidentRepository;
 import gov.mib.aims.backend.services.auth.CurrentUserService;
+import gov.mib.aims.backend.services.dbqueue.DbQueueService;
+import gov.mib.aims.backend.services.dbqueue.processor.NotifyEquipmentMovementCreatedPayload;
+import gov.mib.aims.backend.services.dbqueue.processor.NotifyEquipmentMovementCreatedProcessor;
 import gov.mib.aims.backend.services.history.EntityHistoryService;
 import gov.mib.aims.backend.services.history.HistoryReader;
 import gov.mib.aims.backend.services.mapping.EquipmentMovementMapper;
@@ -43,6 +46,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class EquipmentMovementServiceImpl implements EquipmentMovementService {
 
+    private final DbQueueService dbQueueService;
     private final EquipmentMovementRepository movementRepository;
     private final EquipmentMovementItemRepository itemRepository;
     private final EquipmentMovementItems items;
@@ -83,7 +87,10 @@ public class EquipmentMovementServiceImpl implements EquipmentMovementService {
             items.save(entity.getId(), request.getEquipmentIds());
         }
 
-        return recordChange(entity, null);
+        EquipmentMovementResponse response = recordChange(entity, null);
+        dbQueueService.produceTask(NotifyEquipmentMovementCreatedProcessor.class,
+                new NotifyEquipmentMovementCreatedPayload(entity.getId()));
+        return response;
     }
 
     @Override

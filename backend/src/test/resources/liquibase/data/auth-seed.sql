@@ -105,7 +105,8 @@ where r.name = 'STOREKEEPER' and p.code in (
     'INCIDENT_READ', 'USER_READ', 'EQUIPMENT_READ',
     'EQUIPMENT_WRITE', 'EQUIPMENT_MOVEMENT_READ', 'EQUIPMENT_MOVEMENT_CREATE',
     'EQUIPMENT_MOVEMENT_PROCESS',
-    'TENDER_READ', 'TENDER_CREATE', 'TENDER_EDIT', 'TENDER_RECEIVE'
+    'TENDER_READ', 'TENDER_CREATE', 'TENDER_EDIT', 'TENDER_RECEIVE',
+    'NOTIFICATION_READ'
 );
 
 insert into role_permission (role_id, permission_id)
@@ -113,7 +114,8 @@ select r.id, p.id
 from role r, permission p
 where r.name = 'TENDER_MANAGER' and p.code in (
     'INCIDENT_READ', 'USER_READ', 'EQUIPMENT_READ',
-    'TENDER_READ', 'TENDER_CREATE', 'TENDER_EDIT', 'TENDER_MANAGE', 'TENDER_RECEIVE'
+    'TENDER_READ', 'TENDER_CREATE', 'TENDER_EDIT', 'TENDER_MANAGE', 'TENDER_RECEIVE',
+    'NOTIFICATION_READ'
 );
 
 insert into role_permission (role_id, permission_id)
@@ -121,7 +123,8 @@ select r.id, p.id
 from role r, permission p
 where r.name = 'MANAGEMENT' and p.code in (
     'ANALYTICS_READ', 'INCIDENT_READ', 'EQUIPMENT_READ', 'EQUIPMENT_MOVEMENT_READ',
-    'TENDER_READ', 'DETENTION_READ', 'ALIEN_READ', 'USER_READ', 'FILE_READ'
+    'TENDER_READ', 'DETENTION_READ', 'ALIEN_READ', 'USER_READ', 'FILE_READ',
+    'NOTIFICATION_READ'
 );
 
 insert into role_permission (role_id, permission_id)
@@ -129,7 +132,8 @@ select r.id, p.id
 from role r, permission p
 where r.name = 'PRISON_GUARD' and p.code in (
     'INCIDENT_READ', 'ALIEN_READ', 'USER_READ',
-    'DETENTION_READ', 'DETENTION_EDIT', 'DETENTION_PROCESS'
+    'DETENTION_READ', 'DETENTION_EDIT', 'DETENTION_PROCESS',
+    'NOTIFICATION_READ'
 );
 
 insert into role_permission (role_id, permission_id)

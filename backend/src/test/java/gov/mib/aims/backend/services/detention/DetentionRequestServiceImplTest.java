@@ -7,6 +7,9 @@ import gov.mib.aims.backend.model.*;
 import gov.mib.aims.backend.repository.*;
 import gov.mib.aims.backend.services.ChronoService;
 import gov.mib.aims.backend.services.auth.CurrentUserService;
+import gov.mib.aims.backend.services.dbqueue.DbQueueService;
+import gov.mib.aims.backend.services.dbqueue.processor.NotifyDetentionRequestCreatedPayload;
+import gov.mib.aims.backend.services.dbqueue.processor.NotifyDetentionRequestCreatedProcessor;
 import gov.mib.aims.backend.services.history.EntityHistoryService;
 import gov.mib.aims.backend.services.history.HistoryReader;
 import gov.mib.aims.backend.services.mapping.DetentionRequestMapper;
@@ -45,6 +48,7 @@ class DetentionRequestServiceImplTest extends BaseFunctionalTest {
     @Mock private DetentionRequestMapper mapper;
     @Mock private DetentionRequestWorkflow workflow;
     @Mock private ChronoService chronoService;
+    @Mock private DbQueueService dbQueueService;
     @InjectMocks private DetentionRequestServiceImpl service;
 
     @Test
@@ -76,6 +80,11 @@ class DetentionRequestServiceImplTest extends BaseFunctionalTest {
         equal("Проверить дату изменения", NOW, entity.getUpdatedAt());
         equal("Проверить ответ", mapped, result);
         assertHistory(mapped, "Причина");
+        ArgumentCaptor<NotifyDetentionRequestCreatedPayload> payload =
+                ArgumentCaptor.forClass(NotifyDetentionRequestCreatedPayload.class);
+        Allure.step("Проверить постановку уведомления о новой заявке на заключение", () -> verify(dbQueueService)
+                .produceTask(eq(NotifyDetentionRequestCreatedProcessor.class), payload.capture()));
+        equal("Проверить идентификатор заявки в уведомлении", 8L, payload.getValue().getDetentionRequestId());
     }
 
     @Test
@@ -95,6 +104,7 @@ class DetentionRequestServiceImplTest extends BaseFunctionalTest {
         equal("Проверить нормализованное имя", "Субъект", entity.getSubjectName());
         equal("Проверить дату обновления", NOW, entity.getUpdatedAt());
         Allure.step("Проверить сохранение управляемой заявки", () -> verify(repository).saveAndFlush(entity));
+        Allure.step("Проверить отсутствие повторного уведомления о создании", () -> verifyNoInteractions(dbQueueService));
     }
 
     @Test
@@ -226,7 +236,7 @@ class DetentionRequestServiceImplTest extends BaseFunctionalTest {
     private void assertRejected(BaseException error, String message) {
         exception(error); equal("Проверить причину отказа", message, error.getMessage());
         Allure.step("Проверить отсутствие сохранения и аудита", () -> {
-            verify(repository, never()).saveAndFlush(any()); verifyNoInteractions(mapper, historyService);
+            verify(repository, never()).saveAndFlush(any()); verifyNoInteractions(mapper, historyService, dbQueueService);
         });
     }
 

@@ -18,6 +18,9 @@ import gov.mib.aims.backend.repository.DetentionRequestRepository;
 import gov.mib.aims.backend.repository.IncidentRepository;
 import gov.mib.aims.backend.services.ChronoService;
 import gov.mib.aims.backend.services.auth.CurrentUserService;
+import gov.mib.aims.backend.services.dbqueue.DbQueueService;
+import gov.mib.aims.backend.services.dbqueue.processor.NotifyDetentionRequestCreatedPayload;
+import gov.mib.aims.backend.services.dbqueue.processor.NotifyDetentionRequestCreatedProcessor;
 import gov.mib.aims.backend.services.history.EntityHistoryService;
 import gov.mib.aims.backend.services.history.HistoryReader;
 import gov.mib.aims.backend.services.mapping.DetentionRequestMapper;
@@ -38,6 +41,7 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class DetentionRequestServiceImpl implements DetentionRequestService {
 
+    private final DbQueueService dbQueueService;
     private final DetentionRequestRepository repository;
     private final IncidentRepository incidentRepository;
     private final AlienRepository alienRepository;
@@ -63,7 +67,10 @@ public class DetentionRequestServiceImpl implements DetentionRequestService {
         entity.setCreatedByUserId(currentUserService.getCurrentUserId());
         applyRequest(entity, request);
 
-        return save(entity, request.getComment());
+        DetentionRequestResponse response = save(entity, request.getComment());
+        dbQueueService.produceTask(NotifyDetentionRequestCreatedProcessor.class,
+                new NotifyDetentionRequestCreatedPayload(entity.getId()));
+        return response;
     }
 
     @Override

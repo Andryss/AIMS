@@ -115,7 +115,8 @@ public enum Role {
             Permission.TENDER_READ,
             Permission.TENDER_CREATE,
             Permission.TENDER_EDIT,
-            Permission.TENDER_RECEIVE
+            Permission.TENDER_RECEIVE,
+            Permission.NOTIFICATION_READ
     ),
     /** Менеджер закупок. */
     TENDER_MANAGER(
@@ -127,7 +128,8 @@ public enum Role {
             Permission.TENDER_CREATE,
             Permission.TENDER_EDIT,
             Permission.TENDER_MANAGE,
-            Permission.TENDER_RECEIVE
+            Permission.TENDER_RECEIVE,
+            Permission.NOTIFICATION_READ
     ),
     /** Руководство. */
     MANAGEMENT(
@@ -140,7 +142,8 @@ public enum Role {
             Permission.DETENTION_READ,
             Permission.ALIEN_READ,
             Permission.USER_READ,
-            Permission.FILE_READ
+            Permission.FILE_READ,
+            Permission.NOTIFICATION_READ
     ),
     /** Тюремный надзиратель. */
     PRISON_GUARD(
@@ -150,7 +153,8 @@ public enum Role {
             Permission.USER_READ,
             Permission.DETENTION_READ,
             Permission.DETENTION_EDIT,
-            Permission.DETENTION_PROCESS
+            Permission.DETENTION_PROCESS,
+            Permission.NOTIFICATION_READ
     ),
     /** Специалист по прикрытию. */
     CLEANER(

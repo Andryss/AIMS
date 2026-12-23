@@ -24,6 +24,9 @@ import gov.mib.aims.backend.repository.TenderParticipantRepository;
 import gov.mib.aims.backend.repository.TenderRepository;
 import gov.mib.aims.backend.services.ChronoService;
 import gov.mib.aims.backend.services.auth.CurrentUserService;
+import gov.mib.aims.backend.services.dbqueue.DbQueueService;
+import gov.mib.aims.backend.services.dbqueue.processor.NotifyTenderCreatedPayload;
+import gov.mib.aims.backend.services.dbqueue.processor.NotifyTenderCreatedProcessor;
 import gov.mib.aims.backend.services.history.HistoryReader;
 import gov.mib.aims.backend.services.mapping.TenderMapper;
 import gov.mib.aims.backend.services.query.PageParameters;
@@ -45,6 +48,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class TenderServiceImpl implements TenderService {
 
+    private final DbQueueService dbQueueService;
     private final TenderRepository repository;
     private final IncidentRepository incidentRepository;
     private final EquipmentMovementRepository movementRepository;
@@ -86,7 +90,10 @@ public class TenderServiceImpl implements TenderService {
         }
         applyRequest(entity, request);
 
-        return save(entity, null);
+        TenderResponse response = save(entity, null);
+        dbQueueService.produceTask(NotifyTenderCreatedProcessor.class,
+                new NotifyTenderCreatedPayload(entity.getId()));
+        return response;
     }
 
     @Override

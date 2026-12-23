@@ -7,6 +7,9 @@ import gov.mib.aims.backend.model.*;
 import gov.mib.aims.backend.repository.*;
 import gov.mib.aims.backend.services.ChronoService;
 import gov.mib.aims.backend.services.auth.CurrentUserService;
+import gov.mib.aims.backend.services.dbqueue.DbQueueService;
+import gov.mib.aims.backend.services.dbqueue.processor.NotifyTenderCreatedPayload;
+import gov.mib.aims.backend.services.dbqueue.processor.NotifyTenderCreatedProcessor;
 import gov.mib.aims.backend.services.history.HistoryReader;
 import gov.mib.aims.backend.services.mapping.TenderMapper;
 import gov.mib.aims.backend.support.BaseFunctionalTest;
@@ -46,12 +49,18 @@ class TenderServiceImplTest extends BaseFunctionalTest {
     @Mock private TenderMapper mapper;
     @Mock private TenderWorkflow workflow;
     @Mock private ChronoService chronoService;
+    @Mock private DbQueueService dbQueueService;
     @InjectMocks private TenderServiceImpl service;
 
     @Test
     @DisplayName("Создание потребности сохраняет условия, тип, автора и основание")
     void createsNeed() {
         // Подготовка данных.
+        when(repository.saveAndFlush(any())).thenAnswer(call -> {
+            TenderEntity entity = call.getArgument(0);
+            entity.setId(8L);
+            return entity;
+        });
         when(incidentRepository.existsById(42L)).thenReturn(true);
         when(currentUserService.getCurrentUserId()).thenReturn(5L);
         when(chronoService.now()).thenReturn(NOW);
@@ -70,12 +79,21 @@ class TenderServiceImplTest extends BaseFunctionalTest {
         equal("Проверить дату создания потребности", NOW, entity.getUpdatedAt());
         equal("Проверить ответ", mapped, result);
         Allure.step("Проверить аудит нового тендера", () -> verify(historyService).record(entity, null));
+        ArgumentCaptor<NotifyTenderCreatedPayload> payload = ArgumentCaptor.forClass(NotifyTenderCreatedPayload.class);
+        Allure.step("Проверить постановку уведомления о новом тендере", () -> verify(dbQueueService)
+                .produceTask(eq(NotifyTenderCreatedProcessor.class), payload.capture()));
+        equal("Проверить идентификатор тендера в уведомлении", 8L, payload.getValue().getTenderId());
     }
 
     @Test
     @DisplayName("Тендер по обрабатываемой выдаче связывается с её заявкой")
     void createsNeedForProcessingIssue() {
         // Подготовка данных.
+        when(repository.saveAndFlush(any())).thenAnswer(call -> {
+            TenderEntity entity = call.getArgument(0);
+            entity.setId(8L);
+            return entity;
+        });
         var movement = new EquipmentMovementEntity(); movement.setId(9L); movement.setIncidentId(42L);
         movement.setOperation(EquipmentMovementOperation.ISSUE); movement.setStatus(EquipmentMovementStatus.PROCESSING);
         movement.setEquipmentType(EquipmentType.NEURALYZER);
@@ -130,6 +148,7 @@ class TenderServiceImplTest extends BaseFunctionalTest {
         Allure.step("Проверить сохранение и аудит изменённой потребности", () -> {
             verify(repository).saveAndFlush(entity); verify(historyService).record(entity, null);
         });
+        Allure.step("Проверить отсутствие повторного уведомления о создании", () -> verifyNoInteractions(dbQueueService));
     }
 
     @Test
@@ -317,7 +336,7 @@ class TenderServiceImplTest extends BaseFunctionalTest {
     private void assertRejected(BaseException error, String message) {
         exception(error); equal("Проверить причину отказа", message, error.getMessage());
         Allure.step("Проверить отсутствие сохранения и истории тендера", () -> {
-            verify(repository, never()).saveAndFlush(any()); verifyNoInteractions(historyService, chronoService);
+            verify(repository, never()).saveAndFlush(any()); verifyNoInteractions(historyService, chronoService, dbQueueService);
         });
     }
 }

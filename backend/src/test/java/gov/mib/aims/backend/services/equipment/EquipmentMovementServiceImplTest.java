@@ -6,6 +6,9 @@ import gov.mib.aims.backend.generated.model.*;
 import gov.mib.aims.backend.model.*;
 import gov.mib.aims.backend.repository.*;
 import gov.mib.aims.backend.services.auth.CurrentUserService;
+import gov.mib.aims.backend.services.dbqueue.DbQueueService;
+import gov.mib.aims.backend.services.dbqueue.processor.NotifyEquipmentMovementCreatedPayload;
+import gov.mib.aims.backend.services.dbqueue.processor.NotifyEquipmentMovementCreatedProcessor;
 import gov.mib.aims.backend.services.history.EntityHistoryService;
 import gov.mib.aims.backend.services.history.HistoryReader;
 import gov.mib.aims.backend.services.mapping.EquipmentMovementMapper;
@@ -43,6 +46,7 @@ class EquipmentMovementServiceImplTest extends BaseFunctionalTest {
     @Mock private EquipmentMovementResponseAssembler responseAssembler;
     @Mock private EquipmentMovementMapper mapper;
     @Mock private EquipmentMovementWorkflow workflow;
+    @Mock private DbQueueService dbQueueService;
     @InjectMocks private EquipmentMovementServiceImpl service;
 
     @Test
@@ -72,6 +76,7 @@ class EquipmentMovementServiceImplTest extends BaseFunctionalTest {
         equal("Проверить комментарий без пробелов", "Для выезда", entity.getComment());
         equal("Проверить ответ", mapped, result);
         assertHistory(mapped, null);
+        assertCreationNotification(8L);
         Allure.step("Проверить отсутствие выбора экземпляров до выполнения", () -> verifyNoInteractions(items));
     }
 
@@ -101,6 +106,7 @@ class EquipmentMovementServiceImplTest extends BaseFunctionalTest {
         equal("Проверить количество выбранных экземпляров", 1, entity.getQuantity());
         equal("Проверить держателя из исходной выдачи", 7L, entity.getResponsibleUserId());
         equal("Проверить исходную выдачу", 8L, entity.getSourceIssueMovementId());
+        assertCreationNotification(9L);
     }
 
     @Test
@@ -118,6 +124,7 @@ class EquipmentMovementServiceImplTest extends BaseFunctionalTest {
         equal("Проверить новое количество", 3, entity.getQuantity());
         equal("Проверить сохранение автора", 5L, entity.getCreatedByUserId());
         Allure.step("Проверить отсутствие преждевременного движения экземпляров", () -> verifyNoInteractions(items, itemRepository));
+        Allure.step("Проверить отсутствие повторного уведомления о создании", () -> verifyNoInteractions(dbQueueService));
     }
 
     @Test
@@ -191,7 +198,7 @@ class EquipmentMovementServiceImplTest extends BaseFunctionalTest {
         // Проверка отказа.
         equal("Проверить конфликт закрытого инцидента", "equipment.conflict", error.getMessage());
         Allure.step("Проверить отсутствие складских действий", () ->
-                verifyNoInteractions(movementRepository, items, itemRepository, historyService, responseAssembler));
+                verifyNoInteractions(movementRepository, items, itemRepository, historyService, responseAssembler, dbQueueService));
     }
 
     @Test
@@ -275,6 +282,14 @@ class EquipmentMovementServiceImplTest extends BaseFunctionalTest {
         // Проверка отказа.
         equal("Проверить отсутствие заявки", "equipment_movement.not_found", error.getMessage());
         Allure.step("Проверить отсутствие чтения истории", () -> verifyNoInteractions(historyReader, mapper));
+    }
+
+    private void assertCreationNotification(long movementId) {
+        ArgumentCaptor<NotifyEquipmentMovementCreatedPayload> payload =
+                ArgumentCaptor.forClass(NotifyEquipmentMovementCreatedPayload.class);
+        Allure.step("Проверить постановку уведомления о новой заявке", () -> verify(dbQueueService)
+                .produceTask(eq(NotifyEquipmentMovementCreatedProcessor.class), payload.capture()));
+        equal("Проверить идентификатор заявки в уведомлении", movementId, payload.getValue().getEquipmentMovementId());
     }
 
     private void assertHistory(EquipmentMovementResponse response, String comment) {

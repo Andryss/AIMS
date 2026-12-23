@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
@@ -56,11 +57,16 @@ class NotificationDispatcherTest extends BaseFunctionalTest {
         // Проверка отсутствия доставки.
         verifyNoInteractions(notifications, users);
         // Подготовка роли и действие.
-        when(users.findAllByRoleName(Role.AGENT.getCode())).thenReturn(List.of(AppUserEntity.builder().id(7L).build()));
+        when(users.findAllByRoleName(Role.AGENT.getCode())).thenReturn(List.of(
+                AppUserEntity.builder().id(7L).build(), AppUserEntity.builder().id(8L).build()));
         Allure.step("Доставить агентам", () -> dispatcher.sendToRole(Role.AGENT, "Готово", EntityType.INCIDENT, 42L));
-        // Проверка получателя, текста и ссылки.
-        var recipient = org.mockito.ArgumentCaptor.forClass(Long.class);
-        verify(notifications).send(recipient.capture(), eq("Готово"), eq(List.of("INCIDENT:42")));
-        equal("Сравнить получателя роли с ожидаемым результатом", 7L, recipient.getValue());
+        // Проверка всех получателей выбранной роли, текста и ссылки.
+        ArgumentCaptor<Long> recipients = ArgumentCaptor.forClass(Long.class);
+        Allure.step("Проверить доставку каждому пользователю выбранной роли", () -> {
+            verify(users).findAllByRoleName(Role.AGENT.getCode());
+            verify(notifications, times(2)).send(recipients.capture(), eq("Готово"), eq(List.of("INCIDENT:42")));
+            verifyNoMoreInteractions(users, notifications);
+        });
+        equal("Сравнить получателей роли с ожидаемым результатом", List.of(7L, 8L), recipients.getAllValues());
     }
 }
