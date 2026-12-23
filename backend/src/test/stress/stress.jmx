@@ -3227,12 +3227,21 @@
         </hashTree>
         <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="cleaner-write" enabled="true" />
         <hashTree>
-          <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Create one cleanup report for the private incident" enabled="true">
-            <stringProp name="IfController.condition">${__jexl3('${cleanupReportId}' == '' &amp;&amp; ${__time()} &lt; ${measureEnd})}</stringProp>
+          <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Create cleanup report for a new incident" enabled="true">
+            <stringProp name="IfController.condition">${__jexl3(${__time()} &lt; ${measureEnd})}</stringProp>
             <boolProp name="IfController.useExpression">true</boolProp>
             <boolProp name="IfController.evaluateAll">false</boolProp>
           </IfController>
           <hashTree>
+            <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use prepare-executing" enabled="true">
+              <collectionProp name="ModuleController.node_path">
+                <stringProp name="0">Test Plan</stringProp>
+                <stringProp name="1">AIMS API stress</stringProp>
+                <stringProp name="2">Reusable steps</stringProp>
+                <stringProp name="3">prepare-executing</stringProp>
+              </collectionProp>
+            </ModuleController>
+            <hashTree />
             <ModuleController guiclass="ModuleControllerGui" testclass="ModuleController" testname="Use upload-file" enabled="true">
               <collectionProp name="ModuleController.node_path">
                 <stringProp name="0">Test Plan</stringProp>
@@ -3308,10 +3317,16 @@
               <UserParameters guiclass="UserParametersGui" testclass="UserParameters" testname="Variables" enabled="true">
                 <collectionProp name="UserParameters.names">
                   <stringProp name="expectedCleanup">expectedCleanup</stringProp>
+                  <stringProp name="cleanupReportId">cleanupReportId</stringProp>
+                  <stringProp name="commentId">commentId</stringProp>
+                  <stringProp name="commentCount">commentCount</stringProp>
                 </collectionProp>
                 <collectionProp name="UserParameters.thread_values">
                   <collectionProp name="user0">
                     <stringProp name="expectedCleanup">Load cleanup ${runId} ${__UUID()}</stringProp>
+                    <stringProp name="cleanupReportId" />
+                    <stringProp name="commentId" />
+                    <stringProp name="commentCount">0</stringProp>
                   </collectionProp>
                 </collectionProp>
                 <boolProp name="UserParameters.per_iteration">false</boolProp>

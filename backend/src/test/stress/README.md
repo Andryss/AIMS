@@ -1,74 +1,62 @@
 # Стрессовое тестирование
 
-Выполняйте команды из `backend` с [общим окружением для тестов](../../../README.md#python-для-тестов-и-отчётов).
+Выполнять команды из `backend` с [общим окружением для тестов](../../../README.md#python-для-тестов-и-отчётов).
 
-Настроить стенд, учётные данные ролей, максимальное число пользователей и время разгона и удержания нагрузки.
+Перед каждым прогоном восстановить БД и перезапустить backend с отключённым
+демозаполнением по [инструкции стенда](../performance/fixtures/databases/README.md):
+`full.dump` для поиска порога, `small.dump` для удержания нагрузки.
+
+Использовать один файл `src/test/scripts/jmeter/stress.properties` для обоих
+прогонов. Настроить учётные данные и следующие параметры; для удержания уменьшить
+число пользователей каждой роли в 2,5 раза, сохранив все восемь ролей.
+
+| Параметр | Порог отказа | Удержание нагрузки |
+| --- | --- | --- |
+| Сумма `stress.*.users` | 5000 | 2000 |
+| `stress.ramp_seconds` | 300 | 30 |
+| `stress.hold_seconds` | 300 | 300 |
+
+Указать адрес стенда, настроить первый режим и запустить поиск порога отказа.
+Сохранить каталог из строки `Results:` в `threshold`.
+
+```bash
+export AIMS_BASE_URL=http://127.0.0.1:8080
+${EDITOR:-vi} src/test/scripts/jmeter/stress.properties
+curl --fail "$AIMS_BASE_URL/actuator/health"
+./src/test/stress/run.sh "$AIMS_BASE_URL"
+threshold='target/stress/<первый-прогон>'
+```
+
+Заново подготовить стенд, в том же файле задать второй режим и запустить удержание.
+Сохранить его каталог в `hold`. При коде завершения `1` перейти к отчётам с ошибками
+запросов; оба прогона останавливаются при первой ошибке.
 
 ```bash
 ${EDITOR:-vi} src/test/scripts/jmeter/stress.properties
-```
-
-Запустить тест и сформировать отчёты из `backend`.
-
-```bash
-export AIMS_BASE_URL=http://test-host:8080
+curl --fail "$AIMS_BASE_URL/actuator/health"
 ./src/test/stress/run.sh "$AIMS_BASE_URL"
+hold='target/stress/<второй-прогон>'
 ```
 
-Выполнить короткий прогон с настроенным числом пользователей.
+Объединить отчёты: сначала передать поиск порога, затем удержание нагрузки.
 
 ```bash
-./src/test/stress/run.sh "$AIMS_BASE_URL" \
-  -Jstress.ramp_seconds=60 -Jstress.hold_seconds=10
+./src/test/stress/run.sh report "$threshold" "$hold"
 ```
 
-Открыть сводный PDF последнего прогона.
+Указать каталог из строки `Results:` и открыть отчёты.
 
 ```bash
-open target/custom-tests/stress-test/report/summary.pdf
-```
-
-Пересобрать сводный PDF без повторного запуска теста.
-
-```bash
-python3 -B src/test/stress/generate_summary.py target/custom-tests/stress-test
-```
-
-Для выбранного прогона замените `target/custom-tests/stress-test` на `target/stress/<каталог-запуска>/allure-data`.
-
-Открыть общий JMeter-отчёт и графики конкретной роли.
-
-```bash
-results='target/stress/<каталог-запуска>'
-open "$results/report/index.html"
-open "$results/roles/operator/report/index.html"
-```
-
-Открыть Allure с графиками в тесте каждой роли.
-
-```bash
-open target/custom-tests/stress-test/report/index.html
-```
-
-Повторно сформировать отчёты JMeter, Allure и сводный PDF по JTL выбранного запуска.
-
-```bash
-python3 -B src/test/scripts/jmeter/report.py "$results" --type stress
+results='target/stress/<объединённый-отчёт>'
+open "$results/runs/threshold/report/index.html"
+open "$results/runs/hold/report/index.html"
 open "$results/allure-report/index.html"
+open "$results/allure-data/report/summary.pdf"
 ```
 
-Сформировать и открыть общий Allure всех видов тестирования.
+Для пересборки без запуска нагрузки передать один каталог объединённого отчёта
+или отдельного прогона.
 
 ```bash
-bash src/test/scripts/report-all.sh
-open target/custom-tests/all-tests/report/index.html
-```
-
-Открыть план в GUI и раскрыть дерево через **Options → Expand All**.
-
-```bash
-(
-  cd src/test/stress
-  jmeter -t stress.jmx -q ../scripts/jmeter/stress.properties "-Jstress.base_url=$AIMS_BASE_URL"
-)
+./src/test/stress/run.sh report "$results"
 ```

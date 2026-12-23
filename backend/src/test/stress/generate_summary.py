@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from jmeter.summary_data import active_users, number, percentiles, timeline
-from jmeter.user_actions import SEQUENCES, action_step, completed_action, operation_table, role_table
+from jmeter.user_actions import completed_action, operation_table, role_table
 from summary.generate import generate, read_allure
 
 
@@ -20,20 +20,6 @@ def samples(path):
             yield row, start, start + int(row["elapsed"])
 
 
-def operation_name(row, sequence):
-    if row["phase"] == "setup":
-        return "Вход в систему" if sequence[-1] in ("auth", "setup-auth") else "Подготовка данных"
-    if row["phase"] == "verify":
-        return "Проверка данных"
-    if sequence == ("upload-file",):
-        # The operator and the cleaner start different operations with the same request.
-        sequence += ("create-cleanup-report" if row["label"].startswith("cleaner/") else "create-incident",)
-    for steps, name in SEQUENCES.items():
-        if steps[:len(sequence)] == sequence:
-            return name
-    return sequence[-1]
-
-
 def error_reason(row):
     code = row["responseCode"]
     if "TimeoutException" in code or "timed out" in row["responseMessage"].lower():
@@ -41,19 +27,6 @@ def error_reason(row):
     if code.isdigit():
         return f"HTTP {code}" if int(code) >= 400 else "Ошибка проверки ответа"
     return "Ошибка соединения"
-
-
-def error_table(failed, origin):
-    rows = []
-    for end, row, role, operation in sorted(failed, key=lambda item: item[0]):
-        seconds = number(round((end - origin) / 1000, 2))
-        rows.append([f"{seconds} с", int(row["allThreads"]), role, operation,
-                     error_reason(row), f"{number(int(row['elapsed']))} мс"])
-    return {
-        "type": "table", "title": "Операции с ошибками", "repeatTitle": True,
-        "columns": ["От начала", "Пользователи", "Роль", "Операция", "Ошибка", "Время запроса"],
-        "widths": [64, 80, 83, 113, 73, 91], "cellPadding": 4, "rows": rows,
-    }
 
 
 def charts(origin, stop, threads, responses, completions, first_error):
@@ -114,7 +87,7 @@ def sections(run, roles):
     users = defaultdict(set)
     threads, responses, completions = [], [], []
     origin, stop = None, 0
-    failed, pending = [], {}
+    first_failure = None
     # Setup and verification can also trigger JMeter's Stop Test rule.
     for sample, start, end in samples(run / "raw.jtl"):
         role = sample["threadName"].rsplit(" ", 1)[0]
@@ -124,9 +97,8 @@ def sections(run, roles):
         origin = start if origin is None else min(origin, start)
         stop = max(stop, end)
         threads.append((end, int(sample["allThreads"])))
-        sequence, _, _, first_failed_step = action_step(pending, sample, start)
-        if first_failed_step:
-            failed.append((end, sample, roles[role], operation_name(sample, sequence)))
+        if sample["success"] != "true":
+            first_failure = end if first_failure is None else min(first_failure, end)
     if not threads:
         raise ValueError("В raw.jtl нет результатов стрессового тестирования")
 
@@ -156,8 +128,6 @@ def sections(run, roles):
                 failures[title] += 1
 
     if not responses:
-        if failed:
-            yield error_table(failed, origin)
         yield {"type": "text", "text": "JMeter не зарегистрировал запросов на этапе измерений."}
         return
 
@@ -175,10 +145,7 @@ def sections(run, roles):
         "rows": [[max(n for _, n in threads), number(requests.total()), rate(requests.total()),
                   number(actions.total()), rate(actions.total()), number(errors.total())]],
     }
-    first_error = None
-    if failed:
-        yield error_table(failed, origin)
-        first_error = {"time": (min(end for end, *_ in failed) - origin) / 1000}
+    first_error = {"time": (first_failure - origin) / 1000} if first_failure is not None else None
     yield from charts(origin, stop, threads, responses, completions, first_error)
     ordered = {key: roles[key] for key in sorted(users, key=lambda k: (-requests[k], roles[k]))}
     yield {**role_table(ordered, users, requests, errors, actions, rate), "verticalPadding": 5}
@@ -187,15 +154,27 @@ def sections(run, roles):
         yield {**table, "verticalPadding": 5, "repeatTitle": True}
 
 
-def main(output):
+def main(output, *, title="Стрессовое тестирование", pdf=None):
+    manifest = output.parent / "runs.json"
+    if manifest.is_file():
+        from pypdf import PdfWriter
+
+        writer = PdfWriter()
+        for phase in json.loads(manifest.read_text(encoding="utf-8")):
+            part = output / "summary" / (phase["key"] + ".pdf")
+            main(Path(phase["path"]) / "allure-data", title=phase["title"], pdf=part)
+            writer.append(part, outline_item=phase["title"], import_outline=False)
+        writer.add_metadata({"/Title": "Стрессовое тестирование", "/Author": "AIMS"})
+        writer.write(output / "report/summary.pdf")
+        return
     widgets, env, cases = read_allure(output / "report/index.html")
     roles = {case["fullName"].removeprefix("stress."): case["name"] for case in cases}
-    blocks = {"title": "Стрессовое тестирование", "runId": env.get("Run.id"),
+    blocks = {"title": title, "runId": env.get("Run.id"),
               "sections": list(sections(output.parent, roles))}
-    summary = output / "summary/summary.json"
+    summary = pdf.with_suffix(".json") if pdf else output / "summary/summary.json"
     summary.parent.mkdir(parents=True, exist_ok=True)
     summary.write_text(json.dumps(blocks, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    generate(widgets, env, summary, output / "report/summary.pdf")
+    generate(widgets, env, summary, pdf or output / "report/summary.pdf")
 
 
 if __name__ == "__main__":
