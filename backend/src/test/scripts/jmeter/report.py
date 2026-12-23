@@ -22,6 +22,8 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
 
+from PIL import Image
+
 from charts import export_charts
 from summary_data import operation_directory
 
@@ -167,10 +169,12 @@ def make_case(operation, statistics, problem, load=False, stress=False):
     }
 
 
-def attach_file(results, source, title, mime):
-    name = f"{uuid.uuid4()}-attachment{source.suffix}"
-    shutil.copyfile(source, results / name)
-    return {"name": title, "source": name, "type": mime}
+def attach_chart(results, source, title):
+    name = f"{uuid.uuid4()}-attachment.webp"
+    with Image.open(source) as image:
+        image = image.resize((round(image.width * 0.75), round(image.height * 0.75)), Image.Resampling.LANCZOS)
+        image.save(results / name, "WEBP", quality=80, method=6)
+    return {"name": title, "source": name, "type": "image/webp"}
 
 
 def link(path, target):
@@ -261,7 +265,7 @@ def generate(run, allure_output, report_type, jmeter_exit=None):
         broken |= case["status"] == "broken"
         failed |= case["status"] == "failed"
         for title, path in charts:
-            attachment = attach_file(results, path, title, "image/png")
+            attachment = attach_chart(results, path, title)
             if load:
                 case["attachments"].append(attachment)
             else:
