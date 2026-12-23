@@ -205,16 +205,7 @@ allure open target/custom-tests/security-test/report
 
 ## Тесты БД
 
-```bash
-# Docker
-./src/test/pg/run.sh
-
-# Podman
-CONTAINER_ENGINE=podman ./src/test/pg/run.sh
-
-# Просмотр отчёта
-allure open target/custom-tests/db-test/report
-```
+[Запуск всех тестов pgTAP через Docker или Podman и сохранение отчётов Allure и PDF](src/test/pg/README.md).
 
 ## Формирование и просмотр отчёта
 
