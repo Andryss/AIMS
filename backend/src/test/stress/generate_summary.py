@@ -154,23 +154,33 @@ def sections(run, roles):
         yield {**table, "verticalPadding": 5, "repeatTitle": True}
 
 
-def main(output, *, title="Стрессовое тестирование", pdf=None):
+def main(output, *, title="Стрессовое тестирование", pdf=None, evaluation=None, conclusion=None):
     manifest = output.parent / "runs.json"
     if manifest.is_file():
         from pypdf import PdfWriter
 
+        _, _, combined_cases = read_allure(output / "report/index.html")
         writer = PdfWriter()
         for phase in json.loads(manifest.read_text(encoding="utf-8")):
             part = output / "summary" / (phase["key"] + ".pdf")
-            main(Path(phase["path"]) / "allure-data", title=phase["title"], pdf=part)
+            phase_cases = [case for case in combined_cases
+                           if case["fullName"].startswith("stress." + phase["key"] + ".")]
+            main(Path(phase["path"]) / "allure-data", title=phase["title"], pdf=part,
+                 evaluation=phase_cases, conclusion=phase.get("conclusion"))
             writer.append(part, outline_item=phase["title"], import_outline=False)
         writer.add_metadata({"/Title": "Стрессовое тестирование", "/Author": "AIMS"})
         writer.write(output / "report/summary.pdf")
         return
     widgets, env, cases = read_allure(output / "report/index.html")
+    if evaluation is not None:
+        counts = Counter(case["status"] for case in evaluation)
+        widgets["summary"]["statistic"] = {status: counts[status]
+                                           for status in ("passed", "failed", "broken", "skipped", "unknown")}
+        widgets["summary"]["statistic"]["total"] = len(evaluation)
     roles = {case["fullName"].removeprefix("stress."): case["name"] for case in cases}
     blocks = {"title": title, "runId": env.get("Run.id"),
-              "sections": list(sections(output.parent, roles))}
+              "sections": ([{"type": "conclusion", "text": conclusion}] if conclusion else [])
+                          + list(sections(output.parent, roles))}
     summary = pdf.with_suffix(".json") if pdf else output / "summary/summary.json"
     summary.parent.mkdir(parents=True, exist_ok=True)
     summary.write_text(json.dumps(blocks, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

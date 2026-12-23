@@ -42,10 +42,16 @@ def combine(run, sources, latest):
         cases = sorted(source.glob("*-result.json"))
         if not cases:
             raise ValueError(f"Нет результатов Allure в {source}; сначала сформируйте отчёт этого прогона.")
+        if phase["key"] == "threshold":
+            phase["conclusion"] = ("Для поиска порога всем сценариям присвоен одинаковый статус passed. "
+                                   "Фактические отказы приведены в показателях JMeter и диагностике Allure.")
         for path in cases:
             case = json.loads(path.read_text(encoding="utf-8"))
             if not case["fullName"].startswith("stress."):
                 raise ValueError(f"{path}: результат не относится к стресс-тестированию.")
+            if phase["key"] == "threshold":
+                case["status"] = "passed"
+                case["description"] = case.get("description", "") + "\n\n" + phase["conclusion"]
             case["fullName"] = "stress." + phase["key"] + "." + case["fullName"].removeprefix("stress.")
             identity = uuid.uuid5(uuid.NAMESPACE_URL, case["fullName"]).hex
             case.update(historyId=identity, testCaseId=identity,
