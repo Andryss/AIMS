@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 import org.springframework.web.util.ServletRequestPathUtils;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,7 @@ public class SecurityRegistryValidator {
     public List<String> validate(List<SecurityScenario<?>> scenarios) {
         List<String> errors = new ArrayList<>();
         Set<SecurityScenario.Endpoint> endpoints = applicationEndpoints();
+        Set<SecurityScenario.Endpoint> registered = new HashSet<>();
         Set<String> names = new HashSet<>();
         if (scenarios.isEmpty()) {
             errors.add("В реестре нет сценариев");
@@ -47,6 +49,7 @@ public class SecurityRegistryValidator {
             }
         }
         for (SecurityScenario<?> scenario : scenarios) {
+            registered.add(scenario.endpoint());
             if (!names.add(scenario.name())) {
                 errors.add("Повтор имени сценария: " + scenario.name());
             }
@@ -61,6 +64,9 @@ public class SecurityRegistryValidator {
             }
             checkExpectedStatuses(scenario, errors);
         }
+        endpoints.stream().filter(endpoint -> !registered.contains(endpoint))
+                .sorted(java.util.Comparator.comparing(SecurityScenario.Endpoint::toString))
+                .forEach(endpoint -> errors.add("Нет сценария для " + endpoint));
         return List.copyOf(errors);
     }
 
@@ -83,7 +89,11 @@ public class SecurityRegistryValidator {
             if (!entry.getValue().getBeanType().getPackageName().startsWith("gov.mib.aims.backend")) {
                 continue;
             }
-            for (RequestMethod method : entry.getKey().getMethodsCondition().getMethods()) {
+            Set<RequestMethod> methods = entry.getKey().getMethodsCondition().getMethods();
+            if (methods.isEmpty()) {
+                methods = EnumSet.allOf(RequestMethod.class);
+            }
+            for (RequestMethod method : methods) {
                 for (String path : entry.getKey().getPatternValues()) {
                     endpoints.add(new SecurityScenario.Endpoint(HttpMethod.valueOf(method.name()), path));
                 }

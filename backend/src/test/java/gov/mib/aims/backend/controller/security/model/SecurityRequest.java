@@ -19,6 +19,7 @@ public record SecurityRequest(SecurityScenario.Endpoint endpoint, URI uri, Objec
     public static class Builder {
         private final SecurityScenario.Endpoint endpoint;
         private final Map<String, Object> pathParameters = new LinkedHashMap<>();
+        private final MultiValueMap<String, String> queryParameters = new LinkedMultiValueMap<>();
         private Object body;
         private MediaType contentType;
 
@@ -33,6 +34,11 @@ public record SecurityRequest(SecurityScenario.Endpoint endpoint, URI uri, Objec
 
         public Builder jsonBody(Object value) {
             setBody(value, MediaType.APPLICATION_JSON);
+            return this;
+        }
+
+        public Builder queryParam(String name, Object value) {
+            queryParameters.add(name, value.toString());
             return this;
         }
 
@@ -53,6 +59,7 @@ public record SecurityRequest(SecurityScenario.Endpoint endpoint, URI uri, Objec
 
         public SecurityRequest build() {
             URI uri = UriComponentsBuilder.fromPath(endpoint.path())
+                    .queryParams(queryParameters)
                     .buildAndExpand(pathParameters).encode().toUri();
             return new SecurityRequest(endpoint, uri, body, contentType);
         }

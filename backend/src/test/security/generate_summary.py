@@ -23,6 +23,7 @@ ROLES = {
     "AGENT": "Оперативный агент", "STOREKEEPER": "Завхоз", "TENDER_MANAGER": "Менеджер закупок",
     "MANAGEMENT": "Руководство", "PRISON_GUARD": "Тюремный надзиратель",
     "CLEANER": "Специалист по прикрытию", "ANONYMOUS": "Без авторизации",
+    "INTEGRATION": "API-ключ интеграции",
 }
 SCENARIOS = {
     "Вход с корректными учётными данными": "Вход с верными данными",
@@ -92,27 +93,25 @@ def response_cell(case):
 
 def access_matrix(results):
     actors = {actor for row in results.values() for actor in row}
-    ordered = [role for role in ROLES if role in actors] + sorted(actors - ROLES.keys())
+    roles = [role for role in ROLES if role in actors] + sorted(actors - ROLES.keys())
     scenarios = [name for name in SCENARIOS if name in results] + sorted(results.keys() - SCENARIOS.keys())
-    for start in range(0, len(ordered), 10):
-        roles = ordered[start:start + 10]
-        rows = [[SCENARIOS.get(name, name), *[results[name].get(role, ["—", "missing"]) for role in roles]]
-                for name in scenarios]
-        codes = defaultdict(set)
-        for row in rows:
-            for code, kind in row[1:]:
-                codes[kind].add(code)
-        legend = []
-        for kind, (symbol, description) in LEGEND.items():
-            if kind in codes:
-                if kind in ("allow", "other") and len(codes[kind]) == 1:
-                    symbol = next(iter(codes[kind]))
-                legend.append([symbol, kind, description])
-        yield {
-            "type": "matrix", "title": "Доступ по операциям и ролям",
-            "columns": ["Операция", *[ROLES.get(role, role) for role in roles]],
-            "rows": rows, "legend": legend,
-        }
+    rows = [[SCENARIOS.get(name, name), *[results[name].get(role, ["—", "missing"]) for role in roles]]
+            for name in scenarios]
+    codes = defaultdict(set)
+    for row in rows:
+        for code, kind in row[1:]:
+            codes[kind].add(code)
+    legend = []
+    for kind, (symbol, description) in LEGEND.items():
+        if kind in codes:
+            if kind in ("allow", "other") and len(codes[kind]) == 1:
+                symbol = next(iter(codes[kind]))
+            legend.append([symbol, kind, description])
+    yield {
+        "type": "matrix", "title": "Доступ по операциям и ролям",
+        "columns": ["Операция", *[ROLES.get(role, role) for role in roles]],
+        "rows": rows, "legend": legend,
+    }
 
 
 def build_sections(cases, operations):

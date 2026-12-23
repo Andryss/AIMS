@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import gov.mib.aims.backend.BackendApplication;
 import gov.mib.aims.backend.BaseDbTest;
 import gov.mib.aims.backend.config.StorageProperties;
+import gov.mib.aims.backend.config.IntegrationMonitoringProperties;
 import gov.mib.aims.backend.controller.security.cases.SecurityAccessCases;
 import gov.mib.aims.backend.controller.security.data.SecurityTestData;
 import gov.mib.aims.backend.controller.security.http.SecurityAuthentication;
@@ -54,6 +55,7 @@ import javax.sql.DataSource;
 @Execution(ExecutionMode.SAME_THREAD)
 public class SecurityAccessTest extends BaseDbTest {
     @Autowired private StorageProperties storageProperties;
+    @Autowired private IntegrationMonitoringProperties integrationProperties;
     @Autowired private FileStorage fileStorage;
     @Autowired private ObjectMapper json;
     @Autowired @Qualifier("requestMappingHandlerMapping") private RequestMappingHandlerMapping mappings;
@@ -83,7 +85,7 @@ public class SecurityAccessTest extends BaseDbTest {
     @BeforeAll
     public void prepareClient(@Autowired DataSource dataSource) throws Exception {
         http = new SecurityHttpClient("http://localhost:" + port, json);
-        authentication = new SecurityAuthentication(http, json);
+        authentication = new SecurityAuthentication(http, json, integrationProperties.getApiKey());
         registry = new SecurityRegistryValidator(mappings);
         try (Connection connection = dataSource.getConnection()) {
             System.setProperty("aims.test.environment.PostgreSQL",
@@ -135,8 +137,12 @@ public class SecurityAccessTest extends BaseDbTest {
 
         assertRegistryValid();
         SecurityRequest request = Allure.step("Подготовить данные", () -> prepareRequest(scenario));
-        HttpHeaders headers = Allure.step(actor == SecurityActor.ANONYMOUS
-                        ? "Использовать запрос без аутентификации" : "Войти под ролью " + actor,
+        String authenticationStep = switch (actor) {
+            case ANONYMOUS -> "Использовать запрос без аутентификации";
+            case INTEGRATION -> "Использовать API-ключ интеграции";
+            default -> "Войти под ролью " + actor;
+        };
+        HttpHeaders headers = Allure.step(authenticationStep,
                 () -> authentication.headersFor(actor));
         ResponseEntity<byte[]> response = Allure.step("Выполнить HTTP-запрос", () -> {
             registry.assertExpectedEndpointSelected(request, headers);

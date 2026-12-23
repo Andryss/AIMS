@@ -12,7 +12,8 @@ public enum SecurityActor {
     MANAGEMENT("management", "admin"),
     PRISON_GUARD("prison_guard", "admin"),
     CLEANER("cleaner", "cleaner"),
-    ANONYMOUS(null, null);
+    ANONYMOUS(null, null),
+    INTEGRATION(null, null);
 
     private final String login;
     private final String password;
@@ -23,8 +24,8 @@ public enum SecurityActor {
     }
 
     public SignInRequest credentials() {
-        if (this == ANONYMOUS) {
-            throw new IllegalStateException("Анонимный запрос не использует учётную запись");
+        if (login == null) {
+            throw new IllegalStateException("Для " + this + " не используется учётная запись");
         }
         return new SignInRequest(login, password);
     }

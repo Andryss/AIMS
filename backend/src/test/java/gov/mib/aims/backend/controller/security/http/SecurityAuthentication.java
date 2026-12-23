@@ -13,15 +13,21 @@ import static org.springframework.http.HttpMethod.POST;
 public class SecurityAuthentication {
     private final SecurityHttpClient http;
     private final ObjectMapper json;
+    private final String integrationApiKey;
 
-    public SecurityAuthentication(SecurityHttpClient http, ObjectMapper json) {
+    public SecurityAuthentication(SecurityHttpClient http, ObjectMapper json, String integrationApiKey) {
         this.http = http;
         this.json = json;
+        this.integrationApiKey = integrationApiKey;
     }
 
     public HttpHeaders headersFor(SecurityActor actor) throws Exception {
         HttpHeaders headers = new HttpHeaders();
         if (actor == SecurityActor.ANONYMOUS) {
+            return headers;
+        }
+        if (actor == SecurityActor.INTEGRATION) {
+            headers.set("X-Integration-Api-Key", integrationApiKey);
             return headers;
         }
 
