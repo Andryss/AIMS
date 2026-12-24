@@ -8,8 +8,6 @@ import sys
 from pathlib import Path
 from uuid import uuid4
 
-import psycopg
-
 from dataset import load_catalog, sha256
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,6 +61,8 @@ def store_photo(connection, storage_dir, source, created_files):
 
 
 def import_catalog(database_url, storage_dir, *, apply=False, add_photos=False, root=ROOT):
+    import psycopg
+
     entries = load_demo(root)
     storage_dir = Path(storage_dir).expanduser().resolve()
     created_files = []

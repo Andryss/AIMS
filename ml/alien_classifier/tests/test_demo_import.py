@@ -1,6 +1,8 @@
 import json
 import os
 import shutil
+import subprocess
+import tarfile
 from pathlib import Path
 from uuid import uuid4
 
@@ -9,9 +11,63 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 import pytest
 
+from demo.export_catalog import export_archive
 from demo.import_catalog import import_catalog, load_demo
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture
+def stand_bundle(tmp_path):
+    bundle = tmp_path / 'catalog.tar.gz'
+    export_archive(bundle)
+    with tarfile.open(bundle) as archive:
+        archive.extractall(tmp_path, filter='data')
+    return tmp_path / 'aims-alien-catalog'
+
+
+def test_stand_shell_reuses_files_and_rejects_conflicts(stand_bundle, tmp_path):
+    storage = tmp_path / 'files'
+    storage.mkdir()
+    # Capture the psql invocation separately from the real PostgreSQL checks below.
+    client = tmp_path / 'psql'
+    client.write_text('#!/bin/sh\necho "$PGOPTIONS $@"\n')
+    client.chmod(0o700)
+    env = dict(os.environ, PATH=str(tmp_path) + os.pathsep + os.environ['PATH'])
+    cmd = ['sh', stand_bundle / 'import.sh', 'postgresql://localhost/test', 'catalog', storage]
+    for _ in range(2):
+        run = subprocess.run(cmd, check=True, env=env, text=True, capture_output=True)
+        assert run.stdout.strip() == f'-c search_path=catalog -X -v ON_ERROR_STOP=1 -d postgresql://localhost/test -f {stand_bundle}/import.sql'
+        assert len(list(storage.iterdir())) == 150
+    file = next(storage.iterdir())
+    file.write_bytes(b'conflict')
+    assert subprocess.run(cmd, env=env, capture_output=True).returncode != 0
+    assert file.read_bytes() == b'conflict'
+
+
+@pytest.mark.parametrize('seed_first', [False, True])
+def test_offline_import_is_repeatable(stand_bundle, demo_database, seed_first):
+    script = (stand_bundle / 'import.sql').read_text(encoding='utf-8')
+    sources = {p.name: p for _, photos in load_demo() for p in photos}
+    with psycopg.connect(demo_database, autocommit=True) as db:
+        if seed_first:
+            db.execute("INSERT INTO alien (name, description, threat_level, classification_key) "
+                       "VALUES ('Правка', 'Демо', 3, 'starfield_ashta')")
+        db.execute(script)
+        before = db.execute('SELECT * FROM alien ORDER BY id').fetchall()
+        assert len(before) == 50
+        if seed_first:
+            assert db.execute("SELECT name FROM alien WHERE classification_key='starfield_ashta'").fetchone() == ('Правка',)
+        db.execute(script)
+        assert db.execute('SELECT * FROM alien ORDER BY id').fetchall() == before
+        assert db.execute('SELECT count(*) FROM stored_file').fetchone() == (150,)
+        links = db.execute('SELECT a.classification_key, f.file_name, f.storage_id FROM alien a '
+                           'CROSS JOIN LATERAL jsonb_array_elements_text(a.photo_file_ids) ref(id) '
+                           'JOIN stored_file f ON f.id = ref.id::bigint').fetchall()
+        assert len(links) == len(sources) == 150
+        for key, name, storage_id in links:
+            assert name.startswith(key)
+            assert (stand_bundle / 'photos' / storage_id).read_bytes() == sources[name].read_bytes()
 
 
 @pytest.fixture
