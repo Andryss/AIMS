@@ -85,17 +85,17 @@ export function IncidentAlienClassification({ token, incident, canAccept, disabl
     {recognizing && <span className="text-muted" role="status">Распознаём…</span>}
     {noAttachments && <span className="text-muted">Нет изображений для распознавания</span>}
     {result && <span id="incident-classification-result" className="incident-classification__result" role="status" aria-live="polite">
-      {result.status === 'MATCH' && result.alien
-        ? <AlienSummary token={token} alien={result.alien} incidentId={incident.id} />
-        : <span>Не удалось подобрать вид</span>}
-      <span id="incident-classification-confidence" className="incident-classification__confidence" title="Уверенность модели">
-        {confidenceFormat.format(result.confidence)}%
-      </span>
-      {result.status === 'MATCH' && result.alien && canAccept && <Button size="sm" variant="outline"
-        id="incident-classification-accept" loading={accepting} disabled={disabled} onClick={accept}>Принять</Button>}
-      <Button size="sm" variant="ghost" disabled={accepting} onClick={() => { setProposal(null); setError(null); }}>
-        Отклонить
-      </Button>
+      {result.status === 'MATCH' && result.alien ? <>
+        <AlienSummary token={token} alien={result.alien} incidentId={incident.id} />
+        <span id="incident-classification-confidence" className="incident-classification__confidence" title="Уверенность модели">
+          {confidenceFormat.format(result.confidence)}%
+        </span>
+        {canAccept && <Button size="sm" variant="outline"
+          id="incident-classification-accept" loading={accepting} disabled={disabled} onClick={accept}>Принять</Button>}
+        <Button size="sm" variant="ghost" disabled={accepting} onClick={() => { setProposal(null); setError(null); }}>
+          Отклонить
+        </Button>
+      </> : <span>Не удалось подобрать вид</span>}
     </span>}
     {error && <span className="incident-classification__error" role="alert">{error}</span>}
   </span>;
