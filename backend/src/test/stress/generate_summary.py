@@ -154,7 +154,7 @@ def sections(run, roles):
         yield {**table, "verticalPadding": 5, "repeatTitle": True}
 
 
-def main(output, *, title="Стрессовое тестирование", pdf=None, evaluation=None, conclusion=None):
+def main(output, *, title="Стрессовое тестирование", pdf=None, evaluation=None):
     manifest = output.parent / "runs.json"
     if manifest.is_file():
         from pypdf import PdfWriter
@@ -166,7 +166,7 @@ def main(output, *, title="Стрессовое тестирование", pdf=N
             phase_cases = [case for case in combined_cases
                            if case["fullName"].startswith("stress." + phase["key"] + ".")]
             main(Path(phase["path"]) / "allure-data", title=phase["title"], pdf=part,
-                 evaluation=phase_cases, conclusion=phase.get("conclusion"))
+                 evaluation=phase_cases)
             writer.append(part, outline_item=phase["title"], import_outline=False)
         writer.add_metadata({"/Title": "Стрессовое тестирование", "/Author": "AIMS"})
         writer.write(output / "report/summary.pdf")
@@ -179,8 +179,7 @@ def main(output, *, title="Стрессовое тестирование", pdf=N
         widgets["summary"]["statistic"]["total"] = len(evaluation)
     roles = {case["fullName"].removeprefix("stress."): case["name"] for case in cases}
     blocks = {"title": title, "runId": env.get("Run.id"),
-              "sections": ([{"type": "conclusion", "text": conclusion}] if conclusion else [])
-                          + list(sections(output.parent, roles))}
+              "sections": list(sections(output.parent, roles))}
     summary = pdf.with_suffix(".json") if pdf else output / "summary/summary.json"
     summary.parent.mkdir(parents=True, exist_ok=True)
     summary.write_text(json.dumps(blocks, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

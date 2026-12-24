@@ -55,6 +55,31 @@ it('rejects whitespace-only text', () => {
   expect(updateAlien).not.toHaveBeenCalled();
 });
 
+it('clears the whitespace error once both fields are valid even with an invalid threat level', async () => {
+  render(<AlienEditorModal token="tok" open alien={null} onSaved={jest.fn()} onClose={jest.fn()} />);
+  const name = screen.getByLabelText(/Название/);
+  const description = screen.getByLabelText(/Описание/);
+  const threat = screen.getByLabelText(/Уровень угрозы/);
+  const save = screen.getByRole('button', { name: 'Сохранить' });
+
+  fireEvent.change(name, { target: { value: '   ' } });
+  fireEvent.change(description, { target: { value: '   ' } });
+  fireEvent.change(threat, { target: { value: '5' } });
+  await userEvent.click(save);
+  expect(screen.getByRole('alert')).toHaveTextContent('Укажите название и описание вида');
+
+  fireEvent.change(name, { target: { value: 'Янтарный прыгун' } });
+  expect(screen.getByRole('alert')).toHaveTextContent('Укажите название и описание вида');
+  fireEvent.change(description, { target: { value: 'Существо с янтарным панцирем' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+  fireEvent.change(threat, { target: { value: '0' } });
+  await userEvent.click(save);
+  expect(threat).toBeInvalid();
+  expect(screen.queryByText('Укажите название и описание вида')).not.toBeInTheDocument();
+  expect(createAlien).not.toHaveBeenCalled();
+});
+
 it('preserves input after failure and permits retry', async () => {
   updateAlien.mockRejectedValueOnce(new Error('Нет соединения')).mockResolvedValue(mockAlien());
   render(<AlienEditorModal token="tok" open alien={mockAlien()}

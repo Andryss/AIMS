@@ -62,6 +62,31 @@ it('returns a subset of the equipment still held under this exact issue', async 
   }));
 });
 
+it('clears the issue error before resubmission once both type and quantity are valid', async () => {
+  render(<EquipmentMovementEditorModal {...props} />);
+  const type = screen.getByLabelText(/Тип оборудования/);
+  const quantity = screen.getByLabelText(/Количество/);
+  const submit = screen.getByRole('button', { name: 'Создать заявку' });
+  const message = 'Укажите тип оборудования и целое положительное количество';
+
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  await userEvent.click(submit);
+  expect(screen.getByRole('alert')).toHaveTextContent(message);
+  await userEvent.selectOptions(type, 'NEURALYZER');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+  fireEvent.change(quantity, { target: { value: '0' } });
+  await userEvent.click(submit);
+  expect(screen.getByRole('alert')).toHaveTextContent(message);
+  fireEvent.change(quantity, { target: { value: '1.5' } });
+  expect(screen.getByRole('alert')).toHaveTextContent(message);
+  await userEvent.click(submit);
+  expect(screen.getByRole('alert')).toHaveTextContent(message);
+  fireEvent.change(quantity, { target: { value: '1' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(createMovement).not.toHaveBeenCalled();
+});
+
 it('validates demand and prevents closing while submitting', async () => {
   createMovement.mockImplementation(() => new Promise(() => {}));
   render(<EquipmentMovementEditorModal {...props} />);

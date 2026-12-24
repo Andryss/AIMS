@@ -9,7 +9,7 @@ cd frontend
 npm ci
 npm run build:backend
 cd ../backend
-./mvnw clean package -DskipTests
+./mvnw package -DskipTests
 cd ..
 ```
 

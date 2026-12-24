@@ -19,18 +19,20 @@ interface AlienEditorModalProps {
 export function AlienEditorModal({ token, open, alien, onClose, onSaved }: AlienEditorModalProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [validateText, setValidateText] = useState(false);
   const [threatLevel, setThreatLevel] = useState('');
   const [photoIds, setPhotoIds] = useState<number[]>([]);
   const [files, setFiles] = useState<File[]>([]);
   const [photosChanged, setPhotosChanged] = useState(false);
   const uploaded = useRef(new Map<File, number>());
   const mutation = useMutation(JSON.stringify([token, open, alien?.id]));
-  const { busy: submitting, error, setError } = mutation;
+  const { busy: submitting, setError } = mutation;
 
   useEffect(() => {
     if (open) {
       setName(alien?.name ?? '');
       setDescription(alien?.description ?? '');
+      setValidateText(false);
       setThreatLevel(alien ? String(alien.threatLevel) : '');
       setPhotoIds(alien?.photoFileIds ?? []);
       setFiles([]);
@@ -44,6 +46,11 @@ export function AlienEditorModal({ token, open, alien, onClose, onSaved }: Alien
     return null;
   }
 
+  const trimmedName = name.trim();
+  const trimmedDescription = description.trim();
+  const missingText = !trimmedName || !trimmedDescription;
+  const error = validateText && missingText ? 'Укажите название и описание вида' : mutation.error;
+
   const close = () => {
     if (!mutation.isBusy()) {
       onClose();
@@ -55,12 +62,13 @@ export function AlienEditorModal({ token, open, alien, onClose, onSaved }: Alien
     if (mutation.isBusy()) {
       return;
     }
-    const payload: SaveAlienRequest = { name: name.trim(), description: description.trim(),
-      threatLevel: Number(threatLevel) };
-    if (!payload.name || !payload.description) {
-      setError('Укажите название и описание вида');
+    setValidateText(true);
+    if (missingText) {
+      setError(null);
       return;
     }
+    const payload: SaveAlienRequest = { name: trimmedName, description: trimmedDescription,
+      threatLevel: Number(threatLevel) };
     if (!Number.isInteger(payload.threatLevel) || payload.threatLevel < 1 || payload.threatLevel > 10) {
       setError('Уровень угрозы должен быть целым числом от 1 до 10');
       return;

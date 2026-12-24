@@ -3,6 +3,9 @@ set -eu
 python="$(cd -- "$(dirname -- "$0")/../../.." && pwd)/.venv/bin/python"
 [ -x "$python" ] || python=python3
 
+heap="$(sed -n 's/^stress\.heap=//p' "$(dirname -- "$0")/../scripts/jmeter/stress.properties")"
+export HEAP="${HEAP:-$heap}"
+
 if [ "${1:-}" = report ]; then
   shift
   exec "$python" -B "$(dirname -- "$0")/merge_results.py" "$@"

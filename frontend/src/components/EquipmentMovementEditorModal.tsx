@@ -28,10 +28,11 @@ export function EquipmentMovementEditorModal({ token, open, incidentId, movement
   const [comment, setComment] = useState('');
   const [type, setType] = useState<EquipmentType | ''>('');
   const [quantity, setQuantity] = useState('1');
+  const [validateIssue, setValidateIssue] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const mutation = useMutation(JSON.stringify([token, open, incidentId, movement?.id, sourceIssue?.id]));
-  const { busy: submitting, error, setError } = mutation;
+  const { busy: submitting, setError } = mutation;
   const [revision, setRevision] = useState(0);
   const sourceId = sourceIssue?.id ?? movement?.sourceIssueMovementId;
 
@@ -42,6 +43,7 @@ export function EquipmentMovementEditorModal({ token, open, incidentId, movement
     setSource(sourceIssue);
     setType(movement?.equipmentType ?? '');
     setQuantity(String(movement?.quantity ?? 1));
+    setValidateIssue(false);
     setError(null); setLoadError(null); setLoading(false);
   }, [open, token, incidentId, movement, sourceIssue, setError]);
 
@@ -63,6 +65,11 @@ export function EquipmentMovementEditorModal({ token, open, incidentId, movement
   if (!open) { return null; }
 
   const available = source ? outstandingEquipment(source.equipment, source.id) : [];
+  const count = Number(quantity);
+  const invalidIssue = !type || !Number.isInteger(count) || count < 1 || count > 2147483647;
+  const error = !returning && validateIssue && invalidIssue
+    ? 'Укажите тип оборудования и целое положительное количество'
+    : mutation.error;
   const close = () => { if (!mutation.isBusy()) { onClose(); } };
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -80,9 +87,9 @@ export function EquipmentMovementEditorModal({ token, open, incidentId, movement
       payload = { operation: 'RETURN', incidentId: source.incidentId, sourceIssueMovementId: source.id,
         equipmentIds: Array.from(selected.keys()) };
     } else {
-      const count = Number(quantity);
-      if (!type || !Number.isInteger(count) || count < 1 || count > 2147483647) {
-        setError('Укажите тип оборудования и целое положительное количество');
+      setValidateIssue(true);
+      if (invalidIssue) {
+        setError(null);
         return;
       }
       payload = { operation: 'ISSUE', incidentId, equipmentType: type, quantity: count };
