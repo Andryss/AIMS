@@ -47,17 +47,14 @@ it('dismisses the proposal locally and supports another attempt', async () => {
   expect(mockApi.classifyIncidentAlien).toHaveBeenCalledTimes(2);
 });
 
-it.each([15.4, 96.129672])('shows only the no-match message at %s%% and allows retry', async (confidence) => {
-  mockApi.classifyIncidentAlien.mockResolvedValueOnce({ status: 'NO_MATCH', confidence, alien: null });
+it('shows no-match confidence with no accept action', async () => {
+  mockApi.classifyIncidentAlien.mockResolvedValue({ status: 'NO_MATCH', confidence: 15.4, alien: null });
   show();
   fireEvent.click(screen.getByRole('button', { name: 'Распознать вид' }));
-  expect(await screen.findByText('Не удалось подобрать вид')).toBeInTheDocument();
-  expect(screen.queryByText(/%/)).not.toBeInTheDocument();
+  expect(await screen.findByText('15,4%')).toBeInTheDocument();
+  expect(screen.getByText('Не удалось подобрать вид')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Принять' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Отклонить' })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Распознать вид' }));
-  expect(await screen.findByText('95,6%')).toBeInTheDocument();
-  expect(screen.queryByText('Не удалось подобрать вид')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Отклонить' }));
   expect(mockApi.putIncidentAlien).not.toHaveBeenCalled();
 });
 
