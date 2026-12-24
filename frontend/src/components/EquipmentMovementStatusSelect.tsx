@@ -86,7 +86,6 @@ export function EquipmentMovementStatusSelect({ token, movement, canCreate, canP
       title={target === 'CANCELLED' ? 'Отменить заявку' : 'Отклонить заявку'}
       busy={saving} error={error} reason={comment} onReasonChange={setComment} onClose={close}
       onConfirm={() => {
-        if (!comment.trim()) { setError('Укажите причину'); return; }
         if (target) { void save(target, comment.trim()); }
       }} />
   </div>;

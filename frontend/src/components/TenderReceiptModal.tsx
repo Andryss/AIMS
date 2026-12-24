@@ -14,12 +14,23 @@ interface TenderReceiptModalProps {
   onClose: () => void; onSaved: (response: TenderReceiptResponse) => void;
 }
 
+function validateReceipt(equipment: { model: string; serialNumber: string }[], quantity: number) {
+  if (equipment.length !== quantity) { return `Необходимо указать ${quantity} экземпляров`; }
+  if (equipment.some((item) => !item.model || !item.serialNumber)) {
+    return 'Заполните модель и серийный номер каждого экземпляра';
+  }
+  if (new Set(equipment.map((item) => item.serialNumber.toLowerCase())).size !== equipment.length) {
+    return 'Серийные номера не должны повторяться';
+  }
+  return null;
+}
+
 export function TenderReceiptModal({ token, open, tender, onClose, onSaved }: TenderReceiptModalProps) {
   const nextKey = useRef(0);
   const [rows, setRows] = useState<ReceiptRow[]>([]);
   const [comment, setComment] = useState('');
   const mutation = useMutation(JSON.stringify([token, open, tender.id, tender.quantity]));
-  const { busy: saving, error, setError } = mutation;
+  const { busy: saving, setError } = mutation;
 
   useEffect(() => {
     if (open) {
@@ -31,6 +42,10 @@ export function TenderReceiptModal({ token, open, tender, onClose, onSaved }: Te
   }, [open, token, tender.id, tender.quantity, setError]);
 
   if (!open) { return null; }
+  const equipment = rows.map(({ model, serialNumber }) => ({ model: model.trim(), serialNumber: serialNumber.trim() }));
+  const validationError = validateReceipt(equipment, tender.quantity);
+  const error = mutation.showValidation ? validationError : mutation.error;
+
   const close = () => { if (!mutation.isBusy()) { onClose(); } };
   const editRow = (key: number, field: 'model' | 'serialNumber', value: string) => {
     setRows((previous) => previous.map((row) => row.key === key ? { ...row, [field]: value } : row));
@@ -38,12 +53,7 @@ export function TenderReceiptModal({ token, open, tender, onClose, onSaved }: Te
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (mutation.isBusy()) { return; }
-    if (rows.length !== tender.quantity) { setError(`Необходимо указать ${tender.quantity} экземпляров`); return; }
-    const equipment = rows.map(({ model, serialNumber }) => ({ model: model.trim(), serialNumber: serialNumber.trim() }));
-    if (equipment.some((item) => !item.model || !item.serialNumber)) { setError('Заполните модель и серийный номер каждого экземпляра'); return; }
-    if (new Set(equipment.map((item) => item.serialNumber.toLowerCase())).size !== equipment.length) {
-      setError('Серийные номера не должны повторяться'); return;
-    }
+    if (validationError) { mutation.rejectValidation(); return; }
     const session = mutation.start();
     if (!session) { return; }
     try {

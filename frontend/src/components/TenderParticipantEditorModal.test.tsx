@@ -24,6 +24,25 @@ it.each([false, true])('creates or updates an offer, editing=%s', async (editing
     : ['tok', 4, { name: 'ООО Сириус', proposal: 'Пять дней' }]));
 });
 
+it('clears the whitespace error before resubmission once both fields are valid', async () => {
+  render(<TenderParticipantEditorModal token="tok" open tenderId={4} participant={null}
+    onClose={jest.fn()} onSaved={jest.fn()} />);
+  const name = screen.getByLabelText(/Организация/);
+  const proposal = screen.getByLabelText(/Предложение/);
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+  fireEvent.change(name, { target: { value: '   ' } });
+  fireEvent.change(proposal, { target: { value: '   ' } });
+  await userEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Укажите организацию и предложение');
+
+  fireEvent.change(name, { target: { value: 'ООО Орбита' } });
+  expect(screen.getByRole('alert')).toHaveTextContent('Укажите организацию и предложение');
+  fireEvent.change(proposal, { target: { value: 'Поставка за 7 дней' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(api.createTenderParticipant).not.toHaveBeenCalled();
+});
+
 it('keeps the edited proposal after a conflict', async () => {
   (api.updateTenderParticipant as jest.Mock).mockRejectedValue(new Error('Сбор предложений завершён'));
   render(<TenderParticipantEditorModal token="tok" open tenderId={4} participant={mockTenderParticipant()}

@@ -28,7 +28,6 @@ export function EquipmentMovementEditorModal({ token, open, incidentId, movement
   const [comment, setComment] = useState('');
   const [type, setType] = useState<EquipmentType | ''>('');
   const [quantity, setQuantity] = useState('1');
-  const [validateIssue, setValidateIssue] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const mutation = useMutation(JSON.stringify([token, open, incidentId, movement?.id, sourceIssue?.id]));
@@ -43,7 +42,6 @@ export function EquipmentMovementEditorModal({ token, open, incidentId, movement
     setSource(sourceIssue);
     setType(movement?.equipmentType ?? '');
     setQuantity(String(movement?.quantity ?? 1));
-    setValidateIssue(false);
     setError(null); setLoadError(null); setLoading(false);
   }, [open, token, incidentId, movement, sourceIssue, setError]);
 
@@ -67,31 +65,26 @@ export function EquipmentMovementEditorModal({ token, open, incidentId, movement
   const available = source ? outstandingEquipment(source.equipment, source.id) : [];
   const count = Number(quantity);
   const invalidIssue = !type || !Number.isInteger(count) || count < 1 || count > 2147483647;
-  const error = !returning && validateIssue && invalidIssue
-    ? 'Укажите тип оборудования и целое положительное количество'
-    : mutation.error;
+  const equipmentIds = Array.from(selected.keys());
+  const availableIds = new Set(available.map((item) => item.id));
+  const missingSelection = !source || !equipmentIds.length;
+  const unavailable = equipmentIds.some((id) => !availableIds.has(id));
+  const returnError = missingSelection ? 'Выберите оборудование'
+    : unavailable ? 'Выбранное оборудование больше не числится по этой выдаче. Обновите доступность' : null;
+  const issueError = invalidIssue ? 'Укажите тип оборудования и целое положительное количество' : null;
+  const error = mutation.showValidation ? (returning ? returnError : issueError) : mutation.error;
+
   const close = () => { if (!mutation.isBusy()) { onClose(); } };
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (mutation.isBusy()) { return; }
     let payload: SaveEquipmentMovementRequest;
     if (returning) {
-      if (!source || !selected.size) {
-        setError('Выберите оборудование');
-        return;
-      }
-      if (Array.from(selected.keys()).some((id) => !available.some((item) => item.id === id))) {
-        setError('Выбранное оборудование больше не числится по этой выдаче. Обновите доступность');
-        return;
-      }
+      if (missingSelection || unavailable) { mutation.rejectValidation(); return; }
       payload = { operation: 'RETURN', incidentId: source.incidentId, sourceIssueMovementId: source.id,
-        equipmentIds: Array.from(selected.keys()) };
+        equipmentIds };
     } else {
-      setValidateIssue(true);
-      if (invalidIssue) {
-        setError(null);
-        return;
-      }
+      if (invalidIssue) { mutation.rejectValidation(); return; }
       payload = { operation: 'ISSUE', incidentId, equipmentType: type, quantity: count };
     }
     if (comment.trim()) { payload.comment = comment.trim(); }

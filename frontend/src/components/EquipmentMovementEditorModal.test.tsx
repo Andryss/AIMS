@@ -55,7 +55,10 @@ it('returns a subset of the equipment still held under this exact issue', async 
   fireEvent.change(screen.getByLabelText('Поиск оборудования'), { target: { value: '00' } });
   const add = await screen.findByRole('button', { name: 'Добавить SN-001' });
   expect(screen.queryByRole('button', { name: /Добавить RETURNED-002|Добавить REISSUED-003/ })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Создать заявку' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Выберите оборудование');
   await userEvent.click(add);
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Создать заявку' }));
   await waitFor(() => expect(createMovement).toHaveBeenCalledWith('tok', {
     operation: 'RETURN', sourceIssueMovementId: 7, incidentId: 1, equipmentIds: [1],

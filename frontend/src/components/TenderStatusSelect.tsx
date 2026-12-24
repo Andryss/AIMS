@@ -48,9 +48,6 @@ export function TenderStatusSelect({ token, tender, permissions, currentUserId, 
     {error && !cancelling && <div className="alert alert--error" role="alert">{error}</div>}
     <ConfirmReasonDialog open={cancelling} title="Отменить тендер" busy={saving} reason={comment}
       error={error} onReasonChange={setComment} onClose={close}
-      onConfirm={() => {
-        if (!comment.trim()) { setError('Укажите причину'); return; }
-        void save('CANCELLED', comment.trim());
-      }} />
+      onConfirm={() => void save('CANCELLED', comment.trim())} />
   </div>;
 }

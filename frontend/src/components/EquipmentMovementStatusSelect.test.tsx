@@ -35,6 +35,7 @@ it.each(['CANCELLED', 'REJECTED'] as EquipmentMovementStatus[])('requires a reas
   expect(api.changeEquipmentMovementStatus).not.toHaveBeenCalled();
   expect(screen.getByRole('alert')).toHaveTextContent('Укажите причину');
   fireEvent.change(screen.getByLabelText(/Причина/), { target: { value: '  Не требуется  ' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Подтвердить' }));
   await waitFor(() => expect(api.changeEquipmentMovementStatus).toHaveBeenCalledWith('tok', 7,
     { status: target, comment: 'Не требуется' }));

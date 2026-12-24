@@ -30,7 +30,7 @@ export function DetentionRequestEditorModal({ token, open, incidentId, initialAl
   const [searching, setSearching] = useState(false);
   const [speciesError, setSpeciesError] = useState<string | null>(null);
   const mutation = useMutation(JSON.stringify([token, open, incidentId, request?.id]));
-  const { busy: saving, error, setError } = mutation;
+  const { busy: saving, setError } = mutation;
 
   useEffect(() => {
     if (open) {
@@ -64,17 +64,19 @@ export function DetentionRequestEditorModal({ token, open, incidentId, initialAl
   }, [open, canReadAliens, query, token]);
 
   if (!open) { return null; }
-  const changedDuration = request != null && Number(days) !== request.durationDays;
+  const durationDays = Number(days);
+  const changedDuration = request != null && durationDays !== request.durationDays;
+  const invalidSubject = !name.trim() || !description.trim() || !Number.isInteger(durationDays) || durationDays < 1
+    || durationDays > 2147483647 || !Number.isSafeInteger(incidentId) || incidentId < 1;
+  const validationError = invalidSubject ? 'Заполните данные субъекта и укажите целый положительный срок'
+    : changedDuration && !comment.trim() ? 'Укажите причину изменения срока' : null;
+  const error = mutation.showValidation ? validationError : mutation.error;
+
   const close = () => { if (!mutation.isBusy()) { onClose(); } };
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (mutation.isBusy()) { return; }
-    const durationDays = Number(days);
-    if (!name.trim() || !description.trim() || !Number.isInteger(durationDays) || durationDays < 1
-      || durationDays > 2147483647 || !Number.isSafeInteger(incidentId) || incidentId < 1) {
-      setError('Заполните данные субъекта и укажите целый положительный срок'); return;
-    }
-    if (changedDuration && !comment.trim()) { setError('Укажите причину изменения срока'); return; }
+    if (validationError) { mutation.rejectValidation(); return; }
     const session = mutation.start();
     if (!session) { return; }
     const payload = { incidentId, subjectName: name.trim(), subjectDescription: description.trim(), durationDays,

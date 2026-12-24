@@ -1,6 +1,24 @@
 import { act, renderHook } from '@testing-library/react';
 import { MutationSession, useMutation } from './useMutation';
 
+it('shows validation only for the rejected form until retry or a scope change', () => {
+  const { result, rerender } = renderHook(({ scope }) => useMutation(scope), { initialProps: { scope: 'A' } });
+  expect(result.current.showValidation).toBe(false);
+  act(() => result.current.rejectValidation());
+  expect(result.current.showValidation).toBe(true);
+  expect(result.current.busy).toBe(false);
+  let session!: MutationSession;
+  act(() => { session = result.current.start()!; result.current.rejectValidation(); });
+  expect(result.current.showValidation).toBe(false);
+  act(() => { session.fail(new Error('Conflict'), 'fallback'); session.finish(); });
+  expect(result.current.error).toBe('Conflict');
+  act(() => result.current.rejectValidation());
+  expect(result.current.error).toBeNull();
+  expect(result.current.showValidation).toBe(true);
+  rerender({ scope: 'B' });
+  expect(result.current.showValidation).toBe(false);
+});
+
 it('rejects duplicate starts before React renders busy state', () => {
   const { result } = renderHook(() => useMutation('token:card-1'));
   let first: MutationSession | null = null;

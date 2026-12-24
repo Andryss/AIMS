@@ -14,22 +14,32 @@ interface TenderParticipantEditorModalProps {
 export function TenderParticipantEditorModal({ token, open, tenderId, participant, onClose, onSaved }: TenderParticipantEditorModalProps) {
   const [name, setName] = useState('');
   const [proposal, setProposal] = useState('');
+  const [validateText, setValidateText] = useState(false);
   const mutation = useMutation(JSON.stringify([token, open, tenderId, participant?.id]));
-  const { busy: saving, error, setError } = mutation;
+  const { busy: saving, setError } = mutation;
 
   useEffect(() => {
-    if (open) { setName(participant?.name ?? ''); setProposal(participant?.proposal ?? ''); setError(null); }
+    if (open) {
+      setName(participant?.name ?? '');
+      setProposal(participant?.proposal ?? '');
+      setValidateText(false);
+      setError(null);
+    }
   }, [open, token, tenderId, participant, setError]);
 
   if (!open) { return null; }
+  const payload = { name: name.trim(), proposal: proposal.trim() };
+  const missingText = !payload.name || !payload.proposal;
+  const error = validateText && missingText ? 'Укажите организацию и предложение' : mutation.error;
+
   const close = () => { if (!mutation.isBusy()) { onClose(); } };
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (mutation.isBusy()) { return; }
-    if (!name.trim() || !proposal.trim()) { setError('Укажите организацию и предложение'); return; }
+    setValidateText(true);
+    if (missingText) { setError(null); return; }
     const session = mutation.start();
     if (!session) { return; }
-    const payload = { name: name.trim(), proposal: proposal.trim() };
     try {
       const saved = participant ? await api.updateTenderParticipant(token, tenderId, participant.id, payload)
         : await api.createTenderParticipant(token, tenderId, payload);

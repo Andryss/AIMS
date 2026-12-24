@@ -43,7 +43,22 @@ it.each(['0', '11', '1.5'])('rejects invalid threat level %s', async (level) => 
   fireEvent.change(screen.getByLabelText(/Уровень угрозы/), { target: { value: level } });
   fireEvent.submit(screen.getByRole('form', { name: 'Редактировать вид' }));
   expect(await screen.findByRole('alert')).toHaveTextContent(/целым числом/);
+  fireEvent.change(screen.getByLabelText(/Уровень угрозы/), { target: { value: '5' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   expect(updateAlien).not.toHaveBeenCalled();
+});
+
+it('removes the photo error when the invalid file is removed', async () => {
+  render(<AlienEditorModal token="tok" open alien={mockAlien()}
+    onSaved={jest.fn()} onClose={jest.fn()} />);
+  fireEvent.drop(screen.getByRole('button', { name: /Перетащите файлы/ }), {
+    dataTransfer: { files: [new File(['data'], 'invalid.txt', { type: 'text/plain' })], clearData: jest.fn() },
+  });
+  await userEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Выберите PNG или JPEG');
+  await userEvent.click(screen.getByRole('button', { name: 'Удалить invalid.txt' }));
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(api.uploadFile).not.toHaveBeenCalled();
 });
 
 it('rejects whitespace-only text', () => {

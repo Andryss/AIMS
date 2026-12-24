@@ -48,6 +48,7 @@ it('rejects whitespace and blocks repeat submissions while saving', async () => 
   expect(screen.getByRole('alert')).toHaveTextContent('Укажите тип, модель и серийный номер');
   expect(updateEquipment).not.toHaveBeenCalled();
   fireEvent.change(screen.getByLabelText(/Модель/), { target: { value: 'Модель' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
   expect(screen.getByRole('button', { name: 'Сохранить' })).toBeDisabled();
   await userEvent.keyboard('{Escape}');

@@ -28,6 +28,15 @@ function toDatetimeLocalValue(iso: string): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+function validateIncident(count: number | null, creating: boolean, attachmentCount: number) {
+  if (count != null && (!Number.isInteger(count) || count < 0 || count > MAX_VICTIM_COUNT)) {
+    return 'Укажите целое неотрицательное количество пострадавших';
+  }
+  if (creating && !attachmentCount) { return 'Загрузите хотя бы одно вложение перед созданием инцидента'; }
+  if (attachmentCount > MAX_ATTACHMENT_COUNT) { return `Можно прикрепить не более ${MAX_ATTACHMENT_COUNT} файлов`; }
+  return null;
+}
+
 interface IncidentEditorModalProps {
   token: string;
   open: boolean;
@@ -56,7 +65,7 @@ export function IncidentEditorModal({
   const [referenceMediaUrls, setReferenceMediaUrls] = useState<string[]>([]);
   const [attachmentFiles, setAttachmentFiles] = useState<File[]>([]);
   const mutation = useMutation(JSON.stringify([token, open, incident?.id, initialValues]));
-  const { busy: loading, error, setError } = mutation;
+  const { busy: loading, setError } = mutation;
   const generation = useRef(0);
   const uploadedIds = useRef(new Map<File, number>());
   const initialDetectedAt = useRef<string | null>(null);
@@ -112,22 +121,14 @@ export function IncidentEditorModal({
     return null;
   }
 
+  const count = victimCount.trim() === '' ? null : Number(victimCount);
+  const validationError = validateIncident(count, !incident, existingFiles.length + attachmentFiles.length);
+  const error = mutation.showValidation ? validationError : mutation.error;
+
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (mutation.isBusy()) { return; }
-    const count = victimCount.trim() === '' ? null : Number(victimCount);
-    if (count != null && (!Number.isInteger(count) || count < 0 || count > MAX_VICTIM_COUNT)) {
-      setError('Укажите целое неотрицательное количество пострадавших');
-      return;
-    }
-    if (!incident && attachmentFiles.length === 0) {
-      setError('Загрузите хотя бы одно вложение перед созданием инцидента');
-      return;
-    }
-    if (existingFiles.length + attachmentFiles.length > MAX_ATTACHMENT_COUNT) {
-      setError(`Можно прикрепить не более ${MAX_ATTACHMENT_COUNT} файлов`);
-      return;
-    }
+    if (validationError) { mutation.rejectValidation(); return; }
 
     const session = mutation.start();
     if (!session) { return; }

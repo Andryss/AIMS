@@ -26,6 +26,18 @@ it.each([false, true])('creates or prefills a tender, editing=%s', async (editin
     ? ['tok', 4, payload] : ['tok', payload]));
 });
 
+it('clears the error when the incident number becomes valid', async () => {
+  render(<TenderEditorModal token="tok" open tender={null} onClose={jest.fn()} onSaved={jest.fn()} />);
+  fireEvent.change(screen.getByLabelText(/Тип оборудования/), { target: { value: 'NEUTRALIZER' } });
+  const incident = screen.getByLabelText(/Инцидент-основание/);
+  fireEvent.change(incident, { target: { value: '9007199254740992' } });
+  await userEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('корректный номер инцидента');
+  fireEvent.change(incident, { target: { value: '8' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(api.createTender).not.toHaveBeenCalled();
+});
+
 it('freezes type and quantity after an offer and retains conditions after a conflict', async () => {
   (api.updateTender as jest.Mock).mockRejectedValue(new Error('Тендер изменён'));
   render(<TenderEditorModal token="tok" open tender={mockTender({ status: 'COLLECTING_OFFERS' })}

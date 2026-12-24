@@ -20,7 +20,7 @@ export function EquipmentEditorModal({ token, open, equipment, onClose, onSaved 
   const [model, setModel] = useState('');
   const [serialNumber, setSerialNumber] = useState('');
   const mutation = useMutation(JSON.stringify([token, open, equipment?.id]));
-  const { busy: submitting, error, setError } = mutation;
+  const { busy: submitting, setError } = mutation;
 
   useEffect(() => {
     if (open) {
@@ -33,16 +33,15 @@ export function EquipmentEditorModal({ token, open, equipment, onClose, onSaved 
 
   if (!open) { return null; }
 
+  const invalid = !type || !model.trim() || !serialNumber.trim();
+  const error = mutation.showValidation && invalid ? 'Укажите тип, модель и серийный номер' : mutation.error;
+
   const close = () => { if (!mutation.isBusy()) { onClose(); } };
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (mutation.isBusy()) { return; }
 
-    if (!type || !model.trim() || !serialNumber.trim()) {
-      setError('Укажите тип, модель и серийный номер');
-      return;
-    }
-
+    if (invalid) { mutation.rejectValidation(); return; }
     const payload: SaveEquipmentRequest = { type, model: model.trim(), serialNumber: serialNumber.trim() };
     const session = mutation.start();
     if (!session) { return; }

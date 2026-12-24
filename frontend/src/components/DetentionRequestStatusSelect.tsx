@@ -63,7 +63,6 @@ export function DetentionRequestStatusSelect({ token, request, permissions, curr
       title={target === 'CANCELLED' ? 'Отменить заявку' : target === 'REJECTED' ? 'Отклонить заявку' : 'Досрочное освобождение'}
       reason={comment} onReasonChange={setComment} onClose={close}
       onConfirm={() => {
-        if (!comment.trim()) { setError('Укажите причину'); return; }
         if (target) { void save(target, comment.trim()); }
       }} />
   </div>;

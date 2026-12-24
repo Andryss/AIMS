@@ -44,6 +44,7 @@ it.each(['CANCELLED', 'REJECTED', 'RELEASED'] as DetentionRequestStatus[])('requ
   expect(api.changeDetentionRequestStatus).not.toHaveBeenCalled();
   expect(screen.getByRole('alert')).toHaveTextContent('Укажите причину');
   fireEvent.change(screen.getByLabelText(/Причина/), { target: { value: '  Уточнение  ' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   const confirmButton = screen.getByRole('button', { name: 'Подтвердить' });
   act(() => {
     confirmButton.click();

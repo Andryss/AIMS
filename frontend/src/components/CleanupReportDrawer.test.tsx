@@ -6,6 +6,22 @@ import { CleanupReportDrawer } from './CleanupReportDrawer';
 
 jest.mock('../api/client');
 
+it('updates validation as the description and attachment are supplied', () => {
+  render(<CleanupReportDrawer token="token" incidentId={8} open mode="create" report={null}
+    onClose={jest.fn()} onCreated={jest.fn()} onDownloadFile={jest.fn()} downloadingId={null} />);
+  const description = screen.getByLabelText(/Описание выполнения/);
+  fireEvent.change(description, { target: { value: '   ' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Укажите описание выполнения');
+  fireEvent.change(description, { target: { value: 'Уборка завершена' } });
+  expect(screen.getByRole('alert')).toHaveTextContent('Прикрепите хотя бы один файл');
+  fireEvent.drop(screen.getByRole('button', { name: /Перетащите файлы/ }), {
+    dataTransfer: { files: [new File(['photo'], 'photo.png', { type: 'image/png' })], clearData: jest.fn() },
+  });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(api.uploadFiles).not.toHaveBeenCalled();
+});
+
 it('does not apply a report saved from the preceding incident drawer', async () => {
   let finish!: (report: CleanupReportResponse) => void;
   (api.uploadFiles as jest.Mock).mockResolvedValue([{ id: 4 }]);

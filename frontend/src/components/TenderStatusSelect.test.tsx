@@ -30,6 +30,7 @@ it('requires a cancellation reason, preserves it after error and retries', async
   expect(api.changeTenderStatus).not.toHaveBeenCalled();
   expect(screen.getByRole('alert')).toHaveTextContent('Укажите причину');
   fireEvent.change(screen.getByLabelText(/Причина/), { target: { value: '  Не требуется  ' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Подтвердить' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Обновите карточку');
   expect(screen.getByLabelText(/Причина/)).toHaveValue('  Не требуется  ');

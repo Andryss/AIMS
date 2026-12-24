@@ -36,9 +36,13 @@ it('preserves rows through removal/addition and server conflict', async () => {
   fireEvent.change(screen.getByLabelText('Серийный номер 1'), { target: { value: 'SN-1' } });
   await userEvent.click(screen.getByRole('button', { name: 'Удалить экземпляр 2' }));
   expect(screen.getByLabelText('Модель 1')).toHaveValue('Модель');
+  await userEvent.click(screen.getByRole('button', { name: 'Принять поставку' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Необходимо указать 2 экземпляров');
   await userEvent.click(screen.getByRole('button', { name: 'Добавить экземпляр' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Заполните модель и серийный номер каждого экземпляра');
   fireEvent.change(screen.getByLabelText('Модель 2'), { target: { value: 'Другая модель' } });
   fireEvent.change(screen.getByLabelText('Серийный номер 2'), { target: { value: 'SN-2' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Принять поставку' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Серийный номер уже существует');
   expect(screen.getByLabelText('Серийный номер 1')).toHaveValue('SN-1');
@@ -56,6 +60,7 @@ it('rejects duplicate normalized serials and does not submit twice', async () =>
   expect(screen.getByRole('alert')).toHaveTextContent('Серийные номера не должны повторяться');
   expect(api.receiveTender).not.toHaveBeenCalled();
   fireEvent.change(screen.getByLabelText('Серийный номер 2'), { target: { value: 'OTHER' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   const receiveButton = screen.getByRole('button', { name: 'Принять поставку' });
   act(() => {
     receiveButton.click();

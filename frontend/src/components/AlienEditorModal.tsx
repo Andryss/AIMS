@@ -16,10 +16,21 @@ interface AlienEditorModalProps {
   onSaved: (alien: Alien) => void;
 }
 
+function validateAlien(name: string, description: string, level: number, savedPhotos: number, files: File[]) {
+  if (!name || !description) { return 'Укажите название и описание вида'; }
+  if (!Number.isInteger(level) || level < 1 || level > 10) {
+    return 'Уровень угрозы должен быть целым числом от 1 до 10';
+  }
+  if (savedPhotos + files.length > 20) { return 'Можно добавить до 20 фотографий'; }
+  if (files.some((file) => !['image/png', 'image/jpeg'].includes(file.type) || file.size > 10 * 1024 * 1024)) {
+    return 'Выберите PNG или JPEG размером до 10 МиБ';
+  }
+  return null;
+}
+
 export function AlienEditorModal({ token, open, alien, onClose, onSaved }: AlienEditorModalProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [validateText, setValidateText] = useState(false);
   const [threatLevel, setThreatLevel] = useState('');
   const [photoIds, setPhotoIds] = useState<number[]>([]);
   const [files, setFiles] = useState<File[]>([]);
@@ -32,7 +43,6 @@ export function AlienEditorModal({ token, open, alien, onClose, onSaved }: Alien
     if (open) {
       setName(alien?.name ?? '');
       setDescription(alien?.description ?? '');
-      setValidateText(false);
       setThreatLevel(alien ? String(alien.threatLevel) : '');
       setPhotoIds(alien?.photoFileIds ?? []);
       setFiles([]);
@@ -48,8 +58,9 @@ export function AlienEditorModal({ token, open, alien, onClose, onSaved }: Alien
 
   const trimmedName = name.trim();
   const trimmedDescription = description.trim();
-  const missingText = !trimmedName || !trimmedDescription;
-  const error = validateText && missingText ? 'Укажите название и описание вида' : mutation.error;
+  const level = Number(threatLevel);
+  const validationError = validateAlien(trimmedName, trimmedDescription, level, photoIds.length, files);
+  const error = mutation.showValidation ? validationError : mutation.error;
 
   const close = () => {
     if (!mutation.isBusy()) {
@@ -62,25 +73,8 @@ export function AlienEditorModal({ token, open, alien, onClose, onSaved }: Alien
     if (mutation.isBusy()) {
       return;
     }
-    setValidateText(true);
-    if (missingText) {
-      setError(null);
-      return;
-    }
-    const payload: SaveAlienRequest = { name: trimmedName, description: trimmedDescription,
-      threatLevel: Number(threatLevel) };
-    if (!Number.isInteger(payload.threatLevel) || payload.threatLevel < 1 || payload.threatLevel > 10) {
-      setError('Уровень угрозы должен быть целым числом от 1 до 10');
-      return;
-    }
-    if (photoIds.length + files.length > 20) {
-      setError('Можно добавить до 20 фотографий');
-      return;
-    }
-    if (files.some((file) => !['image/png', 'image/jpeg'].includes(file.type) || file.size > 10 * 1024 * 1024)) {
-      setError('Выберите PNG или JPEG размером до 10 МиБ');
-      return;
-    }
+    if (validationError) { mutation.rejectValidation(); return; }
+    const payload: SaveAlienRequest = { name: trimmedName, description: trimmedDescription, threatLevel: level };
     const session = mutation.start();
     if (!session) { return; }
     try {

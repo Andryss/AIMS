@@ -28,6 +28,40 @@ it('creates with the fixed incident and preselected species', async () => {
   await waitFor(() => expect(saved).toHaveBeenCalledTimes(1));
 });
 
+it('clears the subject error as soon as the detention request is valid, without submitting again', async () => {
+  render(<DetentionRequestEditorModal token="tok" open incidentId={5} onClose={jest.fn()} onSaved={jest.fn()} />);
+  const name = screen.getByLabelText(/Имя или обозначение/);
+  fireEvent.change(name, { target: { value: '   ' } });
+  fireEvent.change(screen.getByLabelText(/Описание субъекта/), { target: { value: 'Задержан на вокзале' } });
+  fireEvent.change(screen.getByLabelText(/Срок заключения/), { target: { value: '7' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Заполните данные субъекта и укажите целый положительный срок');
+  fireEvent.change(name, { target: { value: ' ' } });
+  expect(screen.getByRole('alert')).toBeInTheDocument();
+  fireEvent.change(name, { target: { value: 'Рон' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(api.createDetentionRequest).not.toHaveBeenCalled();
+});
+
+it('does not show a previous validation error when reopening or switching incidents', () => {
+  const props = { token: 'tok', incidentId: 5, onClose: jest.fn(), onSaved: jest.fn() };
+  const { rerender } = render(<DetentionRequestEditorModal {...props} open />);
+  const submitInvalid = () => {
+    fireEvent.change(screen.getByLabelText(/Имя или обозначение/), { target: { value: '   ' } });
+    fireEvent.change(screen.getByLabelText(/Описание субъекта/), { target: { value: 'Описание' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  };
+  submitInvalid();
+  rerender(<DetentionRequestEditorModal {...props} open={false} />);
+  rerender(<DetentionRequestEditorModal {...props} open />);
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  submitInvalid();
+  rerender(<DetentionRequestEditorModal {...props} incidentId={6} open />);
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
 it('prefills editing, requires a changed-duration reason and preserves the draft after failure', async () => {
   (api.updateDetentionRequest as jest.Mock).mockRejectedValue(new Error('Конфликт состояния'));
   render(<DetentionRequestEditorModal token="tok" open incidentId={8} request={mockDetentionRequest()}
@@ -38,9 +72,16 @@ it('prefills editing, requires a changed-duration reason and preserves the draft
   await userEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
   expect(api.updateDetentionRequest).not.toHaveBeenCalled();
   expect(screen.getByRole('alert')).toHaveTextContent('Укажите причину изменения срока');
+  fireEvent.change(screen.getByLabelText(/Срок заключения/), { target: { value: '30' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText(/Срок заключения/), { target: { value: '15' } });
+  expect(screen.getByRole('alert')).toHaveTextContent('Укажите причину изменения срока');
   fireEvent.change(screen.getByLabelText(/Причина/), { target: { value: 'Пересмотр срока' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Конфликт состояния');
+  fireEvent.change(screen.getByLabelText(/Имя или обозначение/), { target: { value: 'Рон' } });
+  expect(screen.getByRole('alert')).toHaveTextContent('Конфликт состояния');
   expect(screen.getByLabelText(/Срок заключения/)).toHaveValue(15);
 });
 

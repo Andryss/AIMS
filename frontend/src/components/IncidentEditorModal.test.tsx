@@ -48,6 +48,8 @@ describe('IncidentEditorModal', () => {
     await userEvent.click(screen.getByRole('button', { name: /Создать/i }));
 
     expect(screen.getByText('Загрузите хотя бы одно вложение перед созданием инцидента')).toBeInTheDocument();
+    await userEvent.upload(screen.getByLabelText(/вложения/i), new File(['data'], 'evidence.jpg', { type: 'image/jpeg' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(createIncident).not.toHaveBeenCalled();
   });
 

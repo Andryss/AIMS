@@ -24,7 +24,7 @@ export function TenderEditorModal({ token, open, tender, hasOffers, incidentId, 
   const [conditions, setConditions] = useState('');
   const [incident, setIncident] = useState('');
   const mutation = useMutation(JSON.stringify([token, open, tender?.id, incidentId, movementId]));
-  const { busy: saving, error, setError } = mutation;
+  const { busy: saving, setError } = mutation;
 
   useEffect(() => {
     if (open) {
@@ -38,16 +38,18 @@ export function TenderEditorModal({ token, open, tender, hasOffers, incidentId, 
   }, [open, token, tenderId, incidentId, demand?.type, demand?.shortage, setError]);
 
   if (!open) { return null; }
+  const count = Number(quantity);
+  const origin = tender ? tender.incidentId : positiveId(incident);
+  const invalid = !type || !Number.isInteger(count) || count < 1 || count > 2147483647
+    || (!tender && incident !== '' && !origin);
+  const error = mutation.showValidation && invalid
+    ? 'Укажите тип, целое положительное количество и корректный номер инцидента' : mutation.error;
+
   const close = () => { if (!mutation.isBusy()) { onClose(); } };
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (mutation.isBusy()) { return; }
-    const count = Number(quantity);
-    const origin = tender ? tender.incidentId : positiveId(incident);
-    if (!type || !Number.isInteger(count) || count < 1 || count > 2147483647 || (!tender && incident && !origin)) {
-      setError('Укажите тип, целое положительное количество и корректный номер инцидента');
-      return;
-    }
+    if (invalid) { mutation.rejectValidation(); return; }
     const session = mutation.start();
     if (!session) { return; }
     const payload = { equipmentType: type, quantity: count, conditions: conditions.trim(),

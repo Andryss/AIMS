@@ -36,22 +36,18 @@ export function CleanupReportDrawer({
   const [description, setDescription] = useState('');
   const [attachmentFiles, setAttachmentFiles] = useState<File[]>([]);
   const mutation = useMutation(JSON.stringify([token, incidentId, open, mode]));
-  const { busy: submitting, error, setError } = mutation;
+  const { busy: submitting } = mutation;
+  const trimmed = description.trim();
+  const validationError = !trimmed ? 'Укажите описание выполнения'
+    : !attachmentFiles.length ? 'Прикрепите хотя бы один файл' : null;
+  const error = mutation.showValidation ? validationError : mutation.error;
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (mode !== 'create' || submitting) {
       return;
     }
-    const trimmed = description.trim();
-    if (!trimmed) {
-      setError('Укажите описание выполнения');
-      return;
-    }
-    if (attachmentFiles.length === 0) {
-      setError('Прикрепите хотя бы один файл');
-      return;
-    }
+    if (validationError) { mutation.rejectValidation(); return; }
 
     const request = mutation.start();
     if (!request) { return; }
